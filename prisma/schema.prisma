@@ -1,0 +1,81 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DB_URL")
+}
+
+model Admin {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Faculty {
+  id         String @id @default(cuid())
+  name       String
+  slug       String @unique
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Category {
+  id         String @id @default(cuid())
+  name       String
+  slug       String @unique
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Event {
+  id           String   @id @default(cuid())
+  title        String
+  description  String
+  slug         String   @unique
+  startAt      DateTime
+  endAt        DateTime
+  format       String    @default("IN_PERSON")
+  venue        String?
+  onlineUrl    String?
+  organizer    String?
+  summary      String?
+  coverImageUrl String
+  coverImagePublicId String
+  registrationUrl String?
+  status       String    @default("DRAFT")
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  publishedAt  DateTime?
+
+  faculty  Faculty @relation(fields: [facultyId], references: [id])
+  facultyId String
+
+  category    Category @relation(fields: [categoryId], references: [id])
+  categoryId  String
+
+  images EventImage[]
+
+  @@index([status, startAt])
+  @@index([facultyId, startAt])
+  @@index([categoryId, startAt])
+  @@index([updatedAt])
+
+  @@constraint [status] CHECK (status IN ('DRAFT', 'PUBLISHED'))
+  @@constraint [format] CHECK (format IN ('IN_PERSON', 'ONLINE'))
+  @@constraint [venue] CHECK (format = 'IN_PERSON' OR venue IS NULL)
+}
+
+model EventImage {
+  id           String   @id @default(cuid())
+  eventId      String
+  event        Event     @relation(fields: [eventId], references: [id])
+  url          String
+  publicId    String
+  altText      String?
+  sortOrder    Int      @default(0)
+  createdAt    DateTime @default(now())
+}

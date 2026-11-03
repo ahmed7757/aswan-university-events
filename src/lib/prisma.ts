@@ -1,0 +1,37 @@
+"use server"
+
+import { PrismaClient } from '@prisma/client'
+
+const globalForPrisma = globalThis as unknown as { prisma: PrismaClient }
+
+export const prisma = globalForPrisma.prisma || new PrismaClient()
+
+if (process.env.NODE_ENV !== 'production') {
+  globalForPrisma.prisma = prisma
+}
+
+export async function connectToDatabase() {
+  try {
+    await prisma.$connect()
+    console.log('Connected to PostgreSQL database')
+  } catch (error) {
+    console.error('Database connection error:', error)
+    throw error
+  }
+}
+
+export async function disconnectFromDatabase() {
+  try {
+    await prisma.$disconnect()
+    console.log('Disconnected from PostgreSQL database')
+  } catch (error) {
+    console.error('Database disconnection error:', error)
+    throw error
+  }
+}
+
+export async function executeTransaction<T>(callback: (tx: PrismaClient) => Promise<T>): Promise<T> {
+  return await prisma.$transaction(async (tx) => {
+    return await callback(tx)
+  })
+}

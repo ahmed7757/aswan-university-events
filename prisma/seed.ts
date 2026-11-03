@@ -1,0 +1,91 @@
+// Seed script for Aswan University Events Platform
+// This script creates initial faculties and categories, and provisions the first admin user.
+// Run with: npx prisma db seed
+
+import { PrismaClient } from '@prisma/client'
+import { hash } from 'bcrypt'
+
+const prisma = new PrismaClient()
+
+async function main() {
+  console.log('Starting seed...')
+
+  // Create faculties
+  const faculties = [
+    { name: 'كلية الطب', slug: 'medicine' },
+    { name: 'كلية التمريض', slug: 'nursing' },
+    { name: 'كلية طب بيطري', slug: 'veterinary-medicine' },
+    { name: 'كلية علوم', slug: 'science' },
+    { name: 'كلية الهندسة', slug: 'engineering' },
+    { name: 'كلية هندسة الطاقة', slug: 'energy-engineering' },
+    { name: 'كلية تكنولوجيا المصايد والأسماك', slug: 'fisheries-and-aquaculture-technology' },
+    { name: 'كلية الزراعة والموارد الطبيعية', slug: 'agriculture-and-natural-resources' },
+    { name: 'كلية التربية', slug: 'education' },
+    { name: 'كلية الآداب', slug: 'arts' },
+    { name: 'كلية الألــسن', slug: 'languages' },
+    { name: 'كلية الحقوق', slug: 'law' },
+    { name: 'كلية التجارة', slug: 'commerce' },
+    { name: 'كلية الآثار', slug: 'archaeology' },
+    { name: 'كلية دار العلوم', slug: 'scholar' },
+    { name: 'كلية التربية الرياضية', slug: 'physical-education' },
+    { name: 'كلية التربية النوعية', slug: 'special-education' },
+    { name: 'كلية الخدمة الإجتماعية', slug: 'social-service' },
+  ]
+
+  for (const faculty of faculties) {
+    await prisma.faculty.upsert({
+      where: { slug: faculty.slug },
+      update: {},
+      create: faculty,
+    })
+  }
+
+  // Create categories
+  const categories = [
+    { name: 'Conference', slug: 'conference' },
+    { name: 'Workshop', slug: 'workshop' },
+    { name: 'Seminar', slug: 'seminar' },
+    { name: 'Hackathon', slug: 'hackathon' },
+    { name: 'Social Event', slug: 'social-event' },
+    { name: 'Cultural Event', slug: 'cultural-event' },
+    { name: 'Academic Event', slug: 'academic-event' },
+    { name: 'Sports Event', slug: 'sports-event' },
+    { name: 'Online Event', slug: 'online-event' },
+    { name: 'Offline Event', slug: 'offline-event' },
+  ]
+
+  for (const category of categories) {
+    await prisma.category.upsert({
+      where: { slug: category.slug },
+      update: {},
+      create: category,
+    })
+  }
+
+  // Create initial admin user
+  const hashedPassword = await hash('admin123', 10)
+  const adminEmail = 'admin@aswan-university.edu'
+
+  const admin = await prisma.admin.upsert({
+    where: { email: adminEmail },
+    update: {},
+    create: {
+      email: adminEmail,
+      passwordHash: hashedPassword,
+    },
+  })
+
+  console.log('Seed completed successfully')
+  console.log(`Created ${faculties.length} faculties`)
+  console.log(`Created ${categories.length} categories`)
+  console.log(`Created admin: ${admin.email}`)
+}
+
+main()
+  .catch((e) => {
+    console.error('Error during seed:', e)
+    process.exit(1)
+  })
+  .finally(async () => {
+    await prisma.$disconnect()
+  })
