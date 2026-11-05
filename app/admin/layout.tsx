@@ -1,21 +1,30 @@
 "use client"
 
-import { useSession } from 'next-auth/react'
-import { useRouter } from 'next/navigation'
+import { SessionProvider, useSession } from 'next-auth/react'
+import { useRouter, usePathname } from 'next/navigation'
 import { ReactNode, useEffect } from 'react'
 import Link from 'next/link'
 
-export default function AdminLayout({ children }: { children: ReactNode }) {
-  const { data: session, status } = useSession()
+function AdminLayoutContent({ children }: { children: ReactNode }) {
+  const pathname = usePathname()
+  const isLoginPage = pathname === '/admin/login'
+  const sessionResult = useSession()
+  const session = sessionResult?.data
+  const status = sessionResult?.status ?? 'unauthenticated'
   const router = useRouter()
 
   useEffect(() => {
+    if (isLoginPage) return
     if (status === 'loading') return
 
     if (!session) {
       router.push('/admin/login')
     }
-  }, [session, status, router])
+  }, [session, status, router, isLoginPage])
+
+  if (isLoginPage) {
+    return <>{children}</>
+  }
 
   if (status === 'loading') {
     return (
@@ -73,5 +82,13 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
         {children}
       </main>
     </div>
+  )
+}
+
+export default function AdminLayout({ children }: { children: ReactNode }) {
+  return (
+    <SessionProvider>
+      <AdminLayoutContent>{children}</AdminLayoutContent>
+    </SessionProvider>
   )
 }

@@ -1,5 +1,8 @@
-@import 'tailwindcss';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
+/* Custom base styles */
 @layer base {
   html {
     font-family: 'IBM Plex Sans Arabic', 'Cairo', sans-serif;
@@ -24,6 +27,7 @@
   }
 }
 
+/* Components using Tailwind's @layer components */
 @layer components {
   /* Event card from design */
   .event-card {

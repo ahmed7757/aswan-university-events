@@ -20,6 +20,8 @@ export const eventCreateSchema = z.object({
   venue: z.string().optional(),
   onlineUrl: z.string().url().optional(),
   coverImageUrl: z.string().url().min(1, 'الصورة الرئيسية مطلوبة'),
+  coverImagePublicId: z.string().optional(),
+  slug: z.string().optional(),
   registrationUrl: z.string().url().optional(),
   status: z.enum(['DRAFT', 'PUBLISHED'], {
     required_error: 'يجب تحديد حالة الحدث',

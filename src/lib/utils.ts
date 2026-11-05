@@ -1,5 +1,8 @@
-export function cn(...classes: string[]): string {
-  return classes.filter(Boolean).join(' ')
+import { clsx, type ClassValue } from 'clsx'
+import { twMerge } from 'tailwind-merge'
+
+export function cn(...inputs: ClassValue[]): string {
+  return twMerge(clsx(inputs))
 }
 
 export function formatDate(date: Date, locale: string = 'ar'): string {
@@ -18,13 +21,14 @@ export function getEventStatus(startAt: Date, endAt: Date): 'upcoming' | 'ongoin
 }
 
 export function generateSlug(title: string): string {
-  return title
+  const cleaned = title
     .toLowerCase()
+    .trim()
     .replace(/[\s_]+/g, '-')
-    .replace(/[؀-ۿ]/g, '')
-    .replace(/[^\w\-]/g, '')
+    .replace(/[^\w\u0621-\u064A\-]/g, '')
     .replace(/-{2,}/g, '-')
     .replace(/^-|-$/g, '')
+  return cleaned ? `${cleaned}-${Date.now().toString().slice(-6)}` : `event-${Date.now()}`
 }
 
 export function calculateEventDuration(startAt: Date, endAt: Date): string {

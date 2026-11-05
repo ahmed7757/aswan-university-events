@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getServerSession } from '@/features/auth/lib/auth'
-import { eventCreateSchema } from '@/lib/validation/schemas'
+import { prisma } from '@/lib/prisma'
+import { eventCreateSchema, eventFilterSchema } from '@/lib/validation/schemas'
+import { generateSlug } from '@/lib/utils'
 import { z } from 'zod'
 
 export async function POST(request: NextRequest) {
@@ -22,9 +24,13 @@ export async function POST(request: NextRequest) {
     const body = await request.json()
     const validatedData = eventCreateSchema.parse(body)
 
+    const slug = validatedData.slug || generateSlug(validatedData.title)
+    const coverImagePublicId = validatedData.coverImagePublicId || `events/${slug}`
+
     const event = await prisma.event.create({
       data: {
         title: validatedData.title,
+        slug,
         description: validatedData.description,
         summary: validatedData.summary,
         faculty: { connect: { id: validatedData.facultyId } },
@@ -36,7 +42,7 @@ export async function POST(request: NextRequest) {
         venue: validatedData.venue,
         onlineUrl: validatedData.onlineUrl,
         coverImageUrl: validatedData.coverImageUrl,
-        coverImagePublicId: validatedData.coverImageUrl.split('/').pop().split('?')[we need a better approach to extract publicId
+        coverImagePublicId,
         registrationUrl: validatedData.registrationUrl,
         status: validatedData.status,
         createdByAdmin: { connect: { id: session.user.id } },
@@ -53,13 +59,17 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json(event, { status: 201 })
   } catch (error) {
+    if ((error as any)?.digest === 'NEXT_PRERENDER_INTERRUPTED' || (error as any)?.message?.includes('bail out of prerendering')) {
+      throw error
+    }
+
     if (error instanceof z.ZodError) {
       return NextResponse.json(
         {
           error: {
             code: 'VALIDATION_ERROR',
             message: 'Invalid event data',
-            fields: error.issues.reduce((acc, issue) => {
+            fields: error.issues.reduce<Record<string, string>>((acc, issue) => {
               const path = issue.path.join('.')
               acc[path] = issue.message
               return acc
@@ -99,7 +109,7 @@ export async function GET(request: NextRequest) {
       )
     }
 
-    const { searchParams } = new URL(request.url)
+    const searchParams = request.nextUrl.searchParams
 
     const filterData = {
       title: searchParams.get('title') || undefined,
@@ -166,8 +176,10 @@ export async function GET(request: NextRequest) {
       })
     }
 
-    const skip = (parseInt(validatedFilter.page) - 1) * parseInt(validatedFilter.pageSize)
-    const take = parseInt(validatedFilter.pageSize)
+    const pageNum = parseInt(validatedFilter.page || '1') || 1
+    const pageSizeNum = parseInt(validatedFilter.pageSize || '10') || 10
+    const skip = (pageNum - 1) * pageSizeNum
+    const take = pageSizeNum
 
     const orderBy: any = {}
     switch (validatedFilter.sort) {
@@ -227,20 +239,24 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({
       events,
       pagination: {
-        page: parseInt(validatedFilter.page),
+        page: pageNum,
         pageSize: take,
         totalCount,
         totalPages,
       },
     })
   } catch (error) {
+    if ((error as any)?.digest === 'NEXT_PRERENDER_INTERRUPTED' || (error as any)?.message?.includes('bail out of prerendering')) {
+      throw error
+    }
+
     if (error instanceof z.ZodError) {
       return NextResponse.json(
         {
           error: {
             code: 'VALIDATION_ERROR',
             message: 'Invalid filter parameters',
-            fields: error.issues.reduce((acc, issue) => {
+            fields: error.issues.reduce<Record<string, string>>((acc, issue) => {
               const path = issue.path.join('.')
               acc[path] = issue.message
               return acc

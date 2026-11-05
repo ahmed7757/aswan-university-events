@@ -5,7 +5,7 @@ import { z } from 'zod'
 
 export async function GET(request: NextRequest) {
   try {
-    const { searchParams } = new URL(request.url)
+    const searchParams = request.nextUrl.searchParams
 
     const filterData = {
       title: searchParams.get('title') || undefined,
@@ -72,8 +72,10 @@ export async function GET(request: NextRequest) {
       })
     }
 
-    const skip = (parseInt(validatedFilter.page) - 1) * parseInt(validatedFilter.pageSize)
-    const take = parseInt(validatedFilter.pageSize)
+    const pageNum = parseInt(validatedFilter.page || '1') || 1
+    const pageSizeNum = parseInt(validatedFilter.pageSize || '10') || 10
+    const skip = (pageNum - 1) * pageSizeNum
+    const take = pageSizeNum
 
     const orderBy: any = {}
     switch (validatedFilter.sort) {
@@ -121,20 +123,24 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({
       events,
       pagination: {
-        page: parseInt(validatedFilter.page),
+        page: pageNum,
         pageSize: take,
         totalCount,
         totalPages,
       },
     })
   } catch (error) {
+    if ((error as any)?.digest === 'NEXT_PRERENDER_INTERRUPTED' || (error as any)?.message?.includes('bail out of prerendering')) {
+      throw error
+    }
+
     if (error instanceof z.ZodError) {
       return NextResponse.json(
         {
           error: {
             code: 'VALIDATION_ERROR',
             message: 'Invalid filter parameters',
-            fields: error.issues.reduce((acc, issue) => {
+            fields: error.issues.reduce<Record<string, string>>((acc, issue) => {
               const path = issue.path.join('.')
               acc[path] = issue.message
               return acc

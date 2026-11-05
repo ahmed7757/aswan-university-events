@@ -10,7 +10,7 @@ interface EventCardProps {
   viewMode?: 'grid' | 'list'
 }
 
-export default function EventCard({ event, viewMode = 'grid' }: EventCardProps) {
+export function EventCard({ event, viewMode = 'grid' }: EventCardProps) {
   const status = getEventStatusText(getEventStatusFromDate(event.startAt, event.endAt))
 
   if (viewMode === 'list') {
@@ -134,3 +134,5 @@ function getEventStatusBadgeClass(status: 'upcoming' | 'ongoing' | 'past'): stri
       return ''
   }
 }
+
+export default EventCard

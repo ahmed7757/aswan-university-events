@@ -64,6 +64,7 @@ export interface Event {
   coverImageUrl: string
   coverImagePublicId: string
   registrationUrl?: string
+  duration?: number | string
   status: EventStatus
   createdAt: Date
   updatedAt: Date
@@ -76,6 +77,9 @@ export interface Event {
   createdByAdmin?: Admin
   updatedByAdmin?: Admin
 }
+
+// Event form data
+export type EventFormData = CreateEventInput
 
 // Event creation input type
 export interface CreateEventInput {

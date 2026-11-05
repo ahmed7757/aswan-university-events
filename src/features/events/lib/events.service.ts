@@ -1,8 +1,8 @@
 "use server"
 
 import { prisma } from '@/lib/prisma'
-import { EventFormData } from '../types/event.types'
-import { EventFilter } from '../types/event.types'
+import { EventFormData, EventFilter } from '../types/event.types'
+import { generateSlug } from '@/lib/utils'
 
 export async function getEvents(filter: EventFilter = {}) {
   const {
@@ -56,38 +56,213 @@ export async function getEvents(filter: EventFilter = {}) {
   }
 
   if (startDate) {
-    where.AND.push({\n      startAt: {\n        gte: new Date(startDate),\n      },\n    })\n  }\n\n  if (endDate) {\n    where.AND.push({\n      endAt: {\n        lte: new Date(endDate),\n      },\n    })\n  }\n
+    where.AND.push({
+      startAt: {
+        gte: new Date(startDate),
+      },
+    })
+  }
+
+  if (endDate) {
+    where.AND.push({
+      endAt: {
+        lte: new Date(endDate),
+      },
+    })
+  }
+
   const orderBy: any = {}
-  switch (sort) {\n    case 'startAt_ASC':\n      orderBy.startAt = 'asc'\n      break\n    case 'startAt_DESC':\n      orderBy.startAt = 'desc'\n      break\n    case 'title_ASC':\n      orderBy.title = 'asc'\n      break\n    case 'title_DESC':\n      orderBy.title = 'desc'\n      break\n    case 'createdAt_ASC':\n      orderBy.createdAt = 'asc'\n      break\n    case 'createdAt_DESC':\n      orderBy.createdAt = 'desc'\n      break\n    default:\n      orderBy.startAt = 'asc'\n  }\n
-  const [events, totalCount] = await Promise.all([\n    prisma.event.findMany({
-      where:\n        where.AND.length > 0 ? where : {},\n      skip,\n      take,\n      orderBy,\n      include: {\n        faculty: true,\n        category: true,\n        images: true,\n      },\n    }),\n    prisma.event.count({
-      where:\n        where.AND.length > 0 ? where : {},\n    }),\n  ])\n
-  const totalPages = Math.ceil(totalCount / take)\n
-  return {\n    events,\n    pagination: {\n      page: parseInt(page),\n      pageSize: take,\n      totalCount,\n      totalPages,\n    },\n  }\n}
+  switch (sort) {
+    case 'startAt_ASC':
+      orderBy.startAt = 'asc'
+      break
+    case 'startAt_DESC':
+      orderBy.startAt = 'desc'
+      break
+    case 'title_ASC':
+      orderBy.title = 'asc'
+      break
+    case 'title_DESC':
+      orderBy.title = 'desc'
+      break
+    case 'createdAt_ASC':
+      orderBy.createdAt = 'asc'
+      break
+    case 'createdAt_DESC':
+      orderBy.createdAt = 'desc'
+      break
+    default:
+      orderBy.startAt = 'asc'
+  }
 
-export async function getEventBySlug(slug: string) {\n  const event = await prisma.event.findUnique({
-    where: { slug },\n    include: {\n      faculty: true,\n      category: true,\n      images: true,\n    },\n  })\n
-  if (!event || event.status !== 'PUBLISHED') {\n    return null\n  }\n\n  return event\n}
+  const [events, totalCount] = await Promise.all([
+    prisma.event.findMany({
+      where: where.AND.length > 0 ? where : {},
+      skip,
+      take,
+      orderBy,
+      include: {
+        faculty: true,
+        category: true,
+        images: true,
+      },
+    }),
+    prisma.event.count({
+      where: where.AND.length > 0 ? where : {},
+    }),
+  ])
 
-export async function createEvent(data: EventFormData, createdByAdminId: string) {\n  const { startAt, endAt, ...rest } = data\n
+  const totalPages = Math.ceil(totalCount / take)
+
+  return {
+    events,
+    pagination: {
+      page: parseInt(page),
+      pageSize: take,
+      totalCount,
+      totalPages,
+    },
+  }
+}
+
+export async function getEventBySlug(slug: string) {
+  const event = await prisma.event.findUnique({
+    where: { slug },
+    include: {
+      faculty: true,
+      category: true,
+      images: true,
+    },
+  })
+
+  if (!event || event.status !== 'PUBLISHED') {
+    return null
+  }
+
+  return event
+}
+
+export async function createEvent(data: EventFormData, createdByAdminId: string) {
+  const { startAt, endAt, facultyId, categoryId, createdByAdminId: _cId, ...rest } = data
+
+  const slug = (rest as any).slug || generateSlug(rest.title)
+
   const event = await prisma.event.create({
-    data: {\n      ...rest,\n      startAt: new Date(startAt),\n      endAt: new Date(endAt),\n      faculty: { connect: { id: rest.facultyId } },\n      category: { connect: { id: rest.categoryId } },\n      createdByAdmin: { connect: { id: createdByAdminId } },\n      updatedByAdmin: { connect: { id: createdByAdminId } },\n    },\n    include: {\n      faculty: true,\n      category: true,\n      images: true,\n    },\n  })\n
-  return event\n}
+    data: {
+      ...rest,
+      slug,
+      startAt: new Date(startAt),
+      endAt: new Date(endAt),
+      faculty: { connect: { id: facultyId } },
+      category: { connect: { id: categoryId } },
+      createdByAdmin: { connect: { id: createdByAdminId } },
+      updatedByAdmin: { connect: { id: createdByAdminId } },
+    },
+    include: {
+      faculty: true,
+      category: true,
+      images: true,
+    },
+  })
 
-export async function updateEvent(eventId: string, data: Partial<EventFormData>, updatedByAdminId: string) {\n  const event = await prisma.event.update({
-    where: { id: eventId },\n    data: {\n      ...data,\n      updatedByAdmin: { connect: { id: updatedByAdminId } },\n      ...(data.startAt && { startAt: new Date(data.startAt) }),\n      ...(data.endAt && { endAt: new Date(data.endAt) }),\n    },\n    include: {\n      faculty: true,\n      category: true,\n      images: true,\n    },\n  })\n\n  return event\n}
+  return event
+}
 
-export async function publishEvent(eventId: string, updatedByAdminId: string) {\n  const event = await prisma.event.update({
-    where: { id: eventId },\n    data: {\n      status: 'PUBLISHED',\n      publishedAt: new Date(),\n      updatedByAdmin: { connect: { id: updatedByAdminId } },\n    },\n    include: {\n      faculty: true,\n      category: true,\n      images: true,\n    },\n  })\n\n  return event\n}
+export async function updateEvent(eventId: string, data: Partial<EventFormData>, updatedByAdminId: string) {
+  const { startAt, endAt, facultyId, categoryId, createdByAdminId: _cId, ...rest } = data
 
-export async function unpublishEvent(eventId: string, updatedByAdminId: string) {\n  const event = await prisma.event.update({
-    where: { id: eventId },\n    data: {\n      status: 'DRAFT',\n      updatedByAdmin: { connect: { id: updatedByAdminId } },\n    },\n    include: {\n      faculty: true,\n      category: true,\n      images: true,\n    },\n  })\n\n  return event\n}
+  const event = await prisma.event.update({
+    where: { id: eventId },
+    data: {
+      ...rest,
+      updatedByAdmin: { connect: { id: updatedByAdminId } },
+      ...(facultyId && { faculty: { connect: { id: facultyId } } }),
+      ...(categoryId && { category: { connect: { id: categoryId } } }),
+      ...(startAt && { startAt: new Date(startAt) }),
+      ...(endAt && { endAt: new Date(endAt) }),
+    },
+    include: {
+      faculty: true,
+      category: true,
+      images: true,
+    },
+  })
 
-export async function deleteEvent(eventId: string) {\n  return await prisma.event.delete({
-    where: { id: eventId },\n  })\n}
+  return event
+}
 
-export async function getEventById(eventId: string) {\n  const event = await prisma.event.findUnique({
-    where: { id: eventId },\n    include: {\n      faculty: true,\n      category: true,\n      images: true,\n      createdByAdmin: true,\n      updatedByAdmin: true,\n    },\n  })\n\n  return event\n}
+export async function publishEvent(eventId: string, updatedByAdminId: string) {
+  const event = await prisma.event.update({
+    where: { id: eventId },
+    data: {
+      status: 'PUBLISHED',
+      publishedAt: new Date(),
+      updatedByAdmin: { connect: { id: updatedByAdminId } },
+    },
+    include: {
+      faculty: true,
+      category: true,
+      images: true,
+    },
+  })
 
-export async function getDashboardStats() {\n  const [totalEvents, publishedEvents, draftEvents, totalAdmins, totalFaculties, totalCategories] = await Promise.all([\n    prisma.event.count(),\n    prisma.event.count({ where: { status: 'PUBLISHED' } }),\n    prisma.event.count({ where: { status: 'DRAFT' } }),\n    prisma.admin.count(),\n    prisma.faculty.count(),\n    prisma.category.count(),\n  ])\n
-  return {\n    totalEvents,\n    publishedEvents,\n    draftEvents,\n    totalAdmins,\n    totalFaculties,\n    totalCategories,\n  }\n}
+  return event
+}
+
+export async function unpublishEvent(eventId: string, updatedByAdminId: string) {
+  const event = await prisma.event.update({
+    where: { id: eventId },
+    data: {
+      status: 'DRAFT',
+      updatedByAdmin: { connect: { id: updatedByAdminId } },
+    },
+    include: {
+      faculty: true,
+      category: true,
+      images: true,
+    },
+  })
+
+  return event
+}
+
+export async function deleteEvent(eventId: string) {
+  return await prisma.event.delete({
+    where: { id: eventId },
+  })
+}
+
+export async function getEventById(eventId: string) {
+  const event = await prisma.event.findUnique({
+    where: { id: eventId },
+    include: {
+      faculty: true,
+      category: true,
+      images: true,
+      createdByAdmin: true,
+      updatedByAdmin: true,
+    },
+  })
+
+  return event
+}
+
+export async function getDashboardStats() {
+  const [totalEvents, publishedEvents, draftEvents, totalAdmins, totalFaculties, totalCategories] = await Promise.all([
+    prisma.event.count(),
+    prisma.event.count({ where: { status: 'PUBLISHED' } }),
+    prisma.event.count({ where: { status: 'DRAFT' } }),
+    prisma.admin.count(),
+    prisma.faculty.count(),
+    prisma.category.count(),
+  ])
+
+  return {
+    totalEvents,
+    publishedEvents,
+    draftEvents,
+    totalAdmins,
+    totalFaculties,
+    totalCategories,
+  }
+}

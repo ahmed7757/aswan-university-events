@@ -13,6 +13,10 @@ model Admin {
   passwordHash String
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
+  lastLoginAt  DateTime?
+
+  createdEvents Event[] @relation("CreatedEvents")
+  updatedEvents Event[] @relation("UpdatedEvents")
 }
 
 model Faculty {
@@ -21,6 +25,7 @@ model Faculty {
   slug       String @unique
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
+  events     Event[]
 }
 
 model Category {
@@ -29,6 +34,7 @@ model Category {
   slug       String @unique
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
+  events     Event[]
 }
 
 model Event {
@@ -57,16 +63,18 @@ model Event {
   category    Category @relation(fields: [categoryId], references: [id])
   categoryId  String
 
+  createdByAdmin     Admin?    @relation("CreatedEvents", fields: [createdByAdminId], references: [id])
+  createdByAdminId   String?
+
+  updatedByAdmin     Admin?    @relation("UpdatedEvents", fields: [updatedByAdminId], references: [id])
+  updatedByAdminId   String?
+
   images EventImage[]
 
   @@index([status, startAt])
   @@index([facultyId, startAt])
   @@index([categoryId, startAt])
   @@index([updatedAt])
-
-  @@constraint [status] CHECK (status IN ('DRAFT', 'PUBLISHED'))
-  @@constraint [format] CHECK (format IN ('IN_PERSON', 'ONLINE'))
-  @@constraint [venue] CHECK (format = 'IN_PERSON' OR venue IS NULL)
 }
 
 model EventImage {

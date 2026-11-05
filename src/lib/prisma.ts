@@ -1,10 +1,8 @@
-"use server"
-
 import { PrismaClient } from '@prisma/client'
 
-const globalForPrisma = globalThis as unknown as { prisma: PrismaClient }
+const globalForPrisma = globalThis as unknown as { prisma: PrismaClient | undefined }
 
-export const prisma = globalForPrisma.prisma || new PrismaClient()
+export const prisma = globalForPrisma.prisma ?? new PrismaClient()
 
 if (process.env.NODE_ENV !== 'production') {
   globalForPrisma.prisma = prisma
@@ -30,7 +28,7 @@ export async function disconnectFromDatabase() {
   }
 }
 
-export async function executeTransaction<T>(callback: (tx: PrismaClient) => Promise<T>): Promise<T> {
+export async function executeTransaction<T>(callback: (tx: Parameters<Parameters<typeof prisma.$transaction>[0]>[0]) => Promise<T>): Promise<T> {
   return await prisma.$transaction(async (tx) => {
     return await callback(tx)
   })

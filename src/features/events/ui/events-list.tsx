@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { Event } from '../types/event.types'
 import { EventCard } from './EventCard'
 import { cn } from '@/lib/utils'
@@ -92,5 +92,38 @@ export default function EventsList({ initialEvents, initialPagination, className
         </div>
       ) : (
         <>
-          <div className={cn('grid gap-6', viewMode === 'grid' ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3' : 'grid-cols-1')}>\n            {events.map((event) => (\n              <EventCard\n                key={event.id}\n                event={event}\n                viewMode={viewMode}\n              />\n            ))}\n          </div>\n
-          {pagination.totalPages > 1 && (\n            <div className="flex justify-center mt-8">\n              <nav className="flex items-center space-x-2">\n                {Array.from({ length: pagination.totalPages }, (_, i) => i + 1).map((page) => (\n                  <button\n                    key={page}\n                    onClick={() => handlePageChange(page)}\n                    className={cn(\n                      'px-4 py-2 rounded-lg transition-colors',\n                      page === pagination.page\n                        ? 'bg-blue-600 text-white'\n                        : 'bg-white text-gray-600 hover:bg-gray-100 border border-gray-300'\n                    )}\n                  >\n                    {page}\n                  </button>\n                ))}\n              </nav>\n            </div>\n          )}\n        </>\n      )}\n    </div>\n  )\n}
+          <div className={cn('grid gap-6', viewMode === 'grid' ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3' : 'grid-cols-1')}>
+            {events.map((event) => (
+              <EventCard
+                key={event.id}
+                event={event}
+                viewMode={viewMode}
+              />
+            ))}
+          </div>
+
+          {pagination.totalPages > 1 && (
+            <div className="flex justify-center mt-8">
+              <nav className="flex items-center space-x-2">
+                {Array.from({ length: pagination.totalPages }, (_, i) => i + 1).map((page) => (
+                  <button
+                    key={page}
+                    onClick={() => handlePageChange(page)}
+                    className={cn(
+                      'px-4 py-2 rounded-lg transition-colors',
+                      page === pagination.page
+                        ? 'bg-blue-600 text-white'
+                        : 'bg-white text-gray-600 hover:bg-gray-100 border border-gray-300'
+                    )}
+                  >
+                    {page}
+                  </button>
+                ))}
+              </nav>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  )
+}
