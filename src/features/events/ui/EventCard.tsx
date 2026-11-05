@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import Image from 'next/image'
-import { CalendarIcon, MapPinIcon, ClockIcon } from '@heroicons/react/24/outline'
+import { CalendarIcon, MapPinIcon } from '@heroicons/react/24/outline'
 import { Event } from '../types/event.types'
 
 interface EventCardProps {
@@ -10,7 +10,7 @@ interface EventCardProps {
   viewMode?: 'grid' | 'list'
 }
 
-export function EventCard({ event, viewMode = 'grid' }: EventCardProps) {
+export default function EventCard({ event, viewMode = 'grid' }: EventCardProps) {
   const status = getEventStatusText(getEventStatusFromDate(event.startAt, event.endAt))
 
   if (viewMode === 'list') {
@@ -94,7 +94,7 @@ export function EventCard({ event, viewMode = 'grid' }: EventCardProps) {
   )
 }
 
-function formatDateForDisplay(date: Date): string {
+function formatDateForDisplay(date: Date | string): string {
   return new Date(date).toLocaleDateString('ar-EG', {
     year: 'numeric',
     month: 'long',
@@ -102,21 +102,23 @@ function formatDateForDisplay(date: Date): string {
   })
 }
 
-function getEventStatusFromDate(startAt: Date, endAt: Date): 'upcoming' | 'ongoing' | 'past' {
+function getEventStatusFromDate(startAt: Date | string, endAt: Date | string): 'upcoming' | 'ongoing' | 'past' {
   const now = new Date()
-  if (startAt > now) return 'upcoming'
-  if (endAt < now) return 'past'
+  const start = new Date(startAt)
+  const end = new Date(endAt)
+  if (start > now) return 'upcoming'
+  if (end < now) return 'past'
   return 'ongoing'
 }
 
 function getEventStatusText(status: 'upcoming' | 'ongoing' | 'past'): string {
   switch (status) {
     case 'upcoming':
-      return ' upcoming'
+      return ' قادم'
     case 'ongoing':
-      return ' ongoing'
+      return ' جارٍ'
     case 'past':
-      return ' past'
+      return ' منتهٍ'
     default:
       return status
   }
@@ -134,5 +136,3 @@ function getEventStatusBadgeClass(status: 'upcoming' | 'ongoing' | 'past'): stri
       return ''
   }
 }
-
-export default EventCard

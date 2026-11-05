@@ -1,9 +1,10 @@
-"use client"
+'use client'
 
-import { useState } from 'react'
+import { useEffect } from 'react'
 import { Event } from '../types/event.types'
-import { EventCard } from './EventCard'
+import EventCard from './EventCard'
 import { cn } from '@/lib/utils'
+import { useEventsStore } from '@/store/events/events.store'
 
 interface EventsListProps {
   initialEvents: Event[]
@@ -17,13 +18,14 @@ interface EventsListProps {
 }
 
 export default function EventsList({ initialEvents, initialPagination, className }: EventsListProps) {
-  const [events, setEvents] = useState<Event[]>(initialEvents)
-  const [pagination, setPagination] = useState(initialPagination)
-  const [isLoading, setIsLoading] = useState(false)
-  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid')
+  const { events, pagination, viewMode, isLoading, error, setEvents, setFilters, setViewMode, setLoading, setError } = useEventsStore()
+
+  useEffect(() => {
+    setEvents(initialEvents, initialPagination)
+  }, [initialEvents, initialPagination, setEvents])
 
   const fetchEvents = async (page: number, filters: Record<string, any> = {}) => {
-    setIsLoading(true)
+    setLoading(true)
     try {
       const searchParams = new URLSearchParams()
       searchParams.set('page', page.toString())
@@ -36,24 +38,36 @@ export default function EventsList({ initialEvents, initialPagination, className
       })
 
       const response = await fetch(`/api/public/events?${searchParams.toString()}`)
-      if (response.ok) {
-        const data = await response.json()
-        setEvents(data.events)
-        setPagination(data.pagination)
+      if (!response.ok) {
+        throw new Error('Failed to fetch events')
       }
-    } catch (error) {
-      console.error('Error fetching events:', error)
+
+      const data = await response.json()
+      setEvents(data.events, data.pagination)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to fetch events')
     } finally {
-      setIsLoading(false)
+      setLoading(false)
     }
   }
 
   const handleFilterChange = (filters: Record<string, any>) => {
+    setFilters(filters)
     fetchEvents(1, filters)
   }
 
   const handlePageChange = (page: number) => {
     fetchEvents(page)
+  }
+
+  if (error) {
+    return (
+      <div className={cn('space-y-6', className)}>
+        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">
+          {error}
+        </div>
+      </div>
+    )
   }
 
   return (
@@ -102,7 +116,7 @@ export default function EventsList({ initialEvents, initialPagination, className
             ))}
           </div>
 
-          {pagination.totalPages > 1 && (
+          {pagination && pagination.totalPages > 1 && (
             <div className="flex justify-center mt-8">
               <nav className="flex items-center space-x-2">
                 {Array.from({ length: pagination.totalPages }, (_, i) => i + 1).map((page) => (

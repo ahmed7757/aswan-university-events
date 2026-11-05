@@ -1,15 +1,40 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Aswan University Events",
-  description: "A clean Next.js foundation for the Aswan University Events platform.",
+  description: "بوابة فعاليات جامعة أسوان - المنصة الرسمية للفعاليات الأكاديمية والطلابية",
+  keywords: ["جامعة أسوان", "فعاليات", "مؤتمرات", "ورش عمل", "أنشطة طلابية"],
+  authors: [{ name: "Aswan University" }],
+  openGraph: {
+    title: "Aswan University Events",
+    description: "المنصة الرسمية للفعاليات الأكاديمية والطلابية في جامعة أسوان",
+    type: "website",
+    locale: "ar_EG",
+    siteName: "Aswan University Events",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#087F82",
+  width: "device-width",
+  initialScale: 1,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ar" dir="rtl">
-      <body className="font-body-md text-body-md min-h-screen bg-surface-page text-on-surface antialiased">
+      <head>
+        <link
+          href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Cairo:wght@400;600;700;800&display=swap"
+          rel="stylesheet"
+        />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+          rel="stylesheet"
+        />
+      </head>
+      <body className="font-body-md text-body-md min-h-screen bg-surface-page text-on-surface antialiased flex flex-col">
         {children}
       </body>
     </html>
