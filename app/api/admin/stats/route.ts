@@ -1,22 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { auth } from '@/features/auth/lib/auth'
+import { AuthError, requireActor } from '@/server/auth/actor'
 import { prisma } from '@/lib/prisma'
 
 export async function GET(request: NextRequest) {
   try {
-    const session = await auth()
-
-    if (!session?.user?.id) {
-      return NextResponse.json(
-        {
-          error: {
-            code: 'UNAUTHORIZED',
-            message: 'Authentication required',
-          },
-        },
-        { status: 401 }
-      )
-    }
+    await requireActor()
 
     const now = new Date()
     const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate())
@@ -43,6 +31,17 @@ export async function GET(request: NextRequest) {
       today: todayEvents,
     })
   } catch (error) {
+    if (error instanceof AuthError) {
+      return NextResponse.json(
+        {
+          error: {
+            code: error.status === 401 ? 'UNAUTHORIZED' : 'FORBIDDEN',
+            message: error.message,
+          },
+        },
+        { status: error.status }
+      )
+    }
     console.error('Error fetching stats:', error)
     return NextResponse.json(
       {

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getServerSession } from '@/features/auth/lib/auth'
+import { AuthError, requireActor } from '@/server/auth/actor'
 import { prisma } from '@/lib/prisma'
 import { eventCreateSchema, eventFilterSchema } from '@/lib/validation/schemas'
 import { generateSlug } from '@/lib/utils'
@@ -9,19 +9,7 @@ import { z } from 'zod'
 
 export async function POST(request: NextRequest) {
   try {
-    const session = await getServerSession()
-
-    if (!session?.user?.id) {
-      return NextResponse.json(
-        {
-          error: {
-            code: 'UNAUTHORIZED',
-            message: 'Authentication required',
-          },
-        },
-        { status: 401 }
-      )
-    }
+    const actor = await requireActor()
 
     const body = await request.json()
     const validatedData = eventCreateSchema.parse(body)
@@ -47,8 +35,8 @@ export async function POST(request: NextRequest) {
         coverImagePublicId,
         registrationUrl: validatedData.registrationUrl,
         status: validatedData.status,
-        createdBy: { connect: { id: session.user.id } },
-        updatedBy: { connect: { id: session.user.id } },
+        createdBy: { connect: { id: actor.id } },
+        updatedBy: { connect: { id: actor.id } },
       },
       include: {
         faculty: true,
@@ -61,6 +49,17 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json(event, { status: 201 })
   } catch (error) {
+    if (error instanceof AuthError) {
+      return NextResponse.json(
+        {
+          error: {
+            code: error.status === 401 ? 'UNAUTHORIZED' : 'FORBIDDEN',
+            message: error.message,
+          },
+        },
+        { status: error.status }
+      )
+    }
     if (isNextPrerenderInterruption(error)) {
       throw error
     }
@@ -97,19 +96,7 @@ export async function POST(request: NextRequest) {
 
 export async function GET(request: NextRequest) {
   try {
-    const session = await getServerSession()
-
-    if (!session?.user?.id) {
-      return NextResponse.json(
-        {
-          error: {
-            code: 'UNAUTHORIZED',
-            message: 'Authentication required',
-          },
-        },
-        { status: 401 }
-      )
-    }
+    await requireActor()
 
     const searchParams = request.nextUrl.searchParams
 
@@ -177,6 +164,17 @@ export async function GET(request: NextRequest) {
       },
     })
   } catch (error) {
+    if (error instanceof AuthError) {
+      return NextResponse.json(
+        {
+          error: {
+            code: error.status === 401 ? 'UNAUTHORIZED' : 'FORBIDDEN',
+            message: error.message,
+          },
+        },
+        { status: error.status }
+      )
+    }
     if (isNextPrerenderInterruption(error)) {
       throw error
     }
