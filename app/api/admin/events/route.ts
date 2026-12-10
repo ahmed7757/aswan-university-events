@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { AuthError, requireActor } from '@/server/auth/actor'
+import { AuthError, facultyScope, requireActor } from '@/server/auth/actor'
 import { prisma } from '@/lib/prisma'
 import { eventCreateSchema, eventFilterSchema } from '@/lib/validation/schemas'
 import { generateSlug } from '@/lib/utils'
@@ -9,10 +9,26 @@ import { z } from 'zod'
 
 export async function POST(request: NextRequest) {
   try {
-    const actor = await requireActor()
+    const actor = await requireActor(['FACULTY_OFFICER'])
+    if (!actor.facultyId) {
+      throw new AuthError(403, 'غير مسموح')
+    }
 
     const body = await request.json()
     const validatedData = eventCreateSchema.parse(body)
+
+    if (validatedData.facultyId !== actor.facultyId) {
+      return NextResponse.json(
+        {
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: 'Invalid event data',
+            fields: { facultyId: 'كلية غير مسموحة' },
+          },
+        },
+        { status: 400 }
+      )
+    }
 
     const slug = validatedData.slug || generateSlug(validatedData.title)
     const coverImagePublicId = validatedData.coverImagePublicId || `events/${slug}`
@@ -23,7 +39,7 @@ export async function POST(request: NextRequest) {
         slug,
         description: validatedData.description,
         summary: validatedData.summary,
-        faculty: { connect: { id: validatedData.facultyId } },
+        faculty: { connect: { id: actor.facultyId } },
         category: { connect: { id: validatedData.categoryId } },
         organizer: validatedData.organizer,
         format: validatedData.format,
@@ -96,7 +112,7 @@ export async function POST(request: NextRequest) {
 
 export async function GET(request: NextRequest) {
   try {
-    await requireActor()
+    const actor = await requireActor()
 
     const searchParams = request.nextUrl.searchParams
 
@@ -114,7 +130,9 @@ export async function GET(request: NextRequest) {
 
     const validatedFilter = eventFilterSchema.parse(filterData)
 
-    const where = buildEventWhere(validatedFilter)
+    const where = {
+      AND: [buildEventWhere(validatedFilter), facultyScope(actor)],
+    }
 
     const pageNum = parseInt(validatedFilter.page || '1') || 1
     const pageSizeNum = parseInt(validatedFilter.pageSize || '10') || 10

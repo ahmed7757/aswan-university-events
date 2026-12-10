@@ -1,5 +1,6 @@
 import type { Prisma, Role } from '@prisma/client'
 import { auth } from '@/features/auth/lib/auth'
+import { prisma } from '@/lib/prisma'
 
 export interface Actor {
   id: string
@@ -23,16 +24,32 @@ export async function getActor(): Promise<Actor | null> {
   const session = await auth()
   const user = session?.user
 
-  if (!user?.id || !user.email || !user.role) {
+  if (!user?.id) {
+    return null
+  }
+
+  const currentUser = await prisma.user.findUnique({
+    where: { id: user.id },
+    select: {
+      id: true,
+      email: true,
+      name: true,
+      role: true,
+      facultyId: true,
+      isActive: true,
+    },
+  })
+
+  if (!currentUser?.isActive) {
     return null
   }
 
   return {
-    id: user.id,
-    email: user.email,
-    name: user.name ?? user.email,
-    role: user.role,
-    facultyId: user.facultyId ?? null,
+    id: currentUser.id,
+    email: currentUser.email,
+    name: currentUser.name,
+    role: currentUser.role,
+    facultyId: currentUser.facultyId,
   }
 }
 
@@ -47,12 +64,20 @@ export async function requireActor(roles?: Role[]): Promise<Actor> {
     throw new AuthError(403, 'غير مسموح')
   }
 
+  if (actor.role === 'FACULTY_OFFICER' && !actor.facultyId) {
+    throw new AuthError(403, 'غير مسموح')
+  }
+
   return actor
 }
 
 export function facultyScope(actor: Actor): Prisma.EventWhereInput {
   if (actor.role === 'FACULTY_OFFICER') {
-    return { facultyId: actor.facultyId ?? '__none__' }
+    if (!actor.facultyId) {
+      throw new AuthError(403, 'غير مسموح')
+    }
+
+    return { facultyId: actor.facultyId }
   }
 
   return {}
