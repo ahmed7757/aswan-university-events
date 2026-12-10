@@ -1,26 +1,26 @@
-"use client"
+"use client";
 
-import { SessionProvider, signOut, useSession } from 'next-auth/react'
-import { useRouter, usePathname } from 'next/navigation'
-import { ReactNode, useEffect, Suspense, useState } from 'react'
-import Link from 'next/link'
-import { useAuthStore } from '@/store/auth/auth.store'
+import { SessionProvider, signOut, useSession } from "next-auth/react";
+import { useRouter, usePathname } from "next/navigation";
+import { ReactNode, useEffect, Suspense, useState } from "react";
+import Link from "next/link";
+import { useAuthStore } from "@/store/auth/auth.store";
 
 function AdminLayoutContent({ children }: { children: ReactNode }) {
-  const pathname = usePathname()
-  const isLoginPage = pathname === '/admin/login'
-  const sessionResult = useSession()
-  const session = sessionResult?.data
-  const status = sessionResult?.status ?? 'unauthenticated'
-  const router = useRouter()
-  const setUser = useAuthStore((state) => state.setUser)
-  const setLoading = useAuthStore((state) => state.setLoading)
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const pathname = usePathname();
+  const isLoginPage = pathname === "/admin/login";
+  const sessionResult = useSession();
+  const session = sessionResult?.data;
+  const status = sessionResult?.status ?? "unauthenticated";
+  const router = useRouter();
+  const setUser = useAuthStore((state) => state.setUser);
+  const setLoading = useAuthStore((state) => state.setLoading);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
-    if (status === 'loading') {
-      setLoading(true)
-      return
+    if (status === "loading") {
+      setLoading(true);
+      return;
     }
 
     setUser(
@@ -30,37 +30,37 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
             email: session.user.email,
             name: session.user.name || session.user.email,
           }
-        : null
-    )
-  }, [session, status, setLoading, setUser])
+        : null,
+    );
+  }, [session, status, setLoading, setUser]);
 
   useEffect(() => {
-    if (isLoginPage) return
-    if (status === 'loading') return
+    if (isLoginPage) return;
+    if (status === "loading") return;
 
     if (!session) {
-      router.push('/admin/login')
+      router.push("/admin/login");
     }
-  }, [session, status, router, isLoginPage])
+  }, [session, status, router, isLoginPage]);
 
   const handleSignOut = () => {
-    void signOut({ callbackUrl: '/admin/login' })
-  }
+    void signOut({ callbackUrl: "/admin/login" });
+  };
 
   if (isLoginPage) {
-    return <>{children}</>
+    return <>{children}</>;
   }
 
-  if (status === 'loading') {
+  if (status === "loading") {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
       </div>
-    )
+    );
   }
 
   if (!session) {
-    return null
+    return null;
   }
 
   return (
@@ -76,10 +76,17 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
                 aria-label="فتح القائمة"
                 aria-expanded={mobileMenuOpen}
               >
-                <span className="material-symbols-outlined text-[24px]">{mobileMenuOpen ? 'close' : 'menu'}</span>
+                <span className="material-symbols-outlined text-[24px]">
+                  {mobileMenuOpen ? "close" : "menu"}
+                </span>
               </button>
-              <Link href="/admin" className="flex items-center gap-2 text-primary font-bold text-lg">
-                <span className="material-symbols-outlined text-[20px]">dashboard</span>
+              <Link
+                href="/admin"
+                className="flex items-center gap-2 text-primary font-bold text-lg"
+              >
+                <span className="material-symbols-outlined text-[20px]">
+                  dashboard
+                </span>
                 <span className="hidden sm:inline">لوحة التحكم</span>
               </Link>
               <nav className="hidden lg:flex items-center ml-10 space-x-4">
@@ -100,15 +107,15 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
 
             <div className="flex items-center space-x-4">
               <div className="hidden sm:block text-sm text-gray-700">
-                مرحبًا، {session.user?.email}
+                مرحبًا، {session.user?.name}
               </div>
               <button
-                  type="button"
-                  onClick={handleSignOut}
-                  className="text-gray-600 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium"
-                >
-                  تسجيل الخروج
-                </button>
+                type="button"
+                onClick={handleSignOut}
+                className="text-gray-600 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium"
+              >
+                تسجيل الخروج
+              </button>
             </div>
           </div>
         </div>
@@ -122,7 +129,9 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
                 className="px-4 py-3 text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-lg text-sm font-medium transition-colors"
                 onClick={() => setMobileMenuOpen(false)}
               >
-                <span className="material-symbols-outlined text-[20px] inline-block mr-2">dashboard</span>
+                <span className="material-symbols-outlined text-[20px] inline-block mr-2">
+                  dashboard
+                </span>
                 لوحة التحكم
               </Link>
               <Link
@@ -130,7 +139,9 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
                 className="px-4 py-3 text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-lg text-sm font-medium transition-colors"
                 onClick={() => setMobileMenuOpen(false)}
               >
-                <span className="material-symbols-outlined text-[20px] inline-block mr-2">event</span>
+                <span className="material-symbols-outlined text-[20px] inline-block mr-2">
+                  event
+                </span>
                 الأحداث
               </Link>
             </nav>
@@ -142,15 +153,21 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
         {children}
       </main>
     </div>
-  )
+  );
 }
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
   return (
     <SessionProvider>
-      <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div></div>}>
+      <Suspense
+        fallback={
+          <div className="min-h-screen flex items-center justify-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+          </div>
+        }
+      >
         <AdminLayoutContent>{children}</AdminLayoutContent>
       </Suspense>
     </SessionProvider>
-  )
+  );
 }

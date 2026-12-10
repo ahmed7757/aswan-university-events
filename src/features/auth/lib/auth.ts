@@ -24,11 +24,11 @@ export const authConfig: NextAuthConfig = {
         const email = credentials.email as string
         const password = credentials.password as string
 
-        const user = await prisma.admin.findUnique({
+        const user = await prisma.user.findUnique({
           where: { email },
         })
 
-        if (!user) {
+        if (!user || !user.isActive) {
           return null
         }
 
@@ -41,7 +41,7 @@ export const authConfig: NextAuthConfig = {
           return null
         }
 
-        await prisma.admin.update({
+        await prisma.user.update({
           where: { id: user.id },
           data: { lastLoginAt: new Date() },
         })
@@ -49,7 +49,9 @@ export const authConfig: NextAuthConfig = {
         return {
           id: user.id,
           email: user.email,
-          name: user.email,
+          name: user.name,
+          role: user.role,
+          facultyId: user.facultyId,
         }
       },
     }),
@@ -63,19 +65,23 @@ export const authConfig: NextAuthConfig = {
     error: '/admin/login',
   },
   callbacks: {
-    jwt({ token, user }: { token: JWT; user: User }) {
+    jwt({ token, user }: { token: JWT; user?: User }) {
       if (user) {
         token.id = user.id
         token.email = user.email
         token.name = user.name
+        token.role = user.role
+        token.facultyId = user.facultyId
       }
       return token
     },
     session({ session, token }: { session: Session; token: JWT }) {
       if (token && session.user) {
-        session.user.id = (token.id as string) || session.user.id
-        session.user.email = (token.email as string) || session.user.email
-        session.user.name = (token.name as string) || session.user.name
+        session.user.id = token.id
+        session.user.email = token.email ?? session.user.email
+        session.user.name = token.name ?? session.user.name
+        session.user.role = token.role
+        session.user.facultyId = token.facultyId
       }
       return session
     },

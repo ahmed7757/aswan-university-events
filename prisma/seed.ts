@@ -66,12 +66,14 @@ async function main() {
   const hashedPassword = await hash('admin123', 10)
   const adminEmail = 'admin@aswan-university.edu'
 
-  const admin = await prisma.admin.upsert({
+  const admin = await prisma.user.upsert({
     where: { email: adminEmail },
     update: {},
     create: {
+      name: 'Platform Admin',
       email: adminEmail,
       passwordHash: hashedPassword,
+      role: 'PLATFORM_ADMIN',
     },
   })
 

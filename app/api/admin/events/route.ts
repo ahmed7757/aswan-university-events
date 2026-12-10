@@ -47,15 +47,15 @@ export async function POST(request: NextRequest) {
         coverImagePublicId,
         registrationUrl: validatedData.registrationUrl,
         status: validatedData.status,
-        createdByAdmin: { connect: { id: session.user.id } },
-        updatedByAdmin: { connect: { id: session.user.id } },
+        createdBy: { connect: { id: session.user.id } },
+        updatedBy: { connect: { id: session.user.id } },
       },
       include: {
         faculty: true,
         category: true,
         images: true,
-        createdByAdmin: true,
-        updatedByAdmin: true,
+        createdBy: true,
+        updatedBy: true,
       },
     })
 
@@ -146,13 +146,13 @@ export async function GET(request: NextRequest) {
           faculty: true,
           category: true,
           images: true,
-          createdByAdmin: {
+          createdBy: {
             select: {
               id: true,
               email: true,
             },
           },
-          updatedByAdmin: {
+          updatedBy: {
             select: {
               id: true,
               email: true,

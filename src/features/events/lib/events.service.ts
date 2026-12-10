@@ -73,8 +73,8 @@ export async function createEvent(data: EventFormData, createdByAdminId: string)
       endAt: new Date(endAt),
       faculty: { connect: { id: facultyId } },
       category: { connect: { id: categoryId } },
-      createdByAdmin: { connect: { id: createdByAdminId } },
-      updatedByAdmin: { connect: { id: createdByAdminId } },
+      createdBy: { connect: { id: createdByAdminId } },
+      updatedBy: { connect: { id: createdByAdminId } },
     },
     include: {
       faculty: true,
@@ -93,7 +93,7 @@ export async function updateEvent(eventId: string, data: Partial<EventFormData>,
     where: { id: eventId },
     data: {
       ...rest,
-      updatedByAdmin: { connect: { id: updatedByAdminId } },
+      updatedBy: { connect: { id: updatedByAdminId } },
       ...(facultyId && { faculty: { connect: { id: facultyId } } }),
       ...(categoryId && { category: { connect: { id: categoryId } } }),
       ...(startAt && { startAt: new Date(startAt) }),
@@ -115,7 +115,7 @@ export async function publishEvent(eventId: string, updatedByAdminId: string) {
     data: {
       status: 'PUBLISHED',
       publishedAt: new Date(),
-      updatedByAdmin: { connect: { id: updatedByAdminId } },
+      updatedBy: { connect: { id: updatedByAdminId } },
     },
     include: {
       faculty: true,
@@ -132,7 +132,7 @@ export async function unpublishEvent(eventId: string, updatedByAdminId: string) 
     where: { id: eventId },
     data: {
       status: 'DRAFT',
-      updatedByAdmin: { connect: { id: updatedByAdminId } },
+      updatedBy: { connect: { id: updatedByAdminId } },
     },
     include: {
       faculty: true,
@@ -157,8 +157,8 @@ export async function getEventById(eventId: string) {
       faculty: true,
       category: true,
       images: true,
-      createdByAdmin: true,
-      updatedByAdmin: true,
+      createdBy: true,
+      updatedBy: true,
     },
   })
 
@@ -170,7 +170,7 @@ export async function getDashboardStats() {
     prisma.event.count(),
     prisma.event.count({ where: { status: 'PUBLISHED' } }),
     prisma.event.count({ where: { status: 'DRAFT' } }),
-    prisma.admin.count(),
+    prisma.user.count(),
     prisma.faculty.count(),
     prisma.category.count(),
   ])

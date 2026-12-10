@@ -5,85 +5,122 @@ generator client {
 datasource db {
   provider = "postgresql"
   url      = env("DB_URL")
+  directUrl = env("DIRECT_URL")
 }
 
-model Admin {
-  id           String   @id @default(cuid())
-  email        String   @unique
-  passwordHash String
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
-  lastLoginAt  DateTime?
+// Staff roles for the Community Connect demo:
+// - PLATFORM_ADMIN = مدير المنصة
+// - SECTOR_OFFICER = مسؤول قطاع
+// - FACULTY_OFFICER = مسؤول كلية
+// There is no student role and no public signup: a visitor reads the public site without an account.
+enum Role {
+  PLATFORM_ADMIN
+  SECTOR_OFFICER
+  FACULTY_OFFICER
+}
 
-  createdEvents Event[] @relation("CreatedEvents")
-  updatedEvents Event[] @relation("UpdatedEvents")
+// Only PUBLISHED events are visible on the public site.
+enum EventStatus {
+  DRAFT
+  PENDING
+  PUBLISHED
+  REJECTED
+}
+
+// A user with role FACULTY_OFFICER must have a facultyId, and a SECTOR_OFFICER
+// or PLATFORM_ADMIN has none; this constraint is enforced in application code.
+model User {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  passwordHash String
+  role         Role
+  facultyId    String?
+  faculty      Faculty?  @relation(fields: [facultyId], references: [id])
+  isActive     Boolean   @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  createdEvents  Event[] @relation("CreatedEvents")
+  updatedEvents  Event[] @relation("UpdatedEvents")
+  reviewedEvents Event[] @relation("ReviewedEvents")
 }
 
 model Faculty {
-  id         String @id @default(cuid())
-  name       String
-  slug       String @unique
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
-  events     Event[]
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  events    Event[]
+  users     User[]
 }
 
 model Category {
-  id         String @id @default(cuid())
-  name       String
-  slug       String @unique
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
-  events     Event[]
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  events    Event[]
 }
 
 model Event {
-  id           String   @id @default(cuid())
-  title        String
-  description  String
-  slug         String   @unique
-  startAt      DateTime
-  endAt        DateTime
-  format       String    @default("IN_PERSON")
-  venue        String?
-  onlineUrl    String?
-  organizer    String?
-  summary      String?
-  coverImageUrl String
+  id                 String      @id @default(cuid())
+  title              String
+  description        String
+  slug               String      @unique
+  startAt            DateTime
+  endAt              DateTime
+  format             String      @default("IN_PERSON")
+  venue              String?
+  onlineUrl          String?
+  organizer          String?
+  summary            String?
+  coverImageUrl      String
   coverImagePublicId String
-  registrationUrl String?
-  status       String    @default("DRAFT")
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
-  publishedAt  DateTime?
+  registrationUrl    String?
+  status             EventStatus @default(DRAFT)
+  beneficiaries      Int?
+  submittedAt        DateTime?
+  reviewedAt         DateTime?
+  reviewNote         String?
+  createdAt          DateTime    @default(now())
+  updatedAt          DateTime    @updatedAt
+  publishedAt        DateTime?
 
-  faculty  Faculty @relation(fields: [facultyId], references: [id])
+  faculty   Faculty @relation(fields: [facultyId], references: [id])
   facultyId String
 
-  category    Category @relation(fields: [categoryId], references: [id])
-  categoryId  String
+  category   Category @relation(fields: [categoryId], references: [id])
+  categoryId String
 
-  createdByAdmin     Admin?    @relation("CreatedEvents", fields: [createdByAdminId], references: [id])
-  createdByAdminId   String?
+  createdBy   User?   @relation("CreatedEvents", fields: [createdById], references: [id])
+  createdById String?
 
-  updatedByAdmin     Admin?    @relation("UpdatedEvents", fields: [updatedByAdminId], references: [id])
-  updatedByAdminId   String?
+  updatedBy   User?   @relation("UpdatedEvents", fields: [updatedById], references: [id])
+  updatedById String?
+
+  reviewedBy   User?   @relation("ReviewedEvents", fields: [reviewedById], references: [id])
+  reviewedById String?
 
   images EventImage[]
 
   @@index([status, startAt])
+  @@index([status, submittedAt])
   @@index([facultyId, startAt])
   @@index([categoryId, startAt])
   @@index([updatedAt])
 }
 
 model EventImage {
-  id           String   @id @default(cuid())
-  eventId      String
-  event        Event     @relation(fields: [eventId], references: [id])
-  url          String
-  publicId    String
-  altText      String?
-  sortOrder    Int      @default(0)
-  createdAt    DateTime @default(now())
+  id        String   @id @default(cuid())
+  eventId   String
+  event     Event    @relation(fields: [eventId], references: [id])
+  url       String
+  publicId  String
+  altText   String?
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
 }

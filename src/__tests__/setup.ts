@@ -40,12 +40,14 @@ export async function seedDatabase() {
   const hashedPassword = await bcrypt.hash('test123', 10)
   const adminEmail = 'admin@test.com'
 
-  await prisma.admin.upsert({
+  await prisma.user.upsert({
     where: { email: adminEmail },
     update: {},
     create: {
+      name: 'Test Admin',
       email: adminEmail,
       passwordHash: hashedPassword,
+      role: 'PLATFORM_ADMIN',
     },
   })
 
@@ -55,7 +57,7 @@ export async function seedDatabase() {
 export async function cleanupDatabase() {
   console.log('Cleaning up test database...')
 
-  await prisma.admin.deleteMany()
+  await prisma.user.deleteMany()
   await prisma.eventImage.deleteMany()
   await prisma.event.deleteMany()
   await prisma.category.deleteMany()

@@ -3,51 +3,64 @@ import bcrypt from 'bcrypt'
 
 const prisma = new PrismaClient()
 
-async function main() {
-  console.log('Starting seed...')
+function getRequiredEnv(name) {
+  const value = process.env[name]
+  if (!value || !value.trim()) {
+    throw new Error(`Missing required environment variable: ${name}`)
+  }
+  return value
+}
 
-  // Create faculties
+async function main() {
+  const platformAdminPassword = getRequiredEnv('DEMO_PLATFORM_ADMIN_PASSWORD')
+  const sectorOfficerPassword = getRequiredEnv('DEMO_SECTOR_OFFICER_PASSWORD')
+  const facultyOfficerPassword = getRequiredEnv('DEMO_FACULTY_OFFICER_PASSWORD')
+
+  console.log('Starting Community Connect demo seed...')
+
   const faculties = [
     { name: 'كلية الطب', slug: 'medicine' },
+    { name: 'كلية طب الأسنان', slug: 'dentistry' },
+    { name: 'كلية الصيدلة', slug: 'pharmacy' },
     { name: 'كلية التمريض', slug: 'nursing' },
-    { name: 'كلية طب بيطري', slug: 'veterinary-medicine' },
-    { name: 'كلية علوم', slug: 'science' },
     { name: 'كلية الهندسة', slug: 'engineering' },
-    { name: 'كلية هندسة الطاقة', slug: 'energy-engineering' },
-    { name: 'كلية تكنولوجيا المصايد والأسماك', slug: 'fisheries-and-aquaculture-technology' },
-    { name: 'كلية الزراعة والموارد الطبيعية', slug: 'agriculture-and-natural-resources' },
+    { name: 'كلية الحاسبات والمعلومات', slug: 'computers-and-information' },
     { name: 'كلية التربية', slug: 'education' },
     { name: 'كلية الآداب', slug: 'arts' },
-    { name: 'كلية الألــسن', slug: 'languages' },
-    { name: 'كلية الحقوق', slug: 'law' },
     { name: 'كلية التجارة', slug: 'commerce' },
-    { name: 'كلية الآثار', slug: 'archaeology' },
-    { name: 'كلية دار العلوم', slug: 'scholar' },
+    { name: 'كلية الحقوق', slug: 'law' },
+    { name: 'كلية العلوم', slug: 'science' },
+    { name: 'كلية الزراعة', slug: 'agriculture' },
+    { name: 'كلية السياحة والفنادق', slug: 'tourism-and-hotels' },
+    { name: 'كلية الخدمة الاجتماعية', slug: 'social-work' },
+    { name: 'كلية دار العلوم', slug: 'dar-al-uloom' },
+    { name: 'كلية التربية النوعية', slug: 'specific-education' },
+    { name: 'كلية الألسن', slug: 'alsun' },
     { name: 'كلية التربية الرياضية', slug: 'physical-education' },
-    { name: 'كلية التربية النوعية', slug: 'special-education' },
-    { name: 'كلية الخدمة الإجتماعية', slug: 'social-service' },
   ]
 
+  let educationFacultyId = null
   for (const faculty of faculties) {
-    await prisma.faculty.upsert({
+    const record = await prisma.faculty.upsert({
       where: { slug: faculty.slug },
-      update: {},
+      update: { name: faculty.name },
       create: faculty,
     })
+    if (faculty.slug === 'education') {
+      educationFacultyId = record.id
+    }
   }
 
-  // Create categories
+  if (!educationFacultyId) {
+    throw new Error('Failed to resolve education faculty ID')
+  }
+
   const categories = [
-    { name: 'مؤتمر', slug: 'conference' },
-    { name: 'ورشة عمل', slug: 'workshop' },
-    { name: 'ندوة', slug: 'seminar' },
-    { name: 'هاكاثون', slug: 'hackathon' },
-    { name: 'فعالية اجتماعية', slug: 'social-event' },
-    { name: 'فعالية ثقافية', slug: 'cultural-event' },
-    { name: 'فعالية أكاديمية', slug: 'academic-event' },
-    { name: 'فعالية رياضية', slug: 'sports-event' },
-    { name: 'فعالية عبر الإنترنت', slug: 'online-event' },
-    { name: 'فعالية حضورية', slug: 'offline-event' },
+    { name: 'صحي', slug: 'health' },
+    { name: 'تعليمي', slug: 'education' },
+    { name: 'بيئي', slug: 'environment' },
+    { name: 'توعوي', slug: 'awareness' },
+    { name: 'تطوعي', slug: 'volunteering' },
   ]
 
   for (const category of categories) {
@@ -58,25 +71,53 @@ async function main() {
     })
   }
 
-  // Create initial admin user
-  const hashedPassword = await bcrypt.hash('admin123', 10)
-  const adminEmail = 'admin@aswan-university.edu'
+  const staffAccounts = [
+    {
+      email: 'admin@aswan.edu.eg',
+      name: 'مدير المنصة',
+      role: 'PLATFORM_ADMIN',
+      facultyId: null,
+      password: platformAdminPassword,
+    },
+    {
+      email: 'sector@aswan.edu.eg',
+      name: 'مسؤول قطاع خدمة المجتمع',
+      role: 'SECTOR_OFFICER',
+      facultyId: null,
+      password: sectorOfficerPassword,
+    },
+    {
+      email: 'officer@aswan.edu.eg',
+      name: 'مسؤول كلية التربية',
+      role: 'FACULTY_OFFICER',
+      facultyId: educationFacultyId,
+      password: facultyOfficerPassword,
+    },
+  ]
 
-  const admin = await prisma.admin.upsert({
-    where: { email: adminEmail },
-    update: {
-      passwordHash: hashedPassword,
-    },
-    create: {
-      email: adminEmail,
-      passwordHash: hashedPassword,
-    },
-  })
+  for (const account of staffAccounts) {
+    const passwordHash = await bcrypt.hash(account.password, 10)
+    await prisma.user.upsert({
+      where: { email: account.email },
+      update: {
+        name: account.name,
+        role: account.role,
+        facultyId: account.facultyId,
+      },
+      create: {
+        email: account.email,
+        name: account.name,
+        role: account.role,
+        facultyId: account.facultyId,
+        passwordHash,
+      },
+    })
+  }
 
   console.log('Seed completed successfully')
-  console.log(`Created ${faculties.length} faculties`)
-  console.log(`Created ${categories.length} categories`)
-  console.log(`Created/Updated admin: ${admin.email}`)
+  console.log(`Upserted ${faculties.length} faculties`)
+  console.log(`Upserted ${categories.length} categories`)
+  console.log(`Upserted ${staffAccounts.length} staff accounts`)
 }
 
 main()
@@ -87,4 +128,3 @@ main()
   .finally(async () => {
     await prisma.$disconnect()
   })
-

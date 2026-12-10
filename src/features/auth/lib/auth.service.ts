@@ -7,7 +7,7 @@ import { AuthResult, LoginCredentials } from './auth.types'
 
 export async function createAdmin(credentials: LoginCredentials): Promise<AuthResult> {
   try {
-    const existingAdmin = await prisma.admin.findUnique({
+    const existingAdmin = await prisma.user.findUnique({
       where: { email: credentials.email },
     })
 
@@ -17,10 +17,12 @@ export async function createAdmin(credentials: LoginCredentials): Promise<AuthRe
 
     const passwordHash = await hash(credentials.password, 10)
 
-    const admin = await prisma.admin.create({
+    const admin = await prisma.user.create({
       data: {
+        name: credentials.email,
         email: credentials.email,
         passwordHash,
+        role: 'PLATFORM_ADMIN',
       },
     })
 
@@ -40,7 +42,7 @@ export async function createAdmin(credentials: LoginCredentials): Promise<AuthRe
 
 export async function authenticateAdmin(credentials: LoginCredentials): Promise<AuthResult> {
   try {
-    const admin = await prisma.admin.findUnique({
+    const admin = await prisma.user.findUnique({
       where: { email: credentials.email },
     })
 
@@ -70,7 +72,7 @@ export async function authenticateAdmin(credentials: LoginCredentials): Promise<
 
 export async function getAdminById(id: string): Promise<AdminSession | null> {
   try {
-    const admin = await prisma.admin.findUnique({
+    const admin = await prisma.user.findUnique({
       where: { id },
       select: {
         id: true,
@@ -95,7 +97,7 @@ export async function getAdminById(id: string): Promise<AdminSession | null> {
 
 export async function updateAdminLastLogin(adminId: string): Promise<void> {
   try {
-    await prisma.admin.update({
+    await prisma.user.update({
       where: { id: adminId },
       data: { lastLoginAt: new Date() },
     })
