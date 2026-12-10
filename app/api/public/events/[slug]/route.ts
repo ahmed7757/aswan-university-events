@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { publicEventSelect } from '@/features/events/lib/event-query'
 
 export async function GET(
   request: NextRequest,
@@ -8,13 +9,12 @@ export async function GET(
   try {
     const { slug } = await params
 
-    const event = await prisma.event.findUnique({
-      where: { slug },
-      include: {
-        faculty: true,
-        category: true,
-        images: true,
+    const event = await prisma.event.findFirst({
+      where: {
+        slug,
+        status: 'PUBLISHED',
       },
+      select: publicEventSelect,
     })
 
     if (!event) {
@@ -26,18 +26,6 @@ export async function GET(
           },
         },
         { status: 404 }
-      )
-    }
-
-    if (event.status !== 'PUBLISHED') {
-      return NextResponse.json(
-        {
-          error: {
-            code: 'FORBIDDEN',
-            message: 'Event is not published',
-          },
-        },
-        { status: 403 }
       )
     }
 

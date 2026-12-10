@@ -342,6 +342,7 @@ export default function HomePage() {
                   src="https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800&h=600&fit=crop"
                   alt="قاعة مؤتمرات جامعة أسوان"
                   fill
+                  sizes="(min-width: 1024px) 42vw, 100vw"
                   className="object-cover"
                   priority
                 />
@@ -489,7 +490,8 @@ export default function HomePage() {
                   alt="شعار جامعة أسوان"
                   width={120}
                   height={40}
-                  className="h-10 w-auto"
+                  className="h-10"
+                  style={{ width: 'auto' }}
                 />
               </div>
               <p className="text-white/70 text-sm leading-relaxed">

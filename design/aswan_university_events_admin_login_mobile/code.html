@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+
+<html class="h-full bg-surface-page" dir="rtl" lang="ar"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>تسجيل دخول المسؤولين | جامعة أسوان - بوابة الفعاليات</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;family=IBM+Plex+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "tertiary-fixed-dim": "#fabc41",
+            "secondary-container": "#98cffd",
+            "secondary-fixed-dim": "#95ccfa",
+            "border-default": "#E1E8E5",
+            "inverse-primary": "#79d5d8",
+            "on-surface-variant": "#3e4949",
+            "error": "#ba1a1a",
+            "on-tertiary-fixed-variant": "#5e4200",
+            "surface-container": "#e0f1f6",
+            "on-error-container": "#93000a",
+            "error-container": "#ffdad6",
+            "border-subtle": "#EEF2F0",
+            "brand-primary-hover": "#066D70",
+            "surface-container-highest": "#d5e5ea",
+            "on-primary-container": "#e0ffff",
+            "state-warning": "#9A6400",
+            "on-surface": "#0f1e22",
+            "state-error": "#B42318",
+            "surface-container-lowest": "#ffffff",
+            "primary-fixed": "#95f2f5",
+            "surface-dim": "#ccdde2",
+            "surface-variant": "#d5e5ea",
+            "on-secondary-container": "#185981",
+            "background": "#f0fbff",
+            "inverse-surface": "#243337",
+            "on-secondary": "#ffffff",
+            "tertiary": "#765300",
+            "state-success": "#247A55",
+            "primary-container": "#087f82",
+            "surface-card": "#FFFFFF",
+            "outline-variant": "#bdc9c9",
+            "surface": "#f0fbff",
+            "surface-container-low": "#e6f7fc",
+            "on-secondary-fixed-variant": "#004b71",
+            "surface-bright": "#f0fbff",
+            "primary-fixed-dim": "#79d5d8",
+            "on-tertiary-fixed": "#271900",
+            "on-primary-fixed-variant": "#004f51",
+            "primary": "#006467",
+            "surface-page": "#FAF9F6",
+            "on-primary": "#ffffff",
+            "secondary": "#26638c",
+            "tertiary-container": "#956a00",
+            "on-error": "#ffffff",
+            "on-background": "#0f1e22",
+            "on-tertiary": "#ffffff",
+            "text-secondary": "#657477",
+            "secondary-fixed": "#cbe6ff",
+            "on-secondary-fixed": "#001e30",
+            "brand-deep-teal": "#07565B",
+            "surface-subtle": "#F1F4F2",
+            "inverse-on-surface": "#e3f4f9",
+            "surface-tint": "#00696c",
+            "surface-container-high": "#daebf0",
+            "on-tertiary-container": "#fff7f0",
+            "outline": "#6e7979",
+            "on-primary-fixed": "#002021",
+            "tertiary-fixed": "#ffdea8"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gutter-lg": "2rem",
+            "space-lg": "1.5rem",
+            "space-xs": "0.25rem",
+            "margin-lg": "4rem",
+            "space-xl": "2.5rem",
+            "margin-md": "2rem",
+            "gutter": "1.5rem",
+            "gutter-sm": "1rem",
+            "space-md": "1rem",
+            "space-sm": "0.5rem",
+            "margin": "1rem"
+          },
+          "fontFamily": {
+            "body-md": ["IBM Plex Sans Arabic", "IBM Plex Sans", "sans-serif"],
+            "headline-lg": ["IBM Plex Sans Arabic", "IBM Plex Sans", "sans-serif"],
+            "display-hero-mobile": ["IBM Plex Sans Arabic", "IBM Plex Sans", "sans-serif"],
+            "label-md": ["IBM Plex Sans Arabic", "IBM Plex Sans", "sans-serif"],
+            "body-lg": ["IBM Plex Sans Arabic", "IBM Plex Sans", "sans-serif"],
+            "headline-sm": ["IBM Plex Sans Arabic", "IBM Plex Sans", "sans-serif"],
+            "display-hero": ["IBM Plex Sans Arabic", "IBM Plex Sans", "sans-serif"],
+            "label-sm": ["IBM Plex Sans Arabic", "IBM Plex Sans", "sans-serif"],
+            "body-sm": ["IBM Plex Sans Arabic", "IBM Plex Sans", "sans-serif"],
+            "headline-md": ["IBM Plex Sans Arabic", "IBM Plex Sans", "sans-serif"]
+          },
+          "fontSize": {
+            "body-md": ["16px", { "lineHeight": "26px", "fontWeight": "400" }],
+            "headline-lg": ["30px", { "lineHeight": "40px", "fontWeight": "700" }],
+            "display-hero-mobile": ["34px", { "lineHeight": "44px", "fontWeight": "700" }],
+            "label-md": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "body-lg": ["18px", { "lineHeight": "30px", "fontWeight": "400" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "700" }],
+            "display-hero": ["52px", { "lineHeight": "65px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "body-sm": ["14px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "headline-md": ["24px", { "lineHeight": "34px", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      display: inline-block;
+      vertical-align: middle;
+      line-height: 1;
+    }
+    /* Touch optimization */
+    input, button, a {
+      touch-action: manipulation;
+    }
+  </style>
+</head>
+<body class="h-full bg-surface-page font-body-md text-on-surface antialiased flex flex-col justify-between selection:bg-primary-fixed selection:text-brand-deep-teal">
+<!-- Mobile Top Utility Header (Institutional security & Return link) -->
+<header class="w-full bg-surface-card border-b border-border-default shrink-0">
+<div class="max-w-md mx-auto px-4 h-14 flex items-center justify-between">
+<!-- Return to Public Portal link -->
+<a class="inline-flex items-center gap-1.5 font-label-md text-label-md text-text-secondary hover:text-primary transition-colors py-2 active:scale-95" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="arrow_forward">arrow_forward</span>
+<span>العودة للرئيسية</span>
+</a>
+<!-- Security Trust Tag -->
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-low text-brand-deep-teal border border-border-subtle">
+<span class="material-symbols-outlined text-[16px] text-primary" data-icon="lock">lock</span>
+<span class="font-label-sm text-label-sm font-semibold">بوابة مشفرة 256-bit</span>
+</div>
+</div>
+</header>
+<!-- Interactive State Simulator (Educational toolbar for reviewers) -->
+<aside class="w-full bg-surface-subtle border-b border-border-default py-2 px-4 shrink-0">
+<div class="max-w-md mx-auto flex items-center justify-between gap-2 overflow-x-auto">
+<span class="font-label-sm text-label-sm text-text-secondary shrink-0 flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]" data-icon="tune">tune</span>
+        حالة المعاينة:
+      </span>
+<div class="flex items-center gap-1 shrink-0">
+<button class="px-2.5 py-1 rounded font-label-sm text-label-sm font-semibold bg-primary text-on-primary shadow-xs transition-colors" id="btn-state-default" onclick="setScreenState('default')" type="button">
+          الافتراضية
+        </button>
+<button class="px-2.5 py-1 rounded font-label-sm text-label-sm font-medium bg-surface-card text-text-secondary hover:text-on-surface border border-border-default transition-colors" id="btn-state-error" onclick="setScreenState('error')" type="button">
+          خطأ
+        </button>
+<button class="px-2.5 py-1 rounded font-label-sm text-label-sm font-medium bg-surface-card text-text-secondary hover:text-on-surface border border-border-default transition-colors" id="btn-state-loading" onclick="setScreenState('loading')" type="button">
+          تحميل
+        </button>
+</div>
+</div>
+</aside>
+<!-- Main Content Canvas (Mobile-First Card Container) -->
+<main class="w-full flex-1 flex flex-col justify-center items-center px-4 py-6 sm:py-10">
+<div class="w-full max-w-[420px] bg-surface-card rounded-xl border border-border-default shadow-[0_1px_3px_rgba(37,52,56,0.04),0_1px_2px_rgba(37,52,56,0.02)] p-5 sm:p-7 relative overflow-hidden transition-all">
+<!-- Upper Emblem & Brand Header -->
+<div class="flex flex-col items-center text-center mb-6">
+<!-- University Official Emblem -->
+<div class="relative w-20 h-20 mb-3 rounded-full p-1 bg-surface-page border border-border-subtle flex items-center justify-center shadow-xs">
+<img alt="شعار جامعة أسوان الرسمي" class="w-full h-full object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBWdfMZC8R3kwJpMwtHJsLIIUUjJcWfCAzBwRdjkx5e-LZBFc47vfi4tjwu-LvAh9OUyBGIX1EFgMVXe30KFCl3LNuLmu60Ne7BDonPtgX4JQkWAkcMi-qzrEEH0W9rRwe09F1hGvobyxF4JDBIw1yeeYIG4hmfjcUHKVaBenT6OnEKKSLY3tpap6ei3jaekA6W3d7kYy87k4efxNq53BKEATMroua90jJMwPPxySZ1NbBXGkmUK1YmaQ"/>
+</div>
+<!-- Institutional Pill Badge -->
+<div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-surface-subtle text-primary border border-border-default mb-2">
+<span class="w-2 h-2 rounded-full bg-state-success"></span>
+<span class="font-label-sm text-label-sm font-semibold text-brand-deep-teal">لوحة التحكم الإدارية</span>
+</div>
+<!-- Product Name -->
+<h1 class="font-headline-sm text-headline-sm text-on-surface font-bold tracking-tight">
+          جامعة أسوان - بوابة الفعاليات
+        </h1>
+<p class="font-body-sm text-body-sm text-text-secondary mt-1 max-w-[280px]">
+          سجل دخولك لإدارة وتنظيم الفعاليات الأكاديمية والأنشطة الجامعية
+        </p>
+</div>
+<!-- Error State Banner (Initially Hidden, Toggled by JS Simulator) -->
+<div class="hidden mb-5 p-3.5 rounded-lg bg-error-container/30 border border-state-error/40 text-on-surface" id="error-banner">
+<div class="flex items-start gap-2.5">
+<span class="material-symbols-outlined text-state-error text-[20px] shrink-0 mt-0.5" data-icon="error">error</span>
+<div class="flex-1">
+<h4 class="font-label-md text-label-md font-bold text-state-error">تعذر تسجيل الدخول</h4>
+<p class="font-body-sm text-body-sm text-text-secondary mt-0.5 leading-snug">
+              البريد الأكاديمي أو كلمة المرور غير صحيحة. يرجى التأكد من البيانات أو مراجعة إدارة نظم المعلومات.
+            </p>
+</div>
+</div>
+</div>
+<!-- Authentication Form -->
+<form class="space-y-4" id="admin-login-form" onsubmit="event.preventDefault(); triggerSubmitState();">
+<!-- Field 1: Academic Email -->
+<div>
+<label class="block font-label-md text-label-md text-on-surface mb-1.5 font-medium" for="admin-email">
+            البريد الإلكتروني الجامعي
+          </label>
+<div class="relative">
+<input class="w-full h-12 pr-11 pl-3 bg-surface-card border border-border-default rounded-lg font-body-md text-body-md text-on-surface placeholder:text-text-secondary focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all text-left" dir="ltr" id="admin-email" name="email" placeholder="user@aswu.edu.eg" required="" type="email" value="dean.coordinator@aswu.edu.eg"/>
+<div class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-text-secondary">
+<span class="material-symbols-outlined text-[20px]" data-icon="mail">mail</span>
+</div>
+</div>
+<span class="block mt-1 font-label-sm text-label-sm text-text-secondary">
+            متاح لحسابات نطاق @aswu.edu.eg المعتمدة
+          </span>
+</div>
+<!-- Field 2: Password with Reveal Action -->
+<div>
+<div class="flex items-center justify-between mb-1.5">
+<label class="font-label-md text-label-md text-on-surface font-medium" for="admin-password">
+              كلمة المرور
+            </label>
+<a class="font-label-sm text-label-sm text-primary hover:text-brand-primary-hover font-semibold hover:underline" href="#">
+              نسيت كلمة المرور؟
+            </a>
+</div>
+<div class="relative">
+<input class="w-full h-12 pr-11 pl-11 bg-surface-card border border-border-default rounded-lg font-body-md text-body-md text-on-surface placeholder:text-text-secondary focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all text-left" dir="ltr" id="admin-password" name="password" placeholder="••••••••••••" required="" type="password" value="SecurePass@2025!"/>
+<div class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-text-secondary">
+<span class="material-symbols-outlined text-[20px]" data-icon="lock">lock</span>
+</div>
+<!-- Password Visibility Toggle Button (Minimum 44px touch target) -->
+<button aria-label="إظهار أو إخفاء كلمة المرور" class="absolute inset-y-0 left-0 pl-3 flex items-center justify-center w-11 text-text-secondary hover:text-on-surface focus:outline-none transition-colors" id="password-toggle-btn" onclick="togglePasswordVisibility()" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="visibility" id="password-toggle-icon">visibility</span>
+</button>
+</div>
+</div>
+<!-- Checkbox: Remember Me -->
+<div class="flex items-center justify-between pt-1">
+<label class="flex items-center gap-2 cursor-pointer select-none">
+<input checked="" class="w-[18px] h-[18px] rounded border border-border-default text-primary focus:ring-primary/30 focus:ring-offset-0 cursor-pointer accent-primary" id="remember-me" name="remember" type="checkbox"/>
+<span class="font-body-sm text-body-sm text-on-surface font-medium">تذكر تسجيل الدخول على هذا الهاتف</span>
+</label>
+</div>
+<!-- Submit Button (Touch-Friendly >= 48px height) -->
+<button class="w-full h-12 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md font-bold flex items-center justify-center gap-2 hover:bg-brand-primary-hover active:scale-[0.98] transition-all shadow-xs" id="submit-button" type="submit">
+<span class="hidden animate-spin material-symbols-outlined text-[20px]" data-icon="progress_activity" id="submit-spinner">progress_activity</span>
+<span class="flex items-center gap-1.5" id="submit-text">
+<span>تسجيل الدخول</span>
+<span class="material-symbols-outlined text-[18px]" data-icon="arrow_back">arrow_back</span>
+</span>
+</button>
+</form>
+<!-- Institutional Notice Box -->
+<div class="mt-5 p-3 rounded-lg bg-surface-subtle border border-border-subtle flex items-start gap-2.5">
+<span class="material-symbols-outlined text-state-warning text-[20px] shrink-0 mt-0.5" data-icon="shield">shield</span>
+<div class="text-right">
+<span class="font-label-sm text-label-sm font-bold text-on-surface block">تنبيه أمني رسمي:</span>
+<p class="font-body-sm text-body-sm text-text-secondary text-[12px] leading-relaxed mt-0.5">
+            الدخول مخصص فقط لعمداء الكليات، منسقي الفعاليات، ومسؤولي الإدارة المركزية المعتمدين بجامعة أسوان.
+          </p>
+</div>
+</div>
+<!-- Secondary Help Contact Link -->
+<div class="mt-4 text-center">
+<a class="inline-flex items-center gap-1 font-label-sm text-label-sm text-text-secondary hover:text-primary transition-colors py-1" href="#">
+<span class="material-symbols-outlined text-[16px]" data-icon="help">help</span>
+<span>تواجه صعوبة في الوصول؟ اتصل بمركز تكنولوجيا المعلومات</span>
+</a>
+</div>
+</div>
+</main>
+<!-- Mobile Minimal Footer -->
+<footer class="w-full bg-brand-deep-teal text-on-primary py-4 px-4 shrink-0 border-t border-brand-primary-hover">
+<div class="max-w-md mx-auto text-center space-y-1">
+<p class="font-body-sm text-body-sm text-[13px] text-surface-container-low font-normal">
+        مركز تكنولوجيا المعلومات والتحول الرقمي - جامعة أسوان
+      </p>
+<p class="font-label-sm text-label-sm text-surface-container-low/80 text-[11px] dir-ltr text-center">
+        © 2025 Aswan University. All Rights Reserved.
+      </p>
+</div>
+</footer>
+<!-- Embedded Client Logic for Mobile State Demos and Interactive Behaviors -->
+<script>
+    // Toggle Password Visibility
+    function togglePasswordVisibility() {
+      const passwordInput = document.getElementById('admin-password');
+      const toggleIcon = document.getElementById('password-toggle-icon');
+      
+      if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+        toggleIcon.textContent = 'visibility_off';
+      } else {
+        passwordInput.type = 'password';
+        toggleIcon.textContent = 'visibility';
+      }
+    }
+
+    // Interactive State Switcher for demonstration
+    function setScreenState(state) {
+      const errorBanner = document.getElementById('error-banner');
+      const submitSpinner = document.getElementById('submit-spinner');
+      const submitText = document.getElementById('submit-text');
+      const emailInput = document.getElementById('admin-email');
+      const passwordInput = document.getElementById('admin-password');
+      const submitButton = document.getElementById('submit-button');
+
+      // Update button toggle styling
+      ['default', 'error', 'loading'].forEach(s => {
+        const btn = document.getElementById(`btn-state-${s}`);
+        if (s === state) {
+          btn.className = "px-2.5 py-1 rounded font-label-sm text-label-sm font-semibold bg-primary text-on-primary shadow-xs transition-colors";
+        } else {
+          btn.className = "px-2.5 py-1 rounded font-label-sm text-label-sm font-medium bg-surface-card text-text-secondary hover:text-on-surface border border-border-default transition-colors";
+        }
+      });
+
+      if (state === 'error') {
+        errorBanner.classList.remove('hidden');
+        submitSpinner.classList.add('hidden');
+        submitText.classList.remove('hidden');
+        submitButton.disabled = false;
+        emailInput.classList.add('border-state-error', 'text-state-error');
+        passwordInput.classList.add('border-state-error');
+      } else if (state === 'loading') {
+        errorBanner.classList.add('hidden');
+        submitSpinner.classList.remove('hidden');
+        submitText.classList.add('hidden');
+        submitButton.disabled = true;
+        emailInput.classList.remove('border-state-error', 'text-state-error');
+        passwordInput.classList.remove('border-state-error');
+      } else { // default
+        errorBanner.classList.add('hidden');
+        submitSpinner.classList.add('hidden');
+        submitText.classList.remove('hidden');
+        submitButton.disabled = false;
+        emailInput.classList.remove('border-state-error', 'text-state-error');
+        passwordInput.classList.remove('border-state-error');
+      }
+    }
+
+    // Trigger loading feedback upon clicking submit button
+    function triggerSubmitState() {
+      setScreenState('loading');
+      setTimeout(() => {
+        setScreenState('default');
+      }, 1600);
+    }
+  </script>
+</body></html>

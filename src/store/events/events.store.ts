@@ -17,6 +17,7 @@ interface EventsActions {
   setLoading: (loading: boolean) => void
   setError: (error: string | null) => void
   reset: () => void
+  fetchEvents: (page: number, filters?: Partial<EventFilter>) => Promise<void>
 }
 
 type EventsStore = EventsState & EventsActions
@@ -30,7 +31,7 @@ const initialState: EventsState = {
   error: null,
 }
 
-export const useEventsStore = create<EventsStore>()((set: (partial: Partial<EventsStore> | ((state: EventsStore) => Partial<EventsStore>)) => void) => ({
+export const useEventsStore = create<EventsStore>()((set, get) => ({
   ...initialState,
 
   setEvents: (events: Event[], pagination: PaginatedEvents['pagination']) => set({ events, pagination, isLoading: false, error: null }),
@@ -39,4 +40,29 @@ export const useEventsStore = create<EventsStore>()((set: (partial: Partial<Even
   setLoading: (isLoading: boolean) => set({ isLoading }),
   setError: (error: string | null) => set({ error, isLoading: false }),
   reset: () => set(initialState),
+  fetchEvents: async (page: number, filters?: Partial<EventFilter>) => {
+    set({ isLoading: true, error: null })
+    try {
+      const params = new URLSearchParams()
+      params.set("page", page.toString())
+      params.set("pageSize", "10")
+
+      const currentFilters = { ...get().filters, ...filters }
+      Object.entries(currentFilters).forEach(([key, value]) => {
+        if (value) {
+          params.set(key, String(value))
+        }
+      })
+
+      const response = await fetch(`/api/admin/events?${params.toString()}`)
+      if (!response.ok) {
+        throw new Error("Failed to fetch events")
+      }
+
+      const data = await response.json()
+      set({ events: data.events, pagination: data.pagination, isLoading: false, error: null })
+    } catch (err) {
+      set({ error: err instanceof Error ? err.message : "Failed to fetch events", isLoading: false })
+    }
+  },
 }))

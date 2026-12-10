@@ -52,8 +52,8 @@ export interface Event {
   title: string
   description: string
   slug: string
-  startAt: Date
-  endAt: Date
+  startAt: Date | string
+  endAt: Date | string
   format: EventFormat
   venue?: string
   onlineUrl?: string
@@ -66,9 +66,9 @@ export interface Event {
   registrationUrl?: string
   duration?: number | string
   status: EventStatus
-  createdAt: Date
-  updatedAt: Date
-  publishedAt?: Date
+  createdAt: Date | string
+  updatedAt: Date | string
+  publishedAt?: Date | string
 
   // Relations
   faculty: Faculty
@@ -79,7 +79,7 @@ export interface Event {
 }
 
 // Event form data
-export type EventFormData = CreateEventInput
+export type EventFormData = Omit<CreateEventInput, 'createdByAdminId'>
 
 // Event creation input type
 export interface CreateEventInput {
@@ -167,5 +167,10 @@ export interface ApiResponse<T> {
   data?: T
   error?: string
   message?: string
-  pagination?: any
+  pagination?: {
+    page: number
+    pageSize: number
+    totalCount: number
+    totalPages: number
+  }
 }

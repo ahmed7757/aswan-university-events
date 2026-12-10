@@ -3,6 +3,8 @@ import { getServerSession } from '@/features/auth/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { eventCreateSchema, eventFilterSchema } from '@/lib/validation/schemas'
 import { generateSlug } from '@/lib/utils'
+import { isNextPrerenderInterruption } from '@/lib/next-utils'
+import { buildEventOrderBy, buildEventWhere } from '@/features/events/lib/event-query'
 import { z } from 'zod'
 
 export async function POST(request: NextRequest) {
@@ -59,7 +61,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json(event, { status: 201 })
   } catch (error) {
-    if ((error as any)?.digest === 'NEXT_PRERENDER_INTERRUPTED' || (error as any)?.message?.includes('bail out of prerendering')) {
+    if (isNextPrerenderInterruption(error)) {
       throw error
     }
 
@@ -125,89 +127,18 @@ export async function GET(request: NextRequest) {
 
     const validatedFilter = eventFilterSchema.parse(filterData)
 
-    const where: any = {
-      AND: [],
-    }
-
-    if (validatedFilter.title) {
-      where.AND.push({
-        title: {
-          contains: validatedFilter.title,
-          mode: 'insensitive',
-        },
-      })
-    }
-
-    if (validatedFilter.faculty) {
-      where.AND.push({
-        faculty: {
-          slug: validatedFilter.faculty,
-        },
-      })
-    }
-
-    if (validatedFilter.category) {
-      where.AND.push({
-        category: {
-          slug: validatedFilter.category,
-        },
-      })
-    }
-
-    if (validatedFilter.status) {
-      where.AND.push({
-        status: validatedFilter.status,
-      })
-    }
-
-    if (validatedFilter.startDate) {
-      where.AND.push({
-        startAt: {
-          gte: new Date(validatedFilter.startDate),
-        },
-      })
-    }
-
-    if (validatedFilter.endDate) {
-      where.AND.push({
-        endAt: {
-          lte: new Date(validatedFilter.endDate),
-        },
-      })
-    }
+    const where = buildEventWhere(validatedFilter)
 
     const pageNum = parseInt(validatedFilter.page || '1') || 1
     const pageSizeNum = parseInt(validatedFilter.pageSize || '10') || 10
     const skip = (pageNum - 1) * pageSizeNum
     const take = pageSizeNum
 
-    const orderBy: any = {}
-    switch (validatedFilter.sort) {
-      case 'startAt_ASC':
-        orderBy.startAt = 'asc'
-        break
-      case 'startAt_DESC':
-        orderBy.startAt = 'desc'
-        break
-      case 'title_ASC':
-        orderBy.title = 'asc'
-        break
-      case 'title_DESC':
-        orderBy.title = 'desc'
-        break
-      case 'createdAt_ASC':
-        orderBy.createdAt = 'asc'
-        break
-      case 'createdAt_DESC':
-        orderBy.createdAt = 'desc'
-        break
-      default:
-        orderBy.startAt = 'asc'
-    }
+    const orderBy = buildEventOrderBy(validatedFilter.sort)
 
     const [events, totalCount] = await Promise.all([
       prisma.event.findMany({
-        where: where.AND.length > 0 ? where : {},
+        where,
         skip,
         take,
         orderBy,
@@ -230,7 +161,7 @@ export async function GET(request: NextRequest) {
         },
       }),
       prisma.event.count({
-        where: where.AND.length > 0 ? where : {},
+        where,
       }),
     ])
 
@@ -246,7 +177,7 @@ export async function GET(request: NextRequest) {
       },
     })
   } catch (error) {
-    if ((error as any)?.digest === 'NEXT_PRERENDER_INTERRUPTED' || (error as any)?.message?.includes('bail out of prerendering')) {
+    if (isNextPrerenderInterruption(error)) {
       throw error
     }
 

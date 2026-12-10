@@ -1,17 +1,19 @@
-export function formatValidationError(error: any): string {
+import { z } from 'zod'
+
+export function formatValidationError(
+  error: z.ZodError | readonly z.ZodIssue[] | string | null | undefined
+): string {
   if (!error) return 'حدث خطأ في التحقق من البيانات'
 
   if (typeof error === 'string') return error
 
-  if (error.issues && Array.isArray(error.issues)) {
-    const messages = error.issues.map((issue: any) => {
-      const path = issue.path.join(' -> ')
-      return `${path}: ${issue.message}`
-    })
-    return messages.join(', ')
-  }
+  const issues = error instanceof z.ZodError ? error.issues : error
+  const messages = issues.map((issue) => {
+    const path = issue.path.join(' -> ')
+    return `${path}: ${issue.message}`
+  })
 
-  return 'بيانات غير صالحة'
+  return messages.join(', ') || 'بيانات غير صالحة'
 }
 
 export function isRequiredField(field: string): boolean {
@@ -45,7 +47,7 @@ export function sanitizeInput(input: string): string {
     .trim()
 }
 
-export function generateErrorResponse(errors: any[], status: number = 400): Response {
+export function generateErrorResponse(errors: readonly z.ZodIssue[], status: number = 400): Response {
   return Response.json(
     {
       error: {

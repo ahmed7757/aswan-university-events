@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
-import { Event } from '../types/event.types'
+import type { Event, EventFilter } from '../types/event.types'
 import EventCard from './EventCard'
 import { cn } from '@/lib/utils'
 import { useEventsStore } from '@/store/events/events.store'
@@ -24,7 +24,7 @@ export default function EventsList({ initialEvents, initialPagination, className
     setEvents(initialEvents, initialPagination)
   }, [initialEvents, initialPagination, setEvents])
 
-  const fetchEvents = async (page: number, filters: Record<string, any> = {}) => {
+  const fetchEvents = async (page: number, filters: EventFilter = {}) => {
     setLoading(true)
     try {
       const searchParams = new URLSearchParams()
@@ -51,7 +51,7 @@ export default function EventsList({ initialEvents, initialPagination, className
     }
   }
 
-  const handleFilterChange = (filters: Record<string, any>) => {
+  const handleFilterChange = (filters: EventFilter) => {
     setFilters(filters)
     fetchEvents(1, filters)
   }

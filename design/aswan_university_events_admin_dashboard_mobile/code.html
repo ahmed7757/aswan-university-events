@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+
+<html dir="rtl" lang="ar"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>جامعة أسوان - لوحة التحكم الإدارية</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Theme Configuration -->
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-tertiary": "#ffffff",
+            "on-primary-fixed-variant": "#004f51",
+            "primary-container": "#087f82",
+            "on-primary": "#ffffff",
+            "on-background": "#0f1e22",
+            "on-surface-variant": "#3e4949",
+            "state-success": "#247A55",
+            "on-error": "#ffffff",
+            "background": "#f0fbff",
+            "on-surface": "#0f1e22",
+            "on-error-container": "#93000a",
+            "inverse-primary": "#79d5d8",
+            "primary-fixed": "#95f2f5",
+            "on-secondary": "#ffffff",
+            "on-tertiary-container": "#fff7f0",
+            "on-primary-fixed": "#002021",
+            "border-default": "#E1E8E5",
+            "on-tertiary-fixed-variant": "#5e4200",
+            "on-tertiary-fixed": "#271900",
+            "tertiary": "#765300",
+            "surface-page": "#FAF9F6",
+            "surface-tint": "#00696c",
+            "tertiary-fixed": "#ffdea8",
+            "surface-variant": "#d5e5ea",
+            "surface-container": "#e0f1f6",
+            "surface-card": "#FFFFFF",
+            "on-secondary-fixed": "#001e30",
+            "inverse-surface": "#243337",
+            "outline": "#6e7979",
+            "state-warning": "#9A6400",
+            "text-secondary": "#657477",
+            "primary-fixed-dim": "#79d5d8",
+            "surface-subtle": "#F1F4F2",
+            "surface-dim": "#ccdde2",
+            "surface-container-low": "#e6f7fc",
+            "tertiary-container": "#956a00",
+            "surface-container-lowest": "#ffffff",
+            "on-primary-container": "#e0ffff",
+            "error": "#ba1a1a",
+            "surface-container-highest": "#d5e5ea",
+            "error-container": "#ffdad6",
+            "brand-deep-teal": "#07565B",
+            "tertiary-fixed-dim": "#fabc41",
+            "state-error": "#B42318",
+            "brand-primary-hover": "#066D70",
+            "inverse-on-surface": "#e3f4f9",
+            "secondary-fixed": "#cbe6ff",
+            "surface": "#f0fbff",
+            "surface-container-high": "#daebf0",
+            "secondary-container": "#98cffd",
+            "outline-variant": "#bdc9c9",
+            "secondary-fixed-dim": "#95ccfa",
+            "secondary": "#26638c",
+            "on-secondary-container": "#185981",
+            "surface-bright": "#f0fbff",
+            "on-secondary-fixed-variant": "#004b71",
+            "primary": "#006467",
+            "border-subtle": "#EEF2F0"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "margin-lg": "4rem",
+            "gutter-lg": "2rem",
+            "margin-md": "2rem",
+            "space-sm": "0.5rem",
+            "space-xl": "2.5rem",
+            "space-md": "1rem",
+            "gutter-sm": "1rem",
+            "space-xs": "0.25rem",
+            "margin": "1rem",
+            "gutter": "1.5rem",
+            "space-lg": "1.5rem"
+          },
+          "fontFamily": {
+            "label-md": ["IBM Plex Sans Arabic", "sans-serif"],
+            "label-sm": ["IBM Plex Sans Arabic", "sans-serif"],
+            "display-hero-mobile": ["IBM Plex Sans Arabic", "sans-serif"],
+            "display-hero": ["IBM Plex Sans Arabic", "sans-serif"],
+            "body-sm": ["IBM Plex Sans Arabic", "sans-serif"],
+            "headline-lg": ["IBM Plex Sans Arabic", "sans-serif"],
+            "body-lg": ["IBM Plex Sans Arabic", "sans-serif"],
+            "headline-sm": ["IBM Plex Sans Arabic", "sans-serif"],
+            "body-md": ["IBM Plex Sans Arabic", "sans-serif"],
+            "headline-md": ["IBM Plex Sans Arabic", "sans-serif"]
+          },
+          "fontSize": {
+            "label-md": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "display-hero-mobile": ["34px", { "lineHeight": "44px", "fontWeight": "700" }],
+            "display-hero": ["52px", { "lineHeight": "65px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-sm": ["14px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "headline-lg": ["30px", { "lineHeight": "40px", "fontWeight": "700" }],
+            "body-lg": ["18px", { "lineHeight": "30px", "fontWeight": "400" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "700" }],
+            "body-md": ["16px", { "lineHeight": "26px", "fontWeight": "400" }],
+            "headline-md": ["24px", { "lineHeight": "34px", "fontWeight": "600" }]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: 'IBM Plex Sans Arabic', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      display: inline-block;
+      vertical-align: middle;
+      line-height: 1;
+    }
+  </style>
+</head>
+<body class="bg-surface-page text-on-surface min-h-screen flex flex-col antialiased selection:bg-primary selection:text-white pb-24">
+<!-- ================= TOP APP BAR (MOBILE) ================= -->
+<header class="sticky top-0 z-40 bg-surface-card border-b border-border-default shadow-sm transition-all duration-200">
+<div class="px-4 h-16 flex items-center justify-between">
+<!-- Right: Drawer Menu & Brand -->
+<div class="flex items-center gap-3">
+<button aria-label="فتح القائمة الرئيسية" class="w-11 h-11 flex items-center justify-center rounded-lg text-primary hover:bg-surface-subtle active:scale-95 transition-all" id="open-drawer-btn" type="button">
+<span class="material-symbols-outlined text-[26px]">menu</span>
+</button>
+<div class="flex items-center gap-2.5">
+<img alt="شعار جامعة أسوان" class="w-9 h-9 object-contain shrink-0" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDaXrxS54fivyACBBSbkMGH5QZM_lCn7VHrogR6bNXv4psoWt11R5uryv2r4KdR2FN2BuiUapYFkxMl603VH5biB42ZwFPYXM32dadzPK1BSpPzIb0GiEOAEBPfg9Msxxcu5bn6Rp0mueHhu7LR5vKvvo4ZhDkKSXttZtOIEYy8HlUjiX12jrpmr9bRk9eCAL0yb4-7rkoQKZr5LcVp2K0zGu0Aj5J37GBg3blwKwj6dZLqSCgPPzE4wQ"/>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-primary leading-tight font-bold">جامعة أسوان</span>
+<span class="font-label-sm text-label-sm text-text-secondary leading-none">لوحة التحكم الإدارية</span>
+</div>
+</div>
+</div>
+<!-- Left: Notifications & Profile Avatar -->
+<div class="flex items-center gap-1.5">
+<button aria-label="التنبيهات" class="relative w-10 h-10 flex items-center justify-center rounded-lg text-text-secondary hover:text-primary hover:bg-surface-subtle transition-colors" type="button">
+<span class="material-symbols-outlined text-[22px]">notifications</span>
+<span class="absolute top-2 left-2 w-2 h-2 bg-error rounded-full ring-2 ring-surface-card"></span>
+</button>
+<div class="w-9 h-9 rounded-full bg-primary-container text-white flex items-center justify-center font-label-md text-label-md shadow-sm border border-border-subtle overflow-hidden">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">person</span>
+</div>
+</div>
+</div>
+</header>
+<!-- ================= ADMINISTRATIVE DRAWER / MODAL ================= -->
+<div class="fixed inset-0 bg-brand-deep-teal/40 backdrop-blur-sm z-50 opacity-0 pointer-events-none transition-opacity duration-300" id="drawer-backdrop">
+<div class="absolute top-0 right-0 h-full w-[82%] max-w-[320px] bg-surface-card shadow-2xl flex flex-col transform translate-x-full transition-transform duration-300 ease-in-out" id="drawer-panel">
+<!-- Drawer Header -->
+<div class="p-5 border-b border-border-default flex items-center justify-between bg-surface-subtle/50">
+<div class="flex items-center gap-3">
+<img alt="جامعة أسوان" class="w-10 h-10 object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDaXrxS54fivyACBBSbkMGH5QZM_lCn7VHrogR6bNXv4psoWt11R5uryv2r4KdR2FN2BuiUapYFkxMl603VH5biB42ZwFPYXM32dadzPK1BSpPzIb0GiEOAEBPfg9Msxxcu5bn6Rp0mueHhu7LR5vKvvo4ZhDkKSXttZtOIEYy8HlUjiX12jrpmr9bRk9eCAL0yb4-7rkoQKZr5LcVp2K0zGu0Aj5J37GBg3blwKwj6dZLqSCgPPzE4wQ"/>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-primary font-bold">بوابة الإدارة</h3>
+<p class="font-label-sm text-label-sm text-text-secondary">أ.د. منسق الفعاليات</p>
+</div>
+</div>
+<button class="w-10 h-10 rounded-lg flex items-center justify-center text-text-secondary hover:text-on-surface hover:bg-surface-subtle" id="close-drawer-btn">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+<!-- Drawer Nav Links -->
+<nav class="flex-1 overflow-y-auto p-4 space-y-1.5">
+<a class="flex items-center gap-3.5 px-4 py-3 rounded-lg bg-surface-container-low text-primary font-label-md text-label-md font-bold" href="#">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">dashboard</span>
+<span>نظرة عامة</span>
+</a>
+<a class="flex items-center gap-3.5 px-4 py-3 rounded-lg text-text-secondary hover:bg-surface-subtle hover:text-primary transition-colors font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined">calendar_month</span>
+<span>إدارة الفعاليات</span>
+</a>
+<a class="flex items-center gap-3.5 px-4 py-3 rounded-lg text-text-secondary hover:bg-surface-subtle hover:text-primary transition-colors font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined">add_circle</span>
+<span>إضافة فعالية</span>
+</a>
+<a class="flex items-center gap-3.5 px-4 py-3 rounded-lg text-text-secondary hover:bg-surface-subtle hover:text-primary transition-colors font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined">open_in_new</span>
+<span>عرض الموقع</span>
+</a>
+<div class="pt-4 mt-4 border-t border-border-default">
+<p class="px-4 text-[11px] font-bold text-text-secondary uppercase tracking-wider mb-2 font-label-sm">النظام الأكاديمي</p>
+<a class="flex items-center gap-3.5 px-4 py-2.5 rounded-lg text-text-secondary hover:bg-surface-subtle hover:text-primary font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined text-[20px]">account_balance</span>
+<span>دليل الكليات</span>
+</a>
+<a class="flex items-center gap-3.5 px-4 py-2.5 rounded-lg text-text-secondary hover:bg-surface-subtle hover:text-primary font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined text-[20px]">settings</span>
+<span>إعدادات النظام</span>
+</a>
+</div>
+</nav>
+<!-- Drawer Footer -->
+<div class="p-4 border-t border-border-default">
+<button class="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-lg bg-surface-subtle text-state-error hover:bg-error-container/30 transition-colors font-label-md text-label-md font-semibold">
+<span class="material-symbols-outlined text-[20px]">logout</span>
+<span>تسجيل الخروج</span>
+</button>
+</div>
+</div>
+</div>
+<!-- ================= MAIN CONTENT ================= -->
+<main class="flex-1 w-full max-w-lg mx-auto px-4 pt-5 pb-6">
+<!-- Header & Quick CTA -->
+<section class="mb-5">
+<div class="flex items-center justify-between mb-3.5">
+<div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">نظرة عامة</h1>
+<p class="font-body-sm text-body-sm text-text-secondary mt-0.5">إدارة فعاليات جامعة أسوان والمؤتمرات</p>
+</div>
+<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-secondary-fixed text-on-secondary-fixed">
+          العام الجامعي 2024-2025
+        </span>
+</div>
+<!-- Prominent Primary Action Button -->
+<button class="w-full h-12 bg-primary-container hover:bg-brand-primary-hover active:scale-[0.98] text-white rounded-lg flex items-center justify-center gap-2 font-label-md text-label-md font-bold shadow-sm transition-all duration-200">
+<span class="material-symbols-outlined text-[22px]">add</span>
+<span>إضافة فعالية جديدة</span>
+</button>
+</section>
+<!-- Statistics Cards: 2x2 Grid -->
+<section class="mb-5">
+<div class="grid grid-cols-2 gap-3">
+<!-- Stat 1: Total Events -->
+<div class="bg-surface-card p-3.5 rounded-xl border border-border-default shadow-[0_1px_3px_rgba(37,52,56,0.04)] flex flex-col justify-between transition-all">
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-sm text-label-sm text-text-secondary font-medium">إجمالي الفعاليات</span>
+<div class="w-8 h-8 rounded-lg bg-surface-subtle text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[19px]">calendar_today</span>
+</div>
+</div>
+<div class="flex items-baseline justify-between mt-1">
+<span class="text-3xl font-extrabold text-brand-deep-teal tracking-tight">48</span>
+<span class="text-[11px] font-medium text-state-success flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[14px]">trending_up</span>
+              +12%
+            </span>
+</div>
+</div>
+<!-- Stat 2: Published Events -->
+<div class="bg-surface-card p-3.5 rounded-xl border border-border-default shadow-[0_1px_3px_rgba(37,52,56,0.04)] flex flex-col justify-between transition-all">
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-sm text-label-sm text-text-secondary font-medium">الفعاليات المنشورة</span>
+<div class="w-8 h-8 rounded-lg bg-surface-container-low text-primary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+</div>
+<div class="flex items-baseline justify-between mt-1">
+<span class="text-3xl font-extrabold text-brand-deep-teal tracking-tight">36</span>
+<span class="text-[11px] font-semibold text-text-secondary">نشطة الآن</span>
+</div>
+</div>
+<!-- Stat 3: Upcoming Events -->
+<div class="bg-surface-card p-3.5 rounded-xl border border-border-default shadow-[0_1px_3px_rgba(37,52,56,0.04)] flex flex-col justify-between transition-all">
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-sm text-label-sm text-text-secondary font-medium">الفعاليات القادمة</span>
+<div class="w-8 h-8 rounded-lg bg-secondary-fixed/50 text-secondary flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">schedule</span>
+</div>
+</div>
+<div class="flex items-baseline justify-between mt-1">
+<span class="text-3xl font-extrabold text-brand-deep-teal tracking-tight">18</span>
+<span class="text-[11px] font-semibold text-secondary">هذا الشهر</span>
+</div>
+</div>
+<!-- Stat 4: Drafts -->
+<div class="bg-surface-card p-3.5 rounded-xl border border-border-default shadow-[0_1px_3px_rgba(37,52,56,0.04)] flex flex-col justify-between transition-all active:bg-surface-subtle cursor-pointer">
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-sm text-label-sm text-text-secondary font-medium">المسودات</span>
+<div class="w-8 h-8 rounded-lg bg-tertiary-fixed/60 text-tertiary flex items-center justify-center">
+<span class="material-symbols-outlined text-[19px]">edit_document</span>
+</div>
+</div>
+<div class="flex items-baseline justify-between mt-1">
+<span class="text-3xl font-extrabold text-tertiary-container tracking-tight">12</span>
+<span class="text-[11px] font-bold text-tertiary underline decoration-tertiary/40">تعديل سريع</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Drafts Alert Card / Quick Access -->
+<section class="mb-6">
+<div class="p-3.5 rounded-xl bg-surface-card border border-tertiary-fixed-dim/40 shadow-sm flex items-center justify-between gap-3 relative overflow-hidden">
+<div class="absolute right-0 top-0 bottom-0 w-1.5 bg-tertiary-fixed-dim"></div>
+<div class="flex items-center gap-3 pr-1">
+<div class="w-10 h-10 rounded-full bg-tertiary-fixed/70 text-tertiary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">drafts</span>
+</div>
+<div>
+<h2 class="font-label-md text-label-md text-on-surface font-bold">12 مسودة غير منشورة</h2>
+<p class="font-body-sm text-[12px] leading-tight text-text-secondary mt-0.5">تتطلب مراجعة البيانات قبل النشر للطلاب</p>
+</div>
+</div>
+<button class="shrink-0 px-3.5 py-1.5 bg-surface-subtle hover:bg-tertiary-fixed text-tertiary font-label-sm text-label-sm font-bold rounded-lg border border-border-default transition-colors">
+          استعراض
+        </button>
+</div>
+</section>
+<!-- Section: Upcoming Events List -->
+<section>
+<!-- Section Header -->
+<div class="flex items-center justify-between mb-3 px-1">
+<div class="flex items-center gap-2">
+<span class="w-2 h-4 bg-primary rounded-full"></span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-bold">أقرب الفعاليات القادمة</h2>
+</div>
+<a class="font-label-sm text-label-sm text-primary hover:text-brand-primary-hover font-bold flex items-center gap-1" href="#">
+<span>عرض الكل</span>
+<span class="material-symbols-outlined text-[16px] rtl:rotate-180">arrow_forward</span>
+</a>
+</div>
+<!-- Events Stack -->
+<div class="space-y-3.5">
+<!-- Event Card 1 -->
+<article class="bg-surface-card rounded-xl border border-border-default p-3.5 shadow-[0_1px_3px_rgba(37,52,56,0.04)] hover:shadow-[0_4px_16px_-2px_rgba(8,127,130,0.08)] transition-all">
+<div class="flex gap-3">
+<div class="relative w-24 h-24 rounded-lg overflow-hidden shrink-0 bg-surface-subtle">
+<img class="w-full h-full object-cover" data-alt="A modern academic university conference hall filled with students and professors engaged in a technological seminar, bright daylight, teal accents, clean editorial composition." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAh9jQMIP6G9KAZvtwPZvBdbJSG2JJJ4Iv-ZPL0qoIpCblcb-2J8BiJohgBckAtSwGOX_wB95HJSNo8k1OUjoLy0Nw0FoA4zAgIvAcbfKLrV_ACCSuGOXRiS91JKl_km8bqguUPPsW95Jk7BQrlJzcLHKH_95fTCKxrFiduW9nJbzYUWdZjJt1Qb_VRPEJ95ohhpR7FFG1A5QldguClkWJwBwEhPC0YnIdRpMGl8spH"/>
+<span class="absolute top-1.5 right-1.5 bg-brand-deep-teal/90 text-white text-[10px] font-bold px-1.5 py-0.5 rounded">
+                مؤتمر
+              </span>
+</div>
+<div class="flex-1 min-w-0 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between gap-1 mb-1">
+<span class="inline-flex items-center gap-1 text-[11px] font-medium text-state-success bg-state-success/10 px-2 py-0.5 rounded-full">
+<span class="w-1.5 h-1.5 rounded-full bg-state-success"></span>
+                    منشورة
+                  </span>
+<span class="text-[11px] text-text-secondary font-label-sm">#EV-2041</span>
+</div>
+<h3 class="font-label-md text-label-md text-on-surface font-bold line-clamp-2 leading-snug">
+                  المؤتمر الدولي الأول للطاقة المتجددة والتنمية المستدامة
+                </h3>
+</div>
+<div class="flex items-center gap-1 text-text-secondary text-[12px] font-body-sm mt-1">
+<span class="material-symbols-outlined text-[15px] text-primary">school</span>
+<span class="truncate">كلية الهندسة</span>
+</div>
+</div>
+</div>
+<!-- Event Meta & Actions -->
+<div class="mt-3 pt-2.5 border-t border-border-subtle flex items-center justify-between text-text-secondary text-[12px]">
+<div class="flex items-center gap-1 font-medium">
+<span class="material-symbols-outlined text-[16px] text-text-secondary">calendar_month</span>
+<span>15 نوفمبر 2024 • 10:00 ص</span>
+</div>
+<div class="flex items-center gap-2">
+<button class="h-8 px-2.5 rounded-lg border border-border-default text-text-secondary hover:text-primary hover:border-primary text-label-sm font-bold flex items-center gap-1 transition-colors">
+<span class="material-symbols-outlined text-[15px]">visibility</span>
+<span>معاينة</span>
+</button>
+<button class="h-8 px-2.5 rounded-lg bg-surface-subtle text-primary hover:bg-primary hover:text-white text-label-sm font-bold flex items-center gap-1 transition-colors">
+<span class="material-symbols-outlined text-[15px]">edit</span>
+<span>تعديل</span>
+</button>
+</div>
+</div>
+</article>
+<!-- Event Card 2 -->
+<article class="bg-surface-card rounded-xl border border-border-default p-3.5 shadow-[0_1px_3px_rgba(37,52,56,0.04)] hover:shadow-[0_4px_16px_-2px_rgba(8,127,130,0.08)] transition-all">
+<div class="flex gap-3">
+<div class="relative w-24 h-24 rounded-lg overflow-hidden shrink-0 bg-surface-subtle">
+<img class="w-full h-full object-cover" data-alt="An innovative scientific medical seminar at an Egyptian university, clean clinical setting with screens showing biological analytics, calm natural lighting and refined academic tone." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAzyO0vmpL0SkXinduW1lV8kaKNxaldzItZbvx1uJpO2nMUntL1W4ZO-K8ojNTPtzPNRDwgNLOThC3n8r3o7vGHGYUC3jYDUNUYxilauDMHOWbrG3A6NkDnlp5l2glF0bPv_N9SNgk8HKv2qqj8JX-c2291Z9g-idEROFIL47jMSKmulmI87REeiRxI1KCLOuJMXuVyQ7KQ7m6TDIWr9kp-2SCsP2w74ppeGNV_1w7O"/>
+<span class="absolute top-1.5 right-1.5 bg-secondary text-white text-[10px] font-bold px-1.5 py-0.5 rounded">
+                ندوة
+              </span>
+</div>
+<div class="flex-1 min-w-0 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between gap-1 mb-1">
+<span class="inline-flex items-center gap-1 text-[11px] font-medium text-state-success bg-state-success/10 px-2 py-0.5 rounded-full">
+<span class="w-1.5 h-1.5 rounded-full bg-state-success"></span>
+                    منشورة
+                  </span>
+<span class="text-[11px] text-text-secondary font-label-sm">#EV-2039</span>
+</div>
+<h3 class="font-label-md text-label-md text-on-surface font-bold line-clamp-2 leading-snug">
+                  ندوة التحديات الحديثة في طب وجراحة المناطق الحارة
+                </h3>
+</div>
+<div class="flex items-center gap-1 text-text-secondary text-[12px] font-body-sm mt-1">
+<span class="material-symbols-outlined text-[15px] text-primary">school</span>
+<span class="truncate">كلية الطب البشري</span>
+</div>
+</div>
+</div>
+<!-- Event Meta & Actions -->
+<div class="mt-3 pt-2.5 border-t border-border-subtle flex items-center justify-between text-text-secondary text-[12px]">
+<div class="flex items-center gap-1 font-medium">
+<span class="material-symbols-outlined text-[16px] text-text-secondary">calendar_month</span>
+<span>22 نوفمبر 2024 • 11:30 ص</span>
+</div>
+<div class="flex items-center gap-2">
+<button class="h-8 px-2.5 rounded-lg border border-border-default text-text-secondary hover:text-primary hover:border-primary text-label-sm font-bold flex items-center gap-1 transition-colors">
+<span class="material-symbols-outlined text-[15px]">visibility</span>
+<span>معاينة</span>
+</button>
+<button class="h-8 px-2.5 rounded-lg bg-surface-subtle text-primary hover:bg-primary hover:text-white text-label-sm font-bold flex items-center gap-1 transition-colors">
+<span class="material-symbols-outlined text-[15px]">edit</span>
+<span>تعديل</span>
+</button>
+</div>
+</div>
+</article>
+<!-- Event Card 3 -->
+<article class="bg-surface-card rounded-xl border border-border-default p-3.5 shadow-[0_1px_3px_rgba(37,52,56,0.04)] hover:shadow-[0_4px_16px_-2px_rgba(8,127,130,0.08)] transition-all">
+<div class="flex gap-3">
+<div class="relative w-24 h-24 rounded-lg overflow-hidden shrink-0 bg-surface-subtle">
+<img class="w-full h-full object-cover" data-alt="University graduation and arts exhibition courtyard on the Nile river in Aswan Egypt, golden afternoon sunlight, vibrant college banners, elegant architecture." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBz5K7zn62vmMvoNtxI4z6V9YVhI0XZYQ0AVR8BPrEwMu2MUDgLw16jaZyAUF0HcfDxqVwqCxy8-gi7-v4NrUodVb4YWzbxbwBAhemie-pLjErtHX7mieD_ax4eu2aAOxH6crJ48dVIYQbCSQebCyGZ26VJxLv1qvl8JXH7NSz05pyT6puZKKRRf7Vz9HB3cvtJZfRmhqswWfOJb-OoUkSEkm2Dr_r_uuYnFzU2Bwdp"/>
+<span class="absolute top-1.5 right-1.5 bg-tertiary-container text-white text-[10px] font-bold px-1.5 py-0.5 rounded">
+                ورشة عمل
+              </span>
+</div>
+<div class="flex-1 min-w-0 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between gap-1 mb-1">
+<span class="inline-flex items-center gap-1 text-[11px] font-medium text-state-success bg-state-success/10 px-2 py-0.5 rounded-full">
+<span class="w-1.5 h-1.5 rounded-full bg-state-success"></span>
+                    منشورة
+                  </span>
+<span class="text-[11px] text-text-secondary font-label-sm">#EV-2035</span>
+</div>
+<h3 class="font-label-md text-label-md text-on-surface font-bold line-clamp-2 leading-snug">
+                  الملتقى الثقافي والتوظيفي السنوي لخريجي جامعة أسوان
+                </h3>
+</div>
+<div class="flex items-center gap-1 text-text-secondary text-[12px] font-body-sm mt-1">
+<span class="material-symbols-outlined text-[15px] text-primary">school</span>
+<span class="truncate">الإدارة العامة لرعاية الشباب</span>
+</div>
+</div>
+</div>
+<!-- Event Meta & Actions -->
+<div class="mt-3 pt-2.5 border-t border-border-subtle flex items-center justify-between text-text-secondary text-[12px]">
+<div class="flex items-center gap-1 font-medium">
+<span class="material-symbols-outlined text-[16px] text-text-secondary">calendar_month</span>
+<span>02 ديسمبر 2024 • 09:00 ص</span>
+</div>
+<div class="flex items-center gap-2">
+<button class="h-8 px-2.5 rounded-lg border border-border-default text-text-secondary hover:text-primary hover:border-primary text-label-sm font-bold flex items-center gap-1 transition-colors">
+<span class="material-symbols-outlined text-[15px]">visibility</span>
+<span>معاينة</span>
+</button>
+<button class="h-8 px-2.5 rounded-lg bg-surface-subtle text-primary hover:bg-primary hover:text-white text-label-sm font-bold flex items-center gap-1 transition-colors">
+<span class="material-symbols-outlined text-[15px]">edit</span>
+<span>تعديل</span>
+</button>
+</div>
+</div>
+</article>
+</div>
+</section>
+</main>
+<!-- ================= BOTTOM NAVIGATION BAR (ADMIN MOBILE) ================= -->
+<!-- Note: Shell Border Ban applied (no top border, subtle drop shadow elevation) -->
+<nav class="fixed bottom-0 inset-x-0 z-40 bg-surface-card shadow-[0_-4px_20px_rgba(0,0,0,0.06)] h-16">
+<div class="max-w-md mx-auto h-full grid grid-cols-4 px-2">
+<!-- Tab 1: Overview (Active) -->
+<a class="flex flex-col items-center justify-center py-1 text-primary relative" href="#">
+<span class="material-symbols-outlined text-[23px]" style="font-variation-settings: 'FILL' 1;">dashboard</span>
+<span class="font-label-sm text-[11px] font-bold mt-0.5">نظرة عامة</span>
+<span class="absolute top-0 w-8 h-1 bg-primary rounded-b-full"></span>
+</a>
+<!-- Tab 2: Events Management -->
+<a class="flex flex-col items-center justify-center py-1 text-text-secondary hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined text-[23px]">event_note</span>
+<span class="font-label-sm text-[11px] font-medium mt-0.5">الفعاليات</span>
+</a>
+<!-- Tab 3: Quick Add -->
+<a class="flex flex-col items-center justify-center py-1 text-text-secondary hover:text-primary transition-colors" href="#">
+<div class="w-8 h-8 rounded-full bg-primary-container text-white flex items-center justify-center -mt-1 shadow-sm">
+<span class="material-symbols-outlined text-[20px]">add</span>
+</div>
+<span class="font-label-sm text-[11px] font-medium mt-0.5">إضافة +</span>
+</a>
+<!-- Tab 4: Public Portal -->
+<a class="flex flex-col items-center justify-center py-1 text-text-secondary hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined text-[23px]">travel_explore</span>
+<span class="font-label-sm text-[11px] font-medium mt-0.5">الموقع العام</span>
+</a>
+</div>
+</nav>
+<!-- Interactive Drawer Script -->
+<script>
+    const openBtn = document.getElementById('open-drawer-btn');
+    const closeBtn = document.getElementById('close-drawer-btn');
+    const backdrop = document.getElementById('drawer-backdrop');
+    const panel = document.getElementById('drawer-panel');
+
+    function openDrawer() {
+      backdrop.classList.remove('opacity-0', 'pointer-events-none');
+      backdrop.classList.add('opacity-100', 'pointer-events-auto');
+      panel.classList.remove('translate-x-full');
+      panel.classList.add('translate-x-0');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeDrawer() {
+      backdrop.classList.add('opacity-0', 'pointer-events-none');
+      backdrop.classList.remove('opacity-100', 'pointer-events-auto');
+      panel.classList.add('translate-x-full');
+      panel.classList.remove('translate-x-0');
+      document.body.style.overflow = '';
+    }
+
+    openBtn.addEventListener('click', openDrawer);
+    closeBtn.addEventListener('click', closeDrawer);
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) closeDrawer();
+    });
+  </script>
+</body></html>

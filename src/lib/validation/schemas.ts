@@ -45,6 +45,10 @@ export const eventFilterSchema = z.object({
   sort: z.string().optional(),
 })
 
+// Public visitors must never be able to select an event status. Public routes
+// always enforce PUBLISHED themselves.
+export const publicEventFilterSchema = eventFilterSchema.omit({ status: true })
+
 export const slugSchema = z.object({
   slug: z.string().min(1, 'slug مطلوب'),
 })
@@ -52,6 +56,7 @@ export const slugSchema = z.object({
 export type EventFormData = z.infer<typeof eventCreateSchema>
 export type EventUpdateData = z.infer<typeof eventUpdateSchema>
 export type EventFilter = z.infer<typeof eventFilterSchema>
+export type PublicEventFilter = z.infer<typeof publicEventFilterSchema>
 
 export function parseEventFormData(formData: FormData): EventFormData {
   const raw = Object.fromEntries(formData.entries())

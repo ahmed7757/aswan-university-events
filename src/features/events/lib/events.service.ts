@@ -1,103 +1,21 @@
 "use server"
 
 import { prisma } from '@/lib/prisma'
-import { EventFormData, EventFilter } from '../types/event.types'
+import type { EventFormData, EventFilter } from '../types/event.types'
 import { generateSlug } from '@/lib/utils'
+import { buildEventOrderBy, buildEventWhere } from './event-query'
 
 export async function getEvents(filter: EventFilter = {}) {
-  const {
-    title,
-    faculty,
-    category,
-    status,
-    startDate,
-    endDate,
-    page = '1',
-    pageSize = '10',
-    sort = 'startAt_ASC',
-  } = filter
+  const { page = '1', pageSize = '10' } = filter
 
   const skip = (parseInt(page) - 1) * parseInt(pageSize)
   const take = parseInt(pageSize)
-
-  const where: any = {
-    AND: [],
-  }
-
-  if (title) {
-    where.AND.push({
-      title: {
-        contains: title,
-        mode: 'insensitive',
-      },
-    })
-  }
-
-  if (faculty) {
-    where.AND.push({
-      faculty: {
-        slug: faculty,
-      },
-    })
-  }
-
-  if (category) {
-    where.AND.push({
-      category: {
-        slug: category,
-      },
-    })
-  }
-
-  if (status) {
-    where.AND.push({
-      status,
-    })
-  }
-
-  if (startDate) {
-    where.AND.push({
-      startAt: {
-        gte: new Date(startDate),
-      },
-    })
-  }
-
-  if (endDate) {
-    where.AND.push({
-      endAt: {
-        lte: new Date(endDate),
-      },
-    })
-  }
-
-  const orderBy: any = {}
-  switch (sort) {
-    case 'startAt_ASC':
-      orderBy.startAt = 'asc'
-      break
-    case 'startAt_DESC':
-      orderBy.startAt = 'desc'
-      break
-    case 'title_ASC':
-      orderBy.title = 'asc'
-      break
-    case 'title_DESC':
-      orderBy.title = 'desc'
-      break
-    case 'createdAt_ASC':
-      orderBy.createdAt = 'asc'
-      break
-    case 'createdAt_DESC':
-      orderBy.createdAt = 'desc'
-      break
-    default:
-      orderBy.startAt = 'asc'
-  }
+  const where = buildEventWhere(filter)
+  const orderBy = buildEventOrderBy(filter.sort)
 
   const [events, totalCount] = await Promise.all([
     prisma.event.findMany({
-      where: where.AND.length > 0 ? where : {},
+      where,
       skip,
       take,
       orderBy,
@@ -108,7 +26,7 @@ export async function getEvents(filter: EventFilter = {}) {
       },
     }),
     prisma.event.count({
-      where: where.AND.length > 0 ? where : {},
+      where,
     }),
   ])
 
@@ -143,9 +61,9 @@ export async function getEventBySlug(slug: string) {
 }
 
 export async function createEvent(data: EventFormData, createdByAdminId: string) {
-  const { startAt, endAt, facultyId, categoryId, createdByAdminId: _cId, ...rest } = data
+  const { startAt, endAt, facultyId, categoryId, ...rest } = data
 
-  const slug = (rest as any).slug || generateSlug(rest.title)
+  const slug = generateSlug(rest.title)
 
   const event = await prisma.event.create({
     data: {
@@ -169,7 +87,7 @@ export async function createEvent(data: EventFormData, createdByAdminId: string)
 }
 
 export async function updateEvent(eventId: string, data: Partial<EventFormData>, updatedByAdminId: string) {
-  const { startAt, endAt, facultyId, categoryId, createdByAdminId: _cId, ...rest } = data
+  const { startAt, endAt, facultyId, categoryId, ...rest } = data
 
   const event = await prisma.event.update({
     where: { id: eventId },

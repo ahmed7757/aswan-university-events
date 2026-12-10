@@ -9,7 +9,7 @@ interface EventDetailsProps {
 }
 
 export default function EventDetails({ event }: EventDetailsProps) {
-  const formatDate = (date: Date) => {
+  const formatDate = (date: Date | string) => {
     return new Date(date).toLocaleDateString('ar-EG', {
       year: 'numeric',
       month: 'long',
@@ -48,6 +48,7 @@ export default function EventDetails({ event }: EventDetailsProps) {
           src={event.coverImageUrl}
           alt={event.title}
           fill
+          sizes="(min-width: 768px) 896px, 100vw"
           className="object-cover"
           priority
         />
@@ -68,7 +69,7 @@ export default function EventDetails({ event }: EventDetailsProps) {
               <div>
                 <div className="font-semibold">التاريخ والوقت</div>
                 <div className="text-sm">{formatDate(event.startAt)}</div>
-                {event.endAt > event.startAt && (
+                {new Date(event.endAt) > new Date(event.startAt) && (
                   <div className="text-sm">
                     حتى {formatDate(event.endAt)}
                   </div>
@@ -183,6 +184,7 @@ export default function EventDetails({ event }: EventDetailsProps) {
                     src={image.url}
                     alt={image.altText || `صورة ${index + 1} للحادث ${event.title}`}
                     fill
+                    sizes="(min-width: 768px) 25vw, 50vw"
                     className="object-cover rounded-lg"
                   />
                 </div>

@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+
+<html dir="rtl" lang="ar"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>جامعة أسوان - بوابة الفعاليات</title>
+<!-- IBM Plex Sans Arabic Font -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS v3 with Plugins -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "secondary": "#26638c",
+            "state-success": "#247A55",
+            "tertiary-container": "#956a00",
+            "border-default": "#E1E8E5",
+            "outline": "#6e7979",
+            "surface-container-highest": "#d5e5ea",
+            "tertiary": "#765300",
+            "on-tertiary-container": "#fff7f0",
+            "surface-subtle": "#F1F4F2",
+            "surface-container-low": "#e6f7fc",
+            "surface-dim": "#ccdde2",
+            "on-tertiary-fixed": "#271900",
+            "secondary-fixed-dim": "#95ccfa",
+            "on-primary-fixed-variant": "#004f51",
+            "background": "#f0fbff",
+            "surface-container": "#e0f1f6",
+            "inverse-primary": "#79d5d8",
+            "on-secondary-fixed": "#001e30",
+            "tertiary-fixed": "#ffdea8",
+            "border-subtle": "#EEF2F0",
+            "surface-page": "#FAF9F6",
+            "secondary-container": "#98cffd",
+            "primary-container": "#087f82",
+            "text-secondary": "#657477",
+            "surface-variant": "#d5e5ea",
+            "surface-bright": "#f0fbff",
+            "on-tertiary": "#ffffff",
+            "tertiary-fixed-dim": "#fabc41",
+            "brand-primary-hover": "#066D70",
+            "surface": "#f0fbff",
+            "brand-deep-teal": "#07565B",
+            "primary-fixed": "#95f2f5",
+            "outline-variant": "#bdc9c9",
+            "inverse-on-surface": "#e3f4f9",
+            "state-error": "#B42318",
+            "surface-tint": "#00696c",
+            "secondary-fixed": "#cbe6ff",
+            "on-error-container": "#93000a",
+            "on-tertiary-fixed-variant": "#5e4200",
+            "on-surface": "#0f1e22",
+            "state-warning": "#9A6400",
+            "on-error": "#ffffff",
+            "inverse-surface": "#243337",
+            "error-container": "#ffdad6",
+            "surface-container-lowest": "#ffffff",
+            "surface-card": "#FFFFFF",
+            "on-secondary": "#ffffff",
+            "on-secondary-fixed-variant": "#004b71",
+            "on-primary": "#ffffff",
+            "primary": "#006467",
+            "primary-fixed-dim": "#79d5d8",
+            "on-primary-container": "#e0ffff",
+            "on-background": "#0f1e22",
+            "on-secondary-container": "#185981",
+            "surface-container-high": "#daebf0",
+            "on-surface-variant": "#3e4949",
+            "error": "#ba1a1a",
+            "on-primary-fixed": "#002021"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-md": "1rem",
+            "space-lg": "1.5rem",
+            "gutter": "1.5rem",
+            "gutter-sm": "1rem",
+            "margin": "1rem",
+            "space-xl": "2.5rem",
+            "space-sm": "0.5rem",
+            "margin-lg": "4rem",
+            "gutter-lg": "2rem",
+            "margin-md": "2rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "headline-lg": ["IBM Plex Sans Arabic", "IBM Plex Sans", "sans-serif"],
+            "headline-md": ["IBM Plex Sans Arabic", "IBM Plex Sans", "sans-serif"],
+            "body-sm": ["IBM Plex Sans Arabic", "IBM Plex Sans", "sans-serif"],
+            "label-md": ["IBM Plex Sans Arabic", "IBM Plex Sans", "sans-serif"],
+            "headline-sm": ["IBM Plex Sans Arabic", "IBM Plex Sans", "sans-serif"],
+            "label-sm": ["IBM Plex Sans Arabic", "IBM Plex Sans", "sans-serif"],
+            "display-hero": ["IBM Plex Sans Arabic", "IBM Plex Sans", "sans-serif"],
+            "body-lg": ["IBM Plex Sans Arabic", "IBM Plex Sans", "sans-serif"],
+            "display-hero-mobile": ["IBM Plex Sans Arabic", "IBM Plex Sans", "sans-serif"],
+            "body-md": ["IBM Plex Sans Arabic", "IBM Plex Sans", "sans-serif"]
+          },
+          "fontSize": {
+            "headline-lg": ["30px", { "lineHeight": "40px", "fontWeight": "700" }],
+            "headline-md": ["24px", { "lineHeight": "34px", "fontWeight": "600" }],
+            "body-sm": ["14px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "label-md": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "700" }],
+            "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "display-hero": ["52px", { "lineHeight": "65px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-lg": ["18px", { "lineHeight": "30px", "fontWeight": "400" }],
+            "display-hero-mobile": ["34px", { "lineHeight": "44px", "fontWeight": "700" }],
+            "body-md": ["16px", { "lineHeight": "26px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'IBM Plex Sans Arabic', sans-serif;
+      background-color: #FAF9F6;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      display: inline-block;
+      vertical-align: middle;
+      line-height: 1;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-surface-page text-on-surface antialiased min-h-screen flex flex-col selection:bg-primary selection:text-white">
+<!-- Mobile App / Web Header -->
+<header class="sticky top-0 z-50 bg-surface-card border-b border-border-default shadow-sm transition-shadow">
+<div class="px-4 py-3 flex items-center justify-between">
+<!-- Brand & Official Logo -->
+<a class="flex items-center gap-2.5 focus:outline-none" href="/">
+<img alt="شعار جامعة أسوان الرسمي" class="w-10 h-10 object-contain rounded-full shadow-xs" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAzPB-Rhyp_3lM5hmw6vd_KxEkypY01x7AjbGVoQaqKXzbKxrMVcc6uiyotLB-hPfcnxVVPkgRJu9SmjwoMgXXCQHYpkEJI8CTxjOrQqbWxnBXZ3hGkCRESXvrPBeUZQ4PYN4deET3m4CFBDdPDuY_JXt6NdogB4rEc84_CFm-Yid7usWvEalTclvj0sh7-irjVAov8L5pgFVw8mHEeovXdPDgFF6smPK8I8a9kk2sxPZ5gdICkAJ2VGw"/>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-brand-deep-teal leading-none tracking-tight">جامعة أسوان</span>
+<span class="font-label-sm text-label-sm text-text-secondary mt-0.5 font-normal">بوابة الفعاليات الرسمية</span>
+</div>
+</a>
+<!-- Quick Actions (Search Toggle + Hamburger Menu) -->
+<div class="flex items-center gap-1.5">
+<button aria-label="البحث" class="w-10 h-10 flex items-center justify-center rounded-lg text-brand-deep-teal hover:bg-surface-subtle active:scale-95 transition-all" id="search-toggle-btn">
+<span class="material-symbols-outlined text-[22px]">search</span>
+</button>
+<button aria-label="القائمة" class="w-10 h-10 flex items-center justify-center rounded-lg text-brand-deep-teal hover:bg-surface-subtle active:scale-95 transition-all" id="menu-toggle-btn">
+<span class="material-symbols-outlined text-[24px]">menu</span>
+</button>
+</div>
+</div>
+<!-- Collapsible Mobile Search Panel -->
+<div class="hidden px-4 pb-3 pt-1 border-t border-border-subtle bg-surface-card animate-fadeIn" id="quick-search-drawer">
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute right-3 text-text-secondary pointer-events-none text-[20px]">search</span>
+<input class="w-full h-11 pr-10 pl-4 bg-surface-page border border-border-default rounded-lg font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all placeholder:text-text-secondary" placeholder="ابحث باسم المؤتمر، الكلية، أو القاعة..." type="search"/>
+</div>
+</div>
+<!-- Mobile Slide-out Menu Panel -->
+<div class="hidden border-t border-border-default bg-surface-card px-4 py-3 divide-y divide-border-subtle" id="mobile-nav-menu">
+<nav class="flex flex-col space-y-2 pb-3">
+<a class="flex items-center gap-3 py-2 font-label-md text-label-md text-primary font-bold" href="/">
+<span class="material-symbols-outlined text-primary">home</span>
+          الرئيسية
+        </a>
+<a class="flex items-center gap-3 py-2 font-label-md text-label-md text-text-secondary hover:text-primary transition-colors" href="/events">
+<span class="material-symbols-outlined">event</span>
+          الفعاليات
+        </a>
+<a class="flex items-center gap-3 py-2 font-label-md text-label-md text-text-secondary hover:text-primary transition-colors" href="/faculties">
+<span class="material-symbols-outlined">domain</span>
+          الكليات
+        </a>
+<a class="flex items-center gap-3 py-2 font-label-md text-label-md text-text-secondary hover:text-primary transition-colors" href="/search">
+<span class="material-symbols-outlined">search</span>
+          البحث
+        </a>
+</nav>
+<div class="pt-3 flex flex-col gap-2">
+<a class="w-full h-10 flex items-center justify-center rounded-lg bg-primary text-white font-label-md text-label-md active:bg-brand-primary-hover transition-colors shadow-xs" href="/login">
+          تسجيل الدخول
+        </a>
+<a class="w-full h-10 flex items-center justify-center rounded-lg border border-primary text-primary font-label-md text-label-md hover:bg-primary/5 transition-colors" href="/faculties">
+          دليل الكليات
+        </a>
+</div>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-grow">
+<!-- Hero Section -->
+<section class="px-4 pt-6 pb-5 bg-gradient-to-b from-surface-card to-surface-page border-b border-border-subtle">
+<div class="max-w-md mx-auto">
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed text-xs font-semibold mb-3">
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
+          التقويم الأكاديمي والأنشطة 2025
+        </div>
+<h1 class="font-display-hero-mobile text-display-hero-mobile text-brand-deep-teal tracking-tight mb-2">
+          حراك المعرفة والثقافة في أسوان
+        </h1>
+<p class="font-body-md text-body-md text-text-secondary mb-5 leading-relaxed">
+          منصة الفعاليات الموحدة لجامعة أسوان. استكشف المؤتمرات العلمية، الندوات التثقيفية، وورش العمل في قلب جنوب الصعيد.
+        </p>
+<!-- Search Bar with Lead Icon -->
+<div class="relative flex items-center mb-4">
+<span class="material-symbols-outlined absolute right-3.5 text-text-secondary pointer-events-none text-[22px]">manage_search</span>
+<input class="w-full h-12 pr-11 pl-4 bg-surface-card border border-border-default rounded-lg font-body-sm text-body-sm text-on-surface shadow-sm focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 placeholder:text-text-secondary transition-all" placeholder="ابحث عن فعالية، ندوة، أو كلية..." type="text"/>
+<button class="absolute left-2 px-3 py-1.5 bg-primary text-white rounded-md font-label-sm text-label-sm hover:bg-brand-primary-hover active:scale-95 transition-all">
+            تصفية
+          </button>
+</div>
+<!-- Filter Chips (Horizontal Swipe) -->
+<div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
+<button class="shrink-0 px-4 py-1.5 rounded-full bg-primary text-white font-label-sm text-label-sm shadow-xs flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">check</span>
+            الكل
+          </button>
+<button class="shrink-0 px-4 py-1.5 rounded-full bg-surface-subtle text-text-secondary border border-border-default font-label-sm text-label-sm hover:text-primary active:bg-surface-card transition-colors">
+            مؤتمرات دولية
+          </button>
+<button class="shrink-0 px-4 py-1.5 rounded-full bg-surface-subtle text-text-secondary border border-border-default font-label-sm text-label-sm hover:text-primary active:bg-surface-card transition-colors">
+            ورش عمل
+          </button>
+<button class="shrink-0 px-4 py-1.5 rounded-full bg-surface-subtle text-text-secondary border border-border-default font-label-sm text-label-sm hover:text-primary active:bg-surface-card transition-colors">
+            ثقافة وفنون
+          </button>
+<button class="shrink-0 px-4 py-1.5 rounded-full bg-surface-subtle text-text-secondary border border-border-default font-label-sm text-label-sm hover:text-primary active:bg-surface-card transition-colors">
+            بطولات رياضية
+          </button>
+<button class="shrink-0 px-4 py-1.5 rounded-full bg-surface-subtle text-text-secondary border border-border-default font-label-sm text-label-sm hover:text-primary active:bg-surface-card transition-colors">
+            معارض الابتكار
+          </button>
+</div>
+</div>
+</section>
+<!-- Featured Event Section -->
+<section class="px-4 py-6 max-w-md mx-auto">
+<div class="flex items-center justify-between mb-3.5">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">stars</span>
+<h2 class="font-headline-sm text-headline-sm text-brand-deep-teal">الفعالية المميزة</h2>
+</div>
+<span class="px-2 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm font-semibold">موصى بها</span>
+</div>
+<!-- Flagship Event Card -->
+<article class="bg-surface-card border border-border-default rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+<!-- 16:9 Image Cover with Badges -->
+<div class="relative w-full aspect-video overflow-hidden bg-surface-variant">
+<img class="w-full h-full object-cover" data-alt="A cutting-edge academic amphitheater at Aswan University in Upper Egypt filled with engineering scholars and dignitaries discussing renewable energy. Sunlit modern architectural hall illuminated by radiant high-noon desert sunlight filtering through large glass facades. A polished palette of deep teal, river waters, and crisp ivory linen garments provides an intellectual and authoritative atmosphere." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCA3C7nRQOwFUJjr2oif7vBrSKFBnH-gtSOvEJ2d6jaTZbZRphxY7WafCM-4uCuM6rsNxgil_Fp7L7z_ooTaTq_pi02YUCk799P0inCpHnppShPIyYt5WFVJuGACt60sFKZ1ywv7O1GKyQ1BKTlmV03d6fA4Dp7RKf1VMpo3lFXz-QQgCVTjqONLloREFOSK2qWEzeJQRpgkvgzofc4btm_7Vp3jnGNrNaXeuFsyMCi"/>
+<div class="absolute inset-0 bg-gradient-to-t from-brand-deep-teal/80 via-transparent to-black/20 pointer-events-none"></div>
+<!-- Faculty Tag Badge -->
+<span class="absolute top-3 right-3 px-3 py-1 rounded-full bg-surface-card/95 backdrop-blur-sm text-brand-deep-teal font-label-sm text-label-sm shadow-xs font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-primary text-[15px]">bolt</span>
+            كلية هندسة الطاقة
+          </span>
+<!-- Countdown or Status -->
+<span class="absolute bottom-3 right-3 text-white font-label-sm text-label-sm flex items-center gap-1.5 drop-shadow">
+<span class="material-symbols-outlined text-tertiary-fixed-dim text-[16px]">schedule</span>
+            التسجيل مفتوح حتى 15 مارس
+          </span>
+</div>
+<!-- Content Block -->
+<div class="p-4">
+<!-- Metadata Bar -->
+<div class="flex items-center gap-3 text-text-secondary font-label-sm text-label-sm mb-2">
+<div class="flex items-center gap-1 text-primary font-medium">
+<span class="material-symbols-outlined text-[16px]">calendar_today</span>
+<span>18 - 20 مارس 2025</span>
+</div>
+<span class="text-outline-variant">•</span>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">location_on</span>
+<span>مجمع صحاري الجامعي</span>
+</div>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-2 leading-snug">
+            المؤتمر الدولي الخامس للطاقة المتجددة والتنمية المستدامة بصعيد مصر
+          </h3>
+<p class="font-body-sm text-body-sm text-text-secondary line-clamp-2 mb-4 leading-relaxed">
+            يجمع المؤتمر نخبة من الباحثين ورواد الصناعة لمناقشة ابتكارات الطاقة الشمسية الكهروضوئية وإدارة شبكات النيل الذكية.
+          </p>
+<!-- Action Button -->
+<div class="pt-2 border-t border-border-subtle flex items-center justify-between">
+<div class="flex -space-x-1.5 rtl:space-x-reverse items-center">
+<span class="w-7 h-7 rounded-full bg-primary-fixed text-on-primary-fixed flex items-center justify-center text-xs font-bold ring-2 ring-white">ع</span>
+<span class="w-7 h-7 rounded-full bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center text-xs font-bold ring-2 ring-white">د</span>
+<span class="w-7 h-7 rounded-full bg-tertiary-fixed text-on-tertiary-fixed flex items-center justify-center text-xs font-bold ring-2 ring-white">+40</span>
+<span class="text-xs text-text-secondary mr-2 font-medium">مشارك مسجل</span>
+</div>
+<a class="inline-flex items-center justify-center px-4 py-2 bg-primary text-white font-label-md text-label-md rounded-lg hover:bg-brand-primary-hover active:scale-95 transition-all shadow-xs gap-1" href="/events">
+<span>تفاصيل الفعالية</span>
+<span class="material-symbols-outlined text-[18px]">arrow_back</span>
+</a>
+</div>
+</div>
+</article>
+</section>
+<!-- Explore by Faculty -->
+<section class="px-4 py-5 bg-surface-subtle/70 border-y border-border-default">
+<div class="max-w-md mx-auto">
+<div class="flex items-center justify-between mb-3.5">
+<div>
+<h2 class="font-headline-sm text-headline-sm text-brand-deep-teal">استكشف حسب الكلية</h2>
+<p class="font-body-sm text-body-sm text-text-secondary">تصفح الفعاليات الأكاديمية حسب التخصص</p>
+</div>
+<a class="font-label-sm text-label-sm text-primary font-bold hover:underline" href="/faculties">عرض الكل</a>
+</div>
+<!-- 2-Column Responsive Grid for Mobile -->
+<div class="grid grid-cols-2 gap-2.5">
+<!-- Faculty Item 1 -->
+<a class="p-3 bg-surface-card rounded-lg border border-border-default hover:border-primary/50 flex flex-col justify-between transition-all group" href="/faculties">
+<div class="flex items-start justify-between mb-2">
+<div class="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors">
+<span class="material-symbols-outlined text-[20px]">medical_services</span>
+</div>
+<span class="px-1.5 py-0.5 rounded text-[11px] font-bold bg-secondary-fixed text-on-secondary-fixed">4 فعاليات</span>
+</div>
+<div>
+<h4 class="font-label-md text-label-md text-on-surface group-hover:text-primary transition-colors leading-tight">كلية الطب البشري</h4>
+<p class="font-label-sm text-label-sm text-text-secondary mt-0.5">المستشفى الجامعي</p>
+</div>
+</a>
+<!-- Faculty Item 2 -->
+<a class="p-3 bg-surface-card rounded-lg border border-border-default hover:border-primary/50 flex flex-col justify-between transition-all group" href="/faculties">
+<div class="flex items-start justify-between mb-2">
+<div class="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors">
+<span class="material-symbols-outlined text-[20px]">solar_power</span>
+</div>
+<span class="px-1.5 py-0.5 rounded text-[11px] font-bold bg-secondary-fixed text-on-secondary-fixed">6 فعاليات</span>
+</div>
+<div>
+<h4 class="font-label-md text-label-md text-on-surface group-hover:text-primary transition-colors leading-tight">هندسة الطاقة</h4>
+<p class="font-label-sm text-label-sm text-text-secondary mt-0.5">مجمع صحاري</p>
+</div>
+</a>
+<!-- Faculty Item 3 -->
+<a class="p-3 bg-surface-card rounded-lg border border-border-default hover:border-primary/50 flex flex-col justify-between transition-all group" href="/faculties">
+<div class="flex items-start justify-between mb-2">
+<div class="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors">
+<span class="material-symbols-outlined text-[20px]">science</span>
+</div>
+<span class="px-1.5 py-0.5 rounded text-[11px] font-bold bg-secondary-fixed text-on-secondary-fixed">3 فعاليات</span>
+</div>
+<div>
+<h4 class="font-label-md text-label-md text-on-surface group-hover:text-primary transition-colors leading-tight">كلية العلوم</h4>
+<p class="font-label-sm text-label-sm text-text-secondary mt-0.5">الحرم الرئيسي</p>
+</div>
+</a>
+<!-- Faculty Item 4 -->
+<a class="p-3 bg-surface-card rounded-lg border border-border-default hover:border-primary/50 flex flex-col justify-between transition-all group" href="/faculties">
+<div class="flex items-start justify-between mb-2">
+<div class="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors">
+<span class="material-symbols-outlined text-[20px]">translate</span>
+</div>
+<span class="px-1.5 py-0.5 rounded text-[11px] font-bold bg-secondary-fixed text-on-secondary-fixed">5 فعاليات</span>
+</div>
+<div>
+<h4 class="font-label-md text-label-md text-on-surface group-hover:text-primary transition-colors leading-tight">كلية الألسن</h4>
+<p class="font-label-sm text-label-sm text-text-secondary mt-0.5">حرم مدينة أسوان</p>
+</div>
+</a>
+<!-- Faculty Item 5 -->
+<a class="p-3 bg-surface-card rounded-lg border border-border-default hover:border-primary/50 flex flex-col justify-between transition-all group" href="/faculties">
+<div class="flex items-start justify-between mb-2">
+<div class="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors">
+<span class="material-symbols-outlined text-[20px]">history_edu</span>
+</div>
+<span class="px-1.5 py-0.5 rounded text-[11px] font-bold bg-secondary-fixed text-on-secondary-fixed">2 فعالية</span>
+</div>
+<div>
+<h4 class="font-label-md text-label-md text-on-surface group-hover:text-primary transition-colors leading-tight">كلية الآثار</h4>
+<p class="font-label-sm text-label-sm text-text-secondary mt-0.5">مجمع صحاري</p>
+</div>
+</a>
+<!-- Faculty Item 6 -->
+<a class="p-3 bg-surface-card rounded-lg border border-border-default hover:border-primary/50 flex flex-col justify-between transition-all group" href="/faculties">
+<div class="flex items-start justify-between mb-2">
+<div class="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors">
+<span class="material-symbols-outlined text-[20px]">sports_soccer</span>
+</div>
+<span class="px-1.5 py-0.5 rounded text-[11px] font-bold bg-secondary-fixed text-on-secondary-fixed">8 فعاليات</span>
+</div>
+<div>
+<h4 class="font-label-md text-label-md text-on-surface group-hover:text-primary transition-colors leading-tight">التربية الرياضية</h4>
+<p class="font-label-sm text-label-sm text-text-secondary mt-0.5">الملاعب المفتوحة</p>
+</div>
+</a>
+</div>
+</div>
+</section>
+<!-- Upcoming Events Feed (Single Column Mobile Layout) -->
+<section class="px-4 py-6 max-w-md mx-auto">
+<div class="flex items-center justify-between mb-4">
+<div>
+<h2 class="font-headline-sm text-headline-sm text-brand-deep-teal">أحدث الفعاليات القادمة</h2>
+<p class="font-body-sm text-body-sm text-text-secondary">جدول الفعاليات والمؤتمرات لشهر مارس</p>
+</div>
+<div class="flex items-center gap-1 bg-surface-card border border-border-default rounded-lg p-0.5">
+<button aria-label="عرض القائمة" class="p-1 rounded bg-surface-subtle text-primary">
+<span class="material-symbols-outlined text-[18px]">view_agenda</span>
+</button>
+<button aria-label="عرض التقويم" class="p-1 rounded text-text-secondary hover:text-primary">
+<span class="material-symbols-outlined text-[18px]">calendar_month</span>
+</button>
+</div>
+</div>
+<div class="space-y-3.5">
+<!-- Event Card 1 -->
+<article class="p-3.5 bg-surface-card border border-border-default rounded-xl shadow-sm hover:border-primary/40 transition-all flex flex-col gap-2.5">
+<div class="flex items-start gap-3">
+<!-- Calendar Date Token -->
+<div class="shrink-0 w-12 h-14 bg-surface-container-low rounded-lg border border-border-default flex flex-col items-center justify-center text-center">
+<span class="font-label-sm text-label-sm text-primary font-bold leading-none">مارس</span>
+<span class="font-headline-sm text-headline-sm text-brand-deep-teal leading-none mt-1">22</span>
+</div>
+<!-- Content Details -->
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-2 mb-1">
+<span class="px-2 py-0.5 rounded-full bg-surface-subtle text-text-secondary font-label-sm text-label-sm">ندوة علمية</span>
+<span class="text-text-secondary text-xs">•</span>
+<span class="font-label-sm text-label-sm text-primary font-medium truncate">كلية الطب البشري</span>
+</div>
+<h3 class="font-headline-sm text-[16px] leading-snug text-on-surface line-clamp-2 mb-1">
+                الملتقى الطبي السنوي لأمراض القلب وطب المناطق الحارة
+              </h3>
+</div>
+</div>
+<!-- Card Meta & Micro Action -->
+<div class="pt-2 border-t border-border-subtle flex items-center justify-between text-xs text-text-secondary">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px] text-text-secondary">location_on</span>
+<span>قاعة الدكتور مجدي يعقوب</span>
+</div>
+<a class="font-label-sm text-label-sm text-primary font-bold hover:underline flex items-center gap-0.5" href="/events">
+              التفاصيل
+              <span class="material-symbols-outlined text-[14px]">arrow_back</span>
+</a>
+</div>
+</article>
+<!-- Event Card 2 -->
+<article class="p-3.5 bg-surface-card border border-border-default rounded-xl shadow-sm hover:border-primary/40 transition-all flex flex-col gap-2.5">
+<div class="flex items-start gap-3">
+<!-- Calendar Date Token -->
+<div class="shrink-0 w-12 h-14 bg-surface-container-low rounded-lg border border-border-default flex flex-col items-center justify-center text-center">
+<span class="font-label-sm text-label-sm text-primary font-bold leading-none">مارس</span>
+<span class="font-headline-sm text-headline-sm text-brand-deep-teal leading-none mt-1">25</span>
+</div>
+<!-- Content Details -->
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-2 mb-1">
+<span class="px-2 py-0.5 rounded-full bg-surface-subtle text-text-secondary font-label-sm text-label-sm">معرض وتراث</span>
+<span class="text-text-secondary text-xs">•</span>
+<span class="font-label-sm text-label-sm text-primary font-medium truncate">كلية الآثار</span>
+</div>
+<h3 class="font-headline-sm text-[16px] leading-snug text-on-surface line-clamp-2 mb-1">
+                احتفالية يوم التراث النوبي: نقوش وتاريخ جنوب وادي النيل
+              </h3>
+</div>
+</div>
+<!-- Card Meta & Micro Action -->
+<div class="pt-2 border-t border-border-subtle flex items-center justify-between text-xs text-text-secondary">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px] text-text-secondary">location_on</span>
+<span>المتحف المفتوح - الحرم الغربي</span>
+</div>
+<a class="font-label-sm text-label-sm text-primary font-bold hover:underline flex items-center gap-0.5" href="/events">
+              التفاصيل
+              <span class="material-symbols-outlined text-[14px]">arrow_back</span>
+</a>
+</div>
+</article>
+<!-- Event Card 3 -->
+<article class="p-3.5 bg-surface-card border border-border-default rounded-xl shadow-sm hover:border-primary/40 transition-all flex flex-col gap-2.5">
+<div class="flex items-start gap-3">
+<!-- Calendar Date Token -->
+<div class="shrink-0 w-12 h-14 bg-surface-container-low rounded-lg border border-border-default flex flex-col items-center justify-center text-center">
+<span class="font-label-sm text-label-sm text-primary font-bold leading-none">أبريل</span>
+<span class="font-headline-sm text-headline-sm text-brand-deep-teal leading-none mt-1">02</span>
+</div>
+<!-- Content Details -->
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-2 mb-1">
+<span class="px-2 py-0.5 rounded-full bg-surface-subtle text-text-secondary font-label-sm text-label-sm">هاكاثون وابتكار</span>
+<span class="text-text-secondary text-xs">•</span>
+<span class="font-label-sm text-label-sm text-primary font-medium truncate">كلية العلوم وهندسة الطاقة</span>
+</div>
+<h3 class="font-headline-sm text-[16px] leading-snug text-on-surface line-clamp-2 mb-1">
+                هاكاثون حلول التغير المناخي والزراعة الذكية بأسوان
+              </h3>
+</div>
+</div>
+<!-- Card Meta & Micro Action -->
+<div class="pt-2 border-t border-border-subtle flex items-center justify-between text-xs text-text-secondary">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px] text-text-secondary">location_on</span>
+<span>مبنى الابتكار وريادة الأعمال</span>
+</div>
+<a class="font-label-sm text-label-sm text-primary font-bold hover:underline flex items-center gap-0.5" href="/events">
+              التفاصيل
+              <span class="material-symbols-outlined text-[14px]">arrow_back</span>
+</a>
+</div>
+</article>
+<!-- Event Card 4 -->
+<article class="p-3.5 bg-surface-card border border-border-default rounded-xl shadow-sm hover:border-primary/40 transition-all flex flex-col gap-2.5">
+<div class="flex items-start gap-3">
+<!-- Calendar Date Token -->
+<div class="shrink-0 w-12 h-14 bg-surface-container-low rounded-lg border border-border-default flex flex-col items-center justify-center text-center">
+<span class="font-label-sm text-label-sm text-primary font-bold leading-none">أبريل</span>
+<span class="font-headline-sm text-headline-sm text-brand-deep-teal leading-none mt-1">08</span>
+</div>
+<!-- Content Details -->
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-2 mb-1">
+<span class="px-2 py-0.5 rounded-full bg-surface-subtle text-text-secondary font-label-sm text-label-sm">دورة تدريبية</span>
+<span class="text-text-secondary text-xs">•</span>
+<span class="font-label-sm text-label-sm text-primary font-medium truncate">مركز اللغات والترجمة</span>
+</div>
+<h3 class="font-headline-sm text-[16px] leading-snug text-on-surface line-clamp-2 mb-1">
+                برنامج الترجمة الفورية واللغات الإفريقية للكوادر الأكاديمية
+              </h3>
+</div>
+</div>
+<!-- Card Meta & Micro Action -->
+<div class="pt-2 border-t border-border-subtle flex items-center justify-between text-xs text-text-secondary">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px] text-text-secondary">location_on</span>
+<span>مدرج 3 - كلية الألسن</span>
+</div>
+<a class="font-label-sm text-label-sm text-primary font-bold hover:underline flex items-center gap-0.5" href="/events">
+              التفاصيل
+              <span class="material-symbols-outlined text-[14px]">arrow_back</span>
+</a>
+</div>
+</article>
+</div>
+<!-- Load More Button -->
+<div class="mt-5 text-center">
+<button class="w-full py-2.5 rounded-lg border border-primary text-primary font-label-md text-label-md hover:bg-primary/5 active:bg-primary/10 transition-colors flex items-center justify-center gap-1.5 shadow-2xs">
+<span>تحميل المزيد من الفعاليات</span>
+<span class="material-symbols-outlined text-[18px]">expand_more</span>
+</button>
+</div>
+</section>
+<!-- Academic Callout / Newsletter Banner -->
+<section class="px-4 py-6 max-w-md mx-auto mb-2">
+<div class="p-5 rounded-2xl bg-gradient-to-br from-brand-deep-teal to-primary text-white shadow-md relative overflow-hidden">
+<div class="absolute -left-6 -bottom-6 w-32 h-32 rounded-full bg-white/5 pointer-events-none"></div>
+<div class="relative z-10">
+<span class="inline-block p-2 rounded-lg bg-white/10 mb-3">
+<span class="material-symbols-outlined text-tertiary-fixed text-[24px]">campaign</span>
+</span>
+<h3 class="font-headline-sm text-headline-sm font-bold mb-1.5 text-white">هل تنظم فعالية في كليتك؟</h3>
+<p class="font-body-sm text-body-sm text-surface-container-low mb-4">
+            يمكن لأعضاء هيئة التدريس والاتحادات الطلابية إدراج الفعاليات الرسمية عبر منصة الخدمات الإلكترونية.
+          </p>
+<a class="inline-flex items-center justify-center px-4 py-2 bg-tertiary-fixed text-on-tertiary-fixed rounded-lg font-label-md text-label-md font-bold hover:bg-tertiary-fixed-dim transition-colors shadow-xs gap-1" href="/login">
+<span>طلب نشر فعالية</span>
+<span class="material-symbols-outlined text-[16px]">arrow_back</span>
+</a>
+</div>
+</div>
+</section>
+</main>
+<!-- Clean Restrained Mobile Footer -->
+<footer class="w-full mt-auto bg-brand-deep-teal text-surface-container-lowest border-t border-brand-primary-hover pt-8 pb-6">
+<div class="max-w-md mx-auto px-4 flex flex-col items-center text-center">
+<!-- University Emblem and Title -->
+<div class="flex items-center gap-2.5 mb-4">
+<img alt="شعار جامعة أسوان الرسمي" class="w-9 h-9 object-contain brightness-105" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAzPB-Rhyp_3lM5hmw6vd_KxEkypY01x7AjbGVoQaqKXzbKxrMVcc6uiyotLB-hPfcnxVVPkgRJu9SmjwoMgXXCQHYpkEJI8CTxjOrQqbWxnBXZ3hGkCRESXvrPBeUZQ4PYN4deET3m4CFBDdPDuY_JXt6NdogB4rEc84_CFm-Yid7usWvEalTclvj0sh7-irjVAov8L5pgFVw8mHEeovXdPDgFF6smPK8I8a9kk2sxPZ5gdICkAJ2VGw"/>
+<div class="text-right">
+<span class="block font-headline-sm text-[18px] text-surface-container-lowest font-bold leading-tight">جامعة أسوان</span>
+<span class="block font-label-sm text-label-sm text-surface-container-low">بوابة الفعاليات والمؤتمرات</span>
+</div>
+</div>
+<!-- Quick Navigation Links -->
+<nav class="flex flex-wrap justify-center gap-x-5 gap-y-2 mb-6 text-surface-container-low font-body-sm text-body-sm">
+<a class="hover:text-tertiary-fixed transition-colors" href="#">عن الجامعة</a>
+<a class="hover:text-tertiary-fixed transition-colors" href="#">خريطة الحرم الجامعي</a>
+<a class="hover:text-tertiary-fixed transition-colors" href="#">سياسة الخصوصية</a>
+<a class="hover:text-tertiary-fixed transition-colors" href="#">شروط الاستخدام</a>
+<a class="hover:text-tertiary-fixed transition-colors" href="#">اتصل بنا</a>
+</nav>
+<!-- Divider -->
+<div class="w-full h-px bg-white/10 mb-4"></div>
+<!-- Copyright Notice -->
+<p class="font-body-sm text-xs text-surface-container-low/80 leading-relaxed">
+        © 2025 جامعة أسوان. جميع الحقوق محفوظة. جمهورية مصر العربية.
+      </p>
+</div>
+</footer>
+<!-- Light Interaction Script -->
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Toggle Quick Search Drawer
+      const searchBtn = document.getElementById('search-toggle-btn');
+      const searchDrawer = document.getElementById('quick-search-drawer');
+      if (searchBtn && searchDrawer) {
+        searchBtn.addEventListener('click', () => {
+          searchDrawer.classList.toggle('hidden');
+          const input = searchDrawer.querySelector('input');
+          if (!searchDrawer.classList.contains('hidden') && input) {
+            input.focus();
+          }
+        });
+      }
+
+      // Toggle Mobile Menu Drawer
+      const menuBtn = document.getElementById('menu-toggle-btn');
+      const navMenu = document.getElementById('mobile-nav-menu');
+      if (menuBtn && navMenu) {
+        menuBtn.addEventListener('click', () => {
+          navMenu.classList.toggle('hidden');
+        });
+      }
+
+      // Filter Chips Interactivity
+      const filterChips = document.querySelectorAll('section button.shrink-0');
+      filterChips.forEach(chip => {
+        chip.addEventListener('click', function() {
+          filterChips.forEach(c => {
+            c.classList.remove('bg-primary', 'text-white');
+            c.classList.add('bg-surface-subtle', 'text-text-secondary');
+            const icon = c.querySelector('.material-symbols-outlined');
+            if (icon && icon.textContent.trim() === 'check') {
+              icon.remove();
+            }
+          });
+          this.classList.remove('bg-surface-subtle', 'text-text-secondary');
+          this.classList.add('bg-primary', 'text-white');
+        });
+      });
+    });
+  </script>
+</body></html>

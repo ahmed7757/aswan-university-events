@@ -42,22 +42,22 @@ async function main() {
 
   // Create categories
   const categories = [
-    { name: 'Conference', slug: 'conference' },
-    { name: 'Workshop', slug: 'workshop' },
-    { name: 'Seminar', slug: 'seminar' },
-    { name: 'Hackathon', slug: 'hackathon' },
-    { name: 'Social Event', slug: 'social-event' },
-    { name: 'Cultural Event', slug: 'cultural-event' },
-    { name: 'Academic Event', slug: 'academic-event' },
-    { name: 'Sports Event', slug: 'sports-event' },
-    { name: 'Online Event', slug: 'online-event' },
-    { name: 'Offline Event', slug: 'offline-event' },
+    { name: 'مؤتمر', slug: 'conference' },
+    { name: 'ورشة عمل', slug: 'workshop' },
+    { name: 'ندوة', slug: 'seminar' },
+    { name: 'هاكاثون', slug: 'hackathon' },
+    { name: 'فعالية اجتماعية', slug: 'social-event' },
+    { name: 'فعالية ثقافية', slug: 'cultural-event' },
+    { name: 'فعالية أكاديمية', slug: 'academic-event' },
+    { name: 'فعالية رياضية', slug: 'sports-event' },
+    { name: 'فعالية عبر الإنترنت', slug: 'online-event' },
+    { name: 'فعالية حضورية', slug: 'offline-event' },
   ]
 
   for (const category of categories) {
     await prisma.category.upsert({
       where: { slug: category.slug },
-      update: {},
+      update: { name: category.name },
       create: category,
     })
   }
