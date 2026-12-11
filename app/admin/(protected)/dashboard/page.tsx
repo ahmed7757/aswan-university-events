@@ -27,6 +27,8 @@ export default function AdminDashboard() {
     draft: 0,
     today: 0,
   });
+  const [deletePendingId, setDeletePendingId] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const fetchStats = useCallback(async () => {
     try {
@@ -46,6 +48,31 @@ export default function AdminDashboard() {
     },
     [storeFetchEvents],
   );
+
+  const handleDeleteEvent = async (event: Event) => {
+    if (event.status !== "DRAFT") return;
+    if (!window.confirm(`هل تريد حذف الفعالية "${event.title}"؟`)) return;
+
+    setDeletePendingId(event.id);
+    setDeleteError(null);
+    try {
+      const response = await fetch(`/api/admin/events/${event.id}`, {
+        method: "DELETE",
+      });
+      const payload = await response.json().catch(() => null);
+      if (!response.ok) {
+        throw new Error(payload?.error?.message || "فشل حذف الفعالية");
+      }
+      await fetchEvents(pagination?.page || 1);
+      await fetchStats();
+    } catch (error) {
+      setDeleteError(
+        error instanceof Error ? error.message : "فشل حذف الفعالية",
+      );
+    } finally {
+      setDeletePendingId(null);
+    }
+  };
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -162,6 +189,11 @@ export default function AdminDashboard() {
 
         {/* Events Management Table */}
         <div className="bg-white rounded-2xl border border-border-default p-6 shadow-sm">
+          {deleteError && (
+            <p className="mb-4 rounded-lg bg-error-container/10 p-3 text-sm text-error" role="alert">
+              {deleteError}
+            </p>
+          )}
           {/* Toolbar */}
           <div className="flex flex-col sm:flex-row gap-4 mb-6">
             <Link
@@ -235,7 +267,8 @@ export default function AdminDashboard() {
                           <Image
                             src={event.coverImageUrl}
                             alt={event.title}
-                            fill
+                            width={64}
+                            height={40}
                             className="object-cover"
                             sizes="64px"
                           />
@@ -289,21 +322,30 @@ export default function AdminDashboard() {
                             </span>
                             معاينة
                           </Link>
-                          <Link
-                            href={`/admin/events/${event.id}/edit`}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-primary-container text-white text-sm font-medium transition-colors hover:bg-brand-primary-hover"
-                          >
-                            <span className="material-symbols-outlined text-[16px]">
-                              edit
-                            </span>
-                            تعديل
-                          </Link>
-                          <button className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-error text-error hover:bg-error-container/10 text-sm font-medium transition-colors">
+                          {event.status === "DRAFT" && (
+                            <Link
+                              href={`/admin/events/${event.id}/edit`}
+                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-primary-container text-white text-sm font-medium transition-colors hover:bg-brand-primary-hover"
+                            >
+                              <span className="material-symbols-outlined text-[16px]">
+                                edit
+                              </span>
+                              تعديل
+                            </Link>
+                          )}
+                          {event.status === "DRAFT" && (
+                            <button
+                              type="button"
+                              disabled={deletePendingId === event.id}
+                              onClick={() => void handleDeleteEvent(event)}
+                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-error text-error hover:bg-error-container/10 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60"
+                            >
                             <span className="material-symbols-outlined text-[16px]">
                               delete
                             </span>
-                            حذف
-                          </button>
+                              {deletePendingId === event.id ? "جاري الحذف..." : "حذف"}
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>

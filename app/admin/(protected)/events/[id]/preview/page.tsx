@@ -3,9 +3,8 @@
 import { useParams, useRouter } from "next/navigation"
 import Link from "next/link"
 import Image from "next/image"
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 import { formatDateForDisplay, calculateEventDuration, getEventStatusFromDate, getEventStatusText, getEventStatusBadgeClass } from "@/lib/utils"
-import { useEventsStore } from "@/store/events/events.store"
 import { useAuthStore } from "@/store/auth/auth.store"
 import { cn } from "@/lib/utils"
 import type { Event } from "@/features/events/types/event.types"
@@ -14,17 +13,53 @@ export default function EventPreviewPage() {
   const params = useParams()
   const router = useRouter()
   const { isAuthenticated } = useAuthStore()
-  const { events: storeEvents } = useEventsStore()
+  const [event, setEvent] = useState<Event | null>(null)
+  const [isLoading, setIsLoading] = useState(true)
+  const [isUnavailable, setIsUnavailable] = useState(false)
 
   const eventId = params.id as string
-  const event: Event | undefined = storeEvents.find((item) => item.id === eventId)
 
   useEffect(() => {
     if (!isAuthenticated) {
       router.push("/admin/login")
       return
     }
-  }, [isAuthenticated, router])
+
+    const controller = new AbortController()
+
+    async function fetchEvent() {
+      setIsLoading(true)
+      setIsUnavailable(false)
+      setEvent(null)
+
+      try {
+        const response = await fetch(`/api/admin/events/${eventId}`, {
+          cache: "no-store",
+          signal: controller.signal,
+        })
+
+        if (!response.ok) {
+          setIsUnavailable(true)
+          return
+        }
+
+        const data = (await response.json()) as Event
+        setEvent(data)
+      } catch (error) {
+        if (!(error instanceof DOMException && error.name === "AbortError")) {
+          setIsUnavailable(true)
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsLoading(false)
+        }
+      }
+    }
+
+    void fetchEvent()
+
+    return () => controller.abort()
+  }, [eventId, isAuthenticated, router])
 
   if (!isAuthenticated) {
     return (
@@ -40,12 +75,20 @@ export default function EventPreviewPage() {
     )
   }
 
-  if (!event) {
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <p className="text-text-secondary">جارٍ تحميل الفعالية...</p>
+      </div>
+    )
+  }
+
+  if (isUnavailable || !event) {
     return (
       <div className="min-h-screen bg-gray-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 text-center">
-          <h1 className="text-3xl font-bold text-gray-900 mb-4">الفعالية غير موجودة</h1>
-          <p className="text-text-secondary mb-8">لم يتم العثور على الفعالية المطلوبة</p>
+          <h1 className="text-3xl font-bold text-gray-900 mb-4">تعذر تحميل الفعالية</h1>
+          <p className="text-text-secondary mb-8">الفعالية غير موجودة أو غير متاحة لحسابك</p>
           <Link href="/admin/events" className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-primary-container text-white font-semibold hover:bg-brand-primary-hover transition-colors">
             <span className="material-symbols-outlined text-[20px]">arrow_back</span>
             العودة إلى القائمة

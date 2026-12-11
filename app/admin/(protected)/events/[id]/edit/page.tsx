@@ -8,29 +8,43 @@ import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { cn, formatDateForDisplay, getEventStatusFromDate } from "@/lib/utils"
 import { eventCreateSchema, type EventFormData } from "@/lib/validation/schemas"
-import { useEventsStore } from "@/store/events/events.store"
 import { useAuthStore } from "@/store/auth/auth.store"
 import { useUIStore } from "@/store/ui/ui.store"
 
 export default function EditEventPage() {
   const params = useParams()
   const router = useRouter()
-  const { user, isAuthenticated } = useAuthStore()
+  const { isAuthenticated } = useAuthStore()
   const { addToast } = useUIStore()
-  const { events: storeEvents } = useEventsStore()
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [coverImage, setCoverImage] = useState<File | null>(null)
   const [coverPreview, setCoverPreview] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(true)
+  const [isUnavailable, setIsUnavailable] = useState(false)
+  const [categories, setCategories] = useState<Array<{ id: string; name: string }>>([])
 
   const eventId = params.id as string
-  const existingEvent = storeEvents.find(e => e.id === eventId)
+  const [existingEvent, setExistingEvent] = useState<{
+    id: string
+    title: string
+    description: string
+    summary?: string | null
+    facultyId: string
+    categoryId: string
+    organizer?: string | null
+    format: EventFormData["format"]
+    startAt: string | Date
+    endAt: string | Date
+    venue?: string | null
+    onlineUrl?: string | null
+    registrationUrl?: string | null
+    coverImageUrl: string
+    status: string
+  } | null>(null)
 
   const {
     register,
     handleSubmit,
     watch,
-    setValue,
     formState: { errors },
     reset,
   } = useForm<EventFormData>({
@@ -50,84 +64,75 @@ export default function EditEventPage() {
       router.push("/admin/login")
       return
     }
-    if (existingEvent) {
-      setCoverPreview(existingEvent.coverImageUrl)
-      const formattedStart = (() => {
-        const val = existingEvent.startAt
-        if (typeof val === 'string') return val.slice(0, 16)
-        return new Date(val).toISOString().slice(0, 16)
-      })()
-      const formattedEnd = (() => {
-        const val = existingEvent.endAt
-        if (typeof val === 'string') return val.slice(0, 16)
-        return new Date(val).toISOString().slice(0, 16)
-      })()
-      reset({
-        title: existingEvent.title,
-        description: existingEvent.description,
-        summary: existingEvent.summary || "",
-        facultyId: existingEvent.facultyId,
-        categoryId: existingEvent.categoryId,
-        organizer: existingEvent.organizer || "",
-        format: existingEvent.format,
-        startAt: formattedStart,
-        endAt: formattedEnd,
-        venue: existingEvent.venue || "",
-        onlineUrl: existingEvent.onlineUrl || "",
-        registrationUrl: existingEvent.registrationUrl || "",
-        status: existingEvent.status,
-      })
-    }
-    setIsLoading(false)
-  }, [isAuthenticated, existingEvent, reset])
+    const controller = new AbortController()
 
-  const handleCoverChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (file) {
-      if (!file.type.startsWith("image/")) {
-        addToast("يجب أن يكون الملف صورة", "error")
-        return
-      }
-      if (file.size > 10 * 1024 * 1024) {
-        addToast("حجم الصورة يجب أن يكون أقل من 10 ميجابايت", "error")
-        return
-      }
-      setCoverImage(file)
-      setCoverPreview(URL.createObjectURL(file))
-    }
-  }
+    async function loadEvent() {
+      try {
+        const [eventResponse, optionsResponse] = await Promise.all([
+          fetch(`/api/admin/events/${eventId}`, { cache: "no-store", signal: controller.signal }),
+          fetch("/api/admin/event-options", { cache: "no-store", signal: controller.signal }),
+        ])
 
-  const removeCover = () => {
-    setCoverImage(null)
-    setCoverPreview(null)
-    const input = document.getElementById("coverImage") as HTMLInputElement
-    if (input) input.value = ""
-  }
+        if (!eventResponse.ok || !optionsResponse.ok) {
+          setIsUnavailable(true)
+          return
+        }
+
+        const event = await eventResponse.json()
+        const options = await optionsResponse.json()
+        setExistingEvent(event)
+        setCategories(options.categories)
+
+        const formattedStart = event.startAt.slice(0, 16)
+        const formattedEnd = event.endAt.slice(0, 16)
+        setCoverPreview(event.coverImageUrl)
+        reset({
+          title: event.title,
+          description: event.description,
+          summary: event.summary || "",
+          facultyId: event.facultyId,
+          categoryId: event.categoryId,
+          organizer: event.organizer || "",
+          format: event.format,
+          startAt: formattedStart,
+          endAt: formattedEnd,
+          venue: event.venue || "",
+          onlineUrl: event.onlineUrl || "",
+          registrationUrl: event.registrationUrl || "",
+          status: "DRAFT",
+        })
+      } catch (error) {
+        if (!(error instanceof DOMException && error.name === "AbortError")) {
+          setIsUnavailable(true)
+        }
+      } finally {
+        if (!controller.signal.aborted) setIsLoading(false)
+      }
+    }
+
+    void loadEvent()
+    return () => controller.abort()
+  }, [eventId, isAuthenticated, reset, router])
 
   const onSubmit = async (data: EventFormData) => {
     setIsSubmitting(true)
     try {
-      const formData = new FormData()
-      formData.append("title", data.title)
-      formData.append("description", data.description)
-      formData.append("summary", data.summary || "")
-      formData.append("facultyId", data.facultyId)
-      formData.append("categoryId", data.categoryId)
-      formData.append("organizer", data.organizer || "")
-      formData.append("format", data.format)
-      formData.append("startAt", data.startAt)
-      formData.append("endAt", data.endAt)
-      formData.append("venue", data.venue || "")
-      formData.append("onlineUrl", data.onlineUrl || "")
-      formData.append("registrationUrl", data.registrationUrl || "")
-      formData.append("status", data.status)
-      if (coverImage) {
-        formData.append("coverImage", coverImage)
-      }
-
       const response = await fetch(`/api/admin/events/${eventId}`, {
         method: "PATCH",
-        body: formData,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: data.title,
+          description: data.description,
+          summary: data.summary || "",
+          categoryId: data.categoryId,
+          organizer: data.organizer || "",
+          format: data.format,
+          startAt: data.startAt,
+          endAt: data.endAt,
+          venue: data.venue || "",
+          onlineUrl: data.onlineUrl || "",
+          registrationUrl: data.registrationUrl || "",
+        }),
       })
 
       if (!response.ok) {
@@ -165,6 +170,20 @@ export default function EditEventPage() {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+      </div>
+    )
+  }
+
+  if (isUnavailable || !existingEvent) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <h1 className="text-2xl font-bold text-gray-900 mb-3">تعذر تحميل الفعالية</h1>
+          <p className="text-text-secondary mb-6">الفعالية غير موجودة أو غير متاحة للتعديل</p>
+          <Link href="/admin/events" className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-primary-container text-white font-semibold">
+            العودة إلى القائمة
+          </Link>
+        </div>
       </div>
     )
   }
@@ -259,33 +278,17 @@ export default function EditEventPage() {
                 <label htmlFor="facultyId" className="block text-sm font-medium text-gray-700 mb-2">
                   الكلية <span className="text-error">*</span>
                 </label>
+                <input type="hidden" {...register("facultyId")} />
                 <select
                   id="facultyId"
-                  {...register("facultyId")}
+                  value={existingEvent?.facultyId || ""}
+                  disabled
                   className={cn(
                     "w-full h-10 pr-3 pl-8 rounded-lg bg-surface-page border focus:border-primary focus:ring-2 focus:ring-primary/20 text-on-surface font-body-md text-body-md appearance-none cursor-pointer",
                     errors.facultyId && "border-error"
                   )}
                 >
-                  <option value="">اختر الكلية</option>
-                  <option value="medicine">كلية الطب البشري</option>
-                  <option value="nursing">كلية التمريض</option>
-                  <option value="veterinary-medicine">كلية طب بيطري</option>
-                  <option value="science">كلية علوم</option>
-                  <option value="engineering">كلية الهندسة</option>
-                  <option value="energy-engineering">كلية هندسة الطاقة</option>
-                  <option value="fisheries-and-aquaculture-technology">كلية تكنولوجيا المصايد والأسماك</option>
-                  <option value="agriculture-and-natural-resources">كلية الزراعة والموارد الطبيعية</option>
-                  <option value="education">كلية التربية</option>
-                  <option value="arts">كلية الآداب</option>
-                  <option value="languages">كلية الألسن</option>
-                  <option value="law">كلية الحقوق</option>
-                  <option value="commerce">كلية التجارة</option>
-                  <option value="archaeology">كلية الآثار</option>
-                  <option value="scholar">كلية دار العلوم</option>
-                  <option value="physical-education">كلية التربية الرياضية</option>
-                  <option value="special-education">كلية التربية النوعية</option>
-                  <option value="social-service">كلية الخدمة الاجتماعية</option>
+                  <option value={existingEvent?.facultyId || ""}>الكلية المسندة</option>
                 </select>
                 {errors.facultyId && <p className="mt-1 text-sm text-error">{errors.facultyId.message}</p>}
               </div>
@@ -303,16 +306,7 @@ export default function EditEventPage() {
                   )}
                 >
                   <option value="">اختر الفئة</option>
-                  <option value="conference">مؤتمر</option>
-                  <option value="workshop">ورشة عمل</option>
-                  <option value="seminar">ندوة</option>
-                  <option value="hackathon">هاكاثون</option>
-                  <option value="social-event">حدث اجتماعي</option>
-                  <option value="cultural-event">حدث ثقافي</option>
-                  <option value="academic-event">حدث أكاديمي</option>
-                  <option value="sports-event">حدث رياضي</option>
-                  <option value="online-event">حدث أونلاين</option>
-                  <option value="offline-event">حدث حضوري</option>
+                  {categories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}
                 </select>
                 {errors.categoryId && <p className="mt-1 text-sm text-error">{errors.categoryId.message}</p>}
               </div>
@@ -437,39 +431,24 @@ export default function EditEventPage() {
                         className="object-cover"
                         sizes="256px"
                       />
-                      <button
-                        type="button"
-                        onClick={removeCover}
-                        className="absolute top-2 left-2 p-1.5 rounded-full bg-black/50 text-white hover:bg-black/70 transition-colors"
-                        aria-label="إزالة الصورة"
-                      >
-                        <span className="material-symbols-outlined text-[18px]">close</span>
-                      </button>
+                      <span className="absolute bottom-2 right-2 rounded-lg bg-black/60 px-2 py-1 text-xs text-white">الغلاف محفوظ ولا يتغير هنا</span>
                     </>
                   ) : (
-                    <label className="w-full h-full cursor-pointer flex flex-col items-center justify-center gap-2 text-center p-4">
+                    <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-center p-4">
                       <span className="material-symbols-outlined text-4xl text-text-secondary">cloud_upload</span>
-                      <span className="text-sm text-text-secondary">اضغط أو اسحب الصورة هنا</span>
-                      <span className="text-xs text-text-secondary/70">JPG, PNG, WebP - بحد أقصى 10 ميجابايت</span>
-                    </label>
+                      <span className="text-sm text-text-secondary">لا يوجد غلاف متاح</span>
+                    </div>
                   )}
                   <input
                     id="coverImage"
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
-                    onChange={handleCoverChange}
-                    className="hidden"
-                    style={{ display: "none" }}
+                    disabled
+                    className="sr-only"
                   />
                 </div>
                 <div className="flex flex-col gap-2">
-                  {coverImage && (
-                    <div className="flex items-center gap-2 text-sm text-success bg-success/10 px-3 py-1.5 rounded-lg">
-                      <span className="material-symbols-outlined text-[16px]">check_circle</span>
-                      <span>{coverImage.name}</span>
-                      <span className="text-text-secondary">({(coverImage.size / 1024 / 1024).toFixed(2)} MB)</span>
-                    </div>
-                  )}
+                  <p className="text-sm text-text-secondary">تعديل الغلاف مؤجل لخطوة رفع الغلاف.</p>
                   {errors.coverImageUrl && <p className="text-sm text-error">{errors.coverImageUrl.message}</p>}
                 </div>
               </div>
@@ -490,15 +469,7 @@ export default function EditEventPage() {
                   />
                   <span className="text-sm font-medium">مسودة</span>
                 </label>
-                <label className="inline-flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="radio"
-                    {...register("status")}
-                    value="PUBLISHED"
-                    className="w-4 h-4 text-primary border-border-default focus:ring-primary"
-                  />
-                  <span className="text-sm font-medium">منشور</span>
-                </label>
+                <span className="text-sm text-text-secondary">الحالة محمية: مسودة فقط</span>
               </div>
             </div>
 

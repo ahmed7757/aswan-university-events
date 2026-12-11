@@ -5,6 +5,7 @@ import { eventCreateSchema, eventFilterSchema } from '@/lib/validation/schemas'
 import { generateSlug } from '@/lib/utils'
 import { isNextPrerenderInterruption } from '@/lib/next-utils'
 import { buildEventOrderBy, buildEventWhere } from '@/features/events/lib/event-query'
+import { verifyCoverReceipt } from '@/server/uploads/cover-receipt'
 import { z } from 'zod'
 
 export async function POST(request: NextRequest) {
@@ -30,8 +31,40 @@ export async function POST(request: NextRequest) {
       )
     }
 
+    const category = await prisma.category.findUnique({
+      where: { id: validatedData.categoryId },
+      select: { id: true },
+    })
+
+    if (!category) {
+      return NextResponse.json(
+        {
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: 'Invalid event data',
+            fields: { categoryId: 'فئة غير صالحة' },
+          },
+        },
+        { status: 400 },
+      )
+    }
+
+    const coverReceipt = verifyCoverReceipt(validatedData.coverReceipt || '')
+
+    if (!coverReceipt || coverReceipt.userId !== actor.id || coverReceipt.facultyId !== actor.facultyId) {
+      return NextResponse.json(
+        {
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: 'Invalid event data',
+            fields: { coverReceipt: 'إيصال الصورة غير صالح أو منتهي' },
+          },
+        },
+        { status: 400 },
+      )
+    }
+
     const slug = validatedData.slug || generateSlug(validatedData.title)
-    const coverImagePublicId = validatedData.coverImagePublicId || `events/${slug}`
 
     const event = await prisma.event.create({
       data: {
@@ -47,10 +80,10 @@ export async function POST(request: NextRequest) {
         endAt: new Date(validatedData.endAt),
         venue: validatedData.venue,
         onlineUrl: validatedData.onlineUrl,
-        coverImageUrl: validatedData.coverImageUrl,
-        coverImagePublicId,
+        coverImageUrl: coverReceipt.url,
+        coverImagePublicId: coverReceipt.publicId,
         registrationUrl: validatedData.registrationUrl,
-        status: validatedData.status,
+        status: 'DRAFT',
         createdBy: { connect: { id: actor.id } },
         updatedBy: { connect: { id: actor.id } },
       },

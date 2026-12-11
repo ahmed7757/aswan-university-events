@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import Image from "next/image"
@@ -8,25 +8,31 @@ import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { cn, formatDateForDisplay, getEventStatusFromDate } from "@/lib/utils"
 import { eventCreateSchema, type EventFormData } from "@/lib/validation/schemas"
-import { useEventsStore } from "@/store/events/events.store"
 import { useAuthStore } from "@/store/auth/auth.store"
 import { useUIStore } from "@/store/ui/ui.store"
 
 export default function CreateEventPage() {
   const router = useRouter()
-  const { user, isAuthenticated } = useAuthStore()
+  const { isAuthenticated } = useAuthStore()
   const { addToast } = useUIStore()
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isUploading, setIsUploading] = useState(false)
   const [coverImage, setCoverImage] = useState<File | null>(null)
   const [coverPreview, setCoverPreview] = useState<string | null>(null)
+  const coverPreviewUrlRef = useRef<string | null>(null)
+  const [coverReceipt, setCoverReceipt] = useState<string | null>(null)
+  const [uploadError, setUploadError] = useState<string | null>(null)
+  const [faculty, setFaculty] = useState<{ id: string; name: string } | null>(null)
+  const [categories, setCategories] = useState<Array<{ id: string; name: string }>>([])
+  const [isLoadingOptions, setIsLoadingOptions] = useState(true)
+  const [optionsError, setOptionsError] = useState<string | null>(null)
 
   const {
     register,
     handleSubmit,
-    watch,
     setValue,
+    watch,
     formState: { errors },
-    reset,
   } = useForm<EventFormData>({
     resolver: zodResolver(eventCreateSchema),
     defaultValues: {
@@ -42,59 +48,156 @@ export default function CreateEventPage() {
   useEffect(() => {
     if (!isAuthenticated) {
       router.push("/admin/login")
+      return
     }
+
+    const controller = new AbortController()
+
+    async function fetchOptions() {
+      setIsLoadingOptions(true)
+      setOptionsError(null)
+
+      try {
+        const response = await fetch("/api/admin/event-options", {
+          cache: "no-store",
+          signal: controller.signal,
+        })
+
+        if (!response.ok) {
+          throw new Error("تعذر تحميل بيانات النموذج")
+        }
+
+        const data = await response.json() as {
+          faculty: { id: string; name: string }
+          categories: Array<{ id: string; name: string }>
+        }
+        setFaculty(data.faculty)
+        setValue("facultyId", data.faculty.id, { shouldValidate: true })
+        setCategories(data.categories)
+      } catch (error) {
+        if (!(error instanceof DOMException && error.name === "AbortError")) {
+          setOptionsError(error instanceof Error ? error.message : "تعذر تحميل بيانات النموذج")
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsLoadingOptions(false)
+        }
+      }
+    }
+
+    void fetchOptions()
+
+    return () => controller.abort()
   }, [isAuthenticated, router])
 
-  const handleCoverChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (file) {
-      if (!file.type.startsWith("image/")) {
-        addToast("يجب أن يكون الملف صورة", "error")
-        return
-      }
-      if (file.size > 10 * 1024 * 1024) {
-        addToast("حجم الصورة يجب أن يكون أقل من 10 ميجابايت", "error")
-        return
-      }
-      setCoverImage(file)
-      setCoverPreview(URL.createObjectURL(file))
+  const handleCoverFile = (file: File | undefined) => {
+    if (!file) return
+
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      const message = "يجب أن تكون الصورة بصيغة JPEG أو PNG أو WebP"
+      setUploadError(message)
+      addToast(message, "error")
+      return
     }
+
+    if (file.size > 5 * 1024 * 1024) {
+      const message = "حجم الصورة يجب أن يكون أقل من 5 ميجابايت"
+      setUploadError(message)
+      addToast(message, "error")
+      return
+    }
+
+    if (coverPreviewUrlRef.current) {
+      URL.revokeObjectURL(coverPreviewUrlRef.current)
+    }
+
+    const previewUrl = URL.createObjectURL(file)
+    coverPreviewUrlRef.current = previewUrl
+    setCoverImage(file)
+    setCoverReceipt(null)
+    setUploadError(null)
+    setCoverPreview(previewUrl)
+  }
+
+  const handleCoverChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    handleCoverFile(e.target.files?.[0])
+  }
+
+  const handleCoverDrop = (e: React.DragEvent<HTMLLabelElement>) => {
+    e.preventDefault()
+    handleCoverFile(e.dataTransfer.files?.[0])
   }
 
   const removeCover = () => {
+    if (coverPreviewUrlRef.current) {
+      URL.revokeObjectURL(coverPreviewUrlRef.current)
+      coverPreviewUrlRef.current = null
+    }
     setCoverImage(null)
+    setCoverReceipt(null)
+    setUploadError(null)
     setCoverPreview(null)
     const input = document.getElementById("coverImage") as HTMLInputElement
     if (input) input.value = ""
   }
 
+  useEffect(() => {
+    return () => {
+      if (coverPreviewUrlRef.current) {
+        URL.revokeObjectURL(coverPreviewUrlRef.current)
+      }
+    }
+  }, [])
+
   const onSubmit = async (data: EventFormData) => {
+    if (categories.length === 0) {
+      addToast("لا توجد فئات متاحة لإنشاء الفعالية", "error")
+      return
+    }
+
     if (!coverImage) {
-      addToast("الصورة الرئيسية مطلوبة", "error")
+      addToast("رفع الصورة الرئيسية سيكون متاحاً في الخطوة التالية", "error")
       return
     }
 
     setIsSubmitting(true)
     try {
-      const formData = new FormData()
-      formData.append("title", data.title)
-      formData.append("description", data.description)
-      formData.append("summary", data.summary || "")
-      formData.append("facultyId", data.facultyId)
-      formData.append("categoryId", data.categoryId)
-      formData.append("organizer", data.organizer || "")
-      formData.append("format", data.format)
-      formData.append("startAt", data.startAt)
-      formData.append("endAt", data.endAt)
-      formData.append("venue", data.venue || "")
-      formData.append("onlineUrl", data.onlineUrl || "")
-      formData.append("registrationUrl", data.registrationUrl || "")
-      formData.append("status", data.status)
-      formData.append("coverImage", coverImage)
+      let receipt = coverReceipt
+
+      if (!receipt) {
+        setIsUploading(true)
+        setUploadError(null)
+        const uploadData = new FormData()
+        uploadData.append("file", coverImage)
+        const uploadResponse = await fetch("/api/admin/uploads/cover", {
+          method: "POST",
+          body: uploadData,
+        })
+
+        if (!uploadResponse.ok) {
+          const error = await uploadResponse.json()
+          throw new Error(error.error?.message || "تعذر رفع الصورة")
+        }
+
+        const uploadResult = await uploadResponse.json() as { receipt: string }
+        receipt = uploadResult.receipt
+        setCoverReceipt(receipt)
+      }
 
       const response = await fetch("/api/admin/events", {
         method: "POST",
-        body: formData,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...data,
+          facultyId: faculty?.id || data.facultyId,
+          summary: data.summary || undefined,
+          organizer: data.organizer || undefined,
+          venue: data.venue || undefined,
+          onlineUrl: data.onlineUrl || undefined,
+          registrationUrl: data.registrationUrl || undefined,
+          coverReceipt: receipt,
+          status: "DRAFT",
+        }),
       })
 
       if (!response.ok) {
@@ -106,8 +209,10 @@ export default function CreateEventPage() {
       addToast("تم إنشاء الفعالية بنجاح", "success")
       router.push(`/admin/events/${event.id}/preview`)
     } catch (error) {
+      setUploadError(error instanceof Error ? error.message : "تعذر رفع الصورة")
       addToast(error instanceof Error ? error.message : "حدث خطأ أثناء الإنشاء", "error")
     } finally {
+      setIsUploading(false)
       setIsSubmitting(false)
     }
   }
@@ -219,33 +324,17 @@ export default function CreateEventPage() {
                 <label htmlFor="facultyId" className="block text-sm font-medium text-gray-700 mb-2">
                   الكلية <span className="text-error">*</span>
                 </label>
+                <input type="hidden" {...register("facultyId")} />
                 <select
                   id="facultyId"
-                  {...register("facultyId")}
+                  value={faculty?.id || ""}
+                  disabled
                   className={cn(
                     "w-full h-10 pr-3 pl-8 rounded-lg bg-surface-page border focus:border-primary focus:ring-2 focus:ring-primary/20 text-on-surface font-body-md text-body-md appearance-none cursor-pointer",
                     errors.facultyId && "border-error"
                   )}
                 >
-                  <option value="">اختر الكلية</option>
-                  <option value="medicine">كلية الطب البشري</option>
-                  <option value="nursing">كلية التمريض</option>
-                  <option value="veterinary-medicine">كلية طب بيطري</option>
-                  <option value="science">كلية علوم</option>
-                  <option value="engineering">كلية الهندسة</option>
-                  <option value="energy-engineering">كلية هندسة الطاقة</option>
-                  <option value="fisheries-and-aquaculture-technology">كلية تكنولوجيا المصايد والأسماك</option>
-                  <option value="agriculture-and-natural-resources">كلية الزراعة والموارد الطبيعية</option>
-                  <option value="education">كلية التربية</option>
-                  <option value="arts">كلية الآداب</option>
-                  <option value="languages">كلية الألسن</option>
-                  <option value="law">كلية الحقوق</option>
-                  <option value="commerce">كلية التجارة</option>
-                  <option value="archaeology">كلية الآثار</option>
-                  <option value="scholar">كلية دار العلوم</option>
-                  <option value="physical-education">كلية التربية الرياضية</option>
-                  <option value="special-education">كلية التربية النوعية</option>
-                  <option value="social-service">كلية الخدمة الاجتماعية</option>
+                  <option value={faculty?.id || ""}>{faculty?.name || "جارٍ تحميل الكلية..."}</option>
                 </select>
                 {errors.facultyId && <p className="mt-1 text-sm text-error">{errors.facultyId.message}</p>}
               </div>
@@ -263,20 +352,16 @@ export default function CreateEventPage() {
                   )}
                 >
                   <option value="">اختر الفئة</option>
-                  <option value="conference">مؤتمر</option>
-                  <option value="workshop">ورشة عمل</option>
-                  <option value="seminar">ندوة</option>
-                  <option value="hackathon">هاكاثون</option>
-                  <option value="social-event">حدث اجتماعي</option>
-                  <option value="cultural-event">حدث ثقافي</option>
-                  <option value="academic-event">حدث أكاديمي</option>
-                  <option value="sports-event">حدث رياضي</option>
-                  <option value="online-event">حدث أونلاين</option>
-                  <option value="offline-event">حدث حضوري</option>
+                  {categories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}
                 </select>
                 {errors.categoryId && <p className="mt-1 text-sm text-error">{errors.categoryId.message}</p>}
               </div>
             </div>
+            {isLoadingOptions && <p className="text-sm text-text-secondary">جارٍ تحميل الكلية والفئات...</p>}
+            {optionsError && <p className="text-sm text-error">{optionsError}</p>}
+            {!isLoadingOptions && categories.length === 0 && !optionsError && (
+              <p className="text-sm text-error">لا توجد فئات متاحة. لا يمكن حفظ الفعالية حالياً.</p>
+            )}
 
             {/* Organizer */}
             <div>
@@ -407,10 +492,23 @@ export default function CreateEventPage() {
                       </button>
                     </>
                   ) : (
-                    <label className="w-full h-full cursor-pointer flex flex-col items-center justify-center gap-2 text-center p-4">
+                    <label
+                      htmlFor="coverImage"
+                      role="button"
+                      tabIndex={0}
+                      onDragOver={(event) => event.preventDefault()}
+                      onDrop={handleCoverDrop}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter" || event.key === " ") {
+                          event.preventDefault()
+                          document.getElementById("coverImage")?.click()
+                        }
+                      }}
+                      className="w-full h-full cursor-pointer flex flex-col items-center justify-center gap-2 text-center p-4"
+                    >
                       <span className="material-symbols-outlined text-4xl text-text-secondary">cloud_upload</span>
                       <span className="text-sm text-text-secondary">اضغط أو اسحب الصورة هنا</span>
-                      <span className="text-xs text-text-secondary/70">JPG, PNG, WebP - بحد أقصى 10 ميجابايت</span>
+                      <span className="text-xs text-text-secondary/70">JPG, PNG, WebP - بحد أقصى 5 ميجابايت</span>
                     </label>
                   )}
                   <input
@@ -418,8 +516,7 @@ export default function CreateEventPage() {
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
                     onChange={handleCoverChange}
-                    className="hidden"
-                    style={{ display: "none" }}
+                    className="sr-only"
                   />
                 </div>
                 <div className="flex flex-col gap-2">
@@ -431,6 +528,7 @@ export default function CreateEventPage() {
                     </div>
                   )}
                   {errors.coverImageUrl && <p className="text-sm text-error">{errors.coverImageUrl.message}</p>}
+                  {uploadError && <p className="text-sm text-error">{uploadError}</p>}
                 </div>
               </div>
             </div>
@@ -451,13 +549,7 @@ export default function CreateEventPage() {
                   <span className="text-sm font-medium">مسودة</span>
                 </label>
                 <label className="inline-flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="radio"
-                    {...register("status")}
-                    value="PUBLISHED"
-                    className="w-4 h-4 text-primary border-border-default focus:ring-primary"
-                  />
-                  <span className="text-sm font-medium">منشور</span>
+                  <span className="text-sm font-medium text-text-secondary">سيتم حفظها كمسودة دائماً</span>
                 </label>
               </div>
             </div>
@@ -483,10 +575,15 @@ export default function CreateEventPage() {
               </Link>
               <button
                 type="submit"
-                disabled={isSubmitting}
+                disabled={isSubmitting || isUploading || isLoadingOptions || categories.length === 0 || !!optionsError || !coverImage}
                 className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-primary-container text-white font-semibold hover:bg-brand-primary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {isSubmitting ? (
+                {isUploading ? (
+                  <>
+                    <span className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></span>
+                    جاري رفع الصورة...
+                  </>
+                ) : isSubmitting ? (
                   <>
                     <span className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></span>
                     جاري الحفظ...
