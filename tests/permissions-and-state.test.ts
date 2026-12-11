@@ -20,10 +20,11 @@ import {
 } from '@/server/events/review-decision'
 import { getStaffDirectory, staffDirectorySelect } from '@/server/users/staff-directory'
 import { buildPublicEventWhere, parsePublicEventFilters } from '@/server/public-events/filters'
-import { formatBeneficiaryTotal, publicHomeEventOrderBy, publicHomeEventWhere } from '@/server/public-home'
+import { buildPublicDomainBreakdown, formatBeneficiaryTotal, publicHomeEventOrderBy, publicHomeEventWhere } from '@/server/public-home'
 import { formatCairoDateRange, loadPublishedEvent, loadRelatedPublishedEvents, resolvePublicEventSlug } from '@/server/public-events/detail'
 import { facultyEventsHref, matchesFacultySearch, orderFaculties, publishedCountForFaculty } from '@/features/faculties/presentation'
 import { isNavigationActive, isNavigationVisible, publicNavigation } from '@/features/public/navigation'
+import { assistantQuickQuestions, assistantReplies, matchAssistantReply, replyForQuickQuestion } from '@/features/assistant/assistant-data'
 
 const mockedAuth = auth as any
 const mockedFindUser = prisma.user.findUnique as any
@@ -88,6 +89,18 @@ describe('public event filter parsing and scope', () => {
     expect(publicHomeEventOrderBy).toEqual([{ publishedAt: 'desc' }, { id: 'desc' }])
     expect(formatBeneficiaryTotal(null)).toBe('لا توجد بيانات مسجلة')
     expect(formatBeneficiaryTotal(0)).toBe('0 مستفيد')
+  })
+  it('keeps zero domains visible and rounds non-zero percentages to 100', () => {
+    const domains = [{ id: 'health', slug: 'health', name: 'صحي' }, { id: 'education', slug: 'education', name: 'تعليمي' }, { id: 'empty', slug: 'empty', name: 'فارغ' }]
+    expect(buildPublicDomainBreakdown(domains, [{ categoryId: 'health', _count: { _all: 2 } }])).toEqual([
+      { id: 'health', slug: 'health', name: 'صحي', count: 2, percentage: 100 },
+      { id: 'education', slug: 'education', name: 'تعليمي', count: 0, percentage: 0 },
+      { id: 'empty', slug: 'empty', name: 'فارغ', count: 0, percentage: 0 },
+    ])
+    const allZero = buildPublicDomainBreakdown(domains, [])
+    expect(allZero.every((domain) => domain.count === 0 && domain.percentage === 0)).toBe(true)
+    const rounded = buildPublicDomainBreakdown(domains, [{ categoryId: 'health', _count: { _all: 1 } }, { categoryId: 'education', _count: { _all: 1 } }])
+    expect(rounded.reduce((sum, domain) => sum + domain.percentage, 0)).toBe(100)
   })
   it('defaults malformed, repeated, and unsupported URL values safely', () => {
     const filters = parsePublicEventFilters(new URLSearchParams('q=  seminar  &q=ignored&page=nope&scope=unknown&sort=bad'))
@@ -163,9 +176,24 @@ describe('public faculty directory presentation', () => {
 })
 
 describe('public navigation presentation', () => {
+  it('covers all canned assistant buttons, typed topics, blank input, and fallback', () => {
+    expect(assistantQuickQuestions).toHaveLength(6)
+    assistantQuickQuestions.forEach((question) => expect(replyForQuickQuestion(question.key)).not.toBe(assistantReplies.fallback))
+    expect(matchAssistantReply('كيف أضيف فعالية؟')).toBe(assistantReplies.add)
+    expect(matchAssistantReply('كيف تتم المراجعة؟')).toBe(assistantReplies.review)
+    expect(matchAssistantReply('أين الأرشيف؟')).toBe(assistantReplies.archive)
+    expect(matchAssistantReply('ما التقارير والإحصائيات؟')).toBe(assistantReplies.reports)
+    expect(matchAssistantReply('أين الكليات؟')).toBe(assistantReplies.faculties)
+    expect(matchAssistantReply('ما خدمات المنصة؟')).toBe(assistantReplies.services)
+    expect(matchAssistantReply('مرحبًا')).toBe(assistantReplies.help)
+    expect(matchAssistantReply('   ')).toBeNull()
+    expect(matchAssistantReply('سؤال غير معروف')).toBe(assistantReplies.fallback)
+  })
   it('marks detail pages as events and keeps prototype items disabled', () => {
     expect(isNavigationActive('events', 'events')).toBe(true)
-    expect(publicNavigation.filter((item) => 'disabled' in item && item.disabled).map((item) => item.key)).toEqual(['archive', 'reports', 'assistant'])
+    expect(publicNavigation.find((item) => item.key === 'assistant')).toEqual(expect.objectContaining({ href: '/assistant' }))
+    expect(isNavigationActive('assistant', 'assistant')).toBe(true)
+    expect(publicNavigation.filter((item) => 'disabled' in item && item.disabled).map((item) => item.key)).toEqual(['archive', 'reports'])
   })
 
   it('shows staff actions only for eligible roles', () => {

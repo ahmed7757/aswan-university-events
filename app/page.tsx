@@ -13,6 +13,8 @@ import { publicEventSelect } from "@/features/events/lib/event-query";
 import { getActor } from "@/server/auth/actor";
 import {
   formatBeneficiaryTotal,
+  buildPublicDomainBreakdown,
+  publicHomeDomains,
   publicHomeEventOrderBy,
   publicHomeEventWhere,
 } from "@/server/public-home";
@@ -36,6 +38,15 @@ async function getHomeData() {
       by: ["facultyId"],
       where: publicHomeEventWhere,
     });
+    const categories = await transaction.category.findMany({
+      where: { slug: { in: publicHomeDomains.map((domain) => domain.slug) } },
+      select: { id: true, slug: true, name: true },
+    });
+    const categoryGroups = await transaction.event.groupBy({
+      by: ["categoryId"],
+      where: publicHomeEventWhere,
+      _count: { _all: true },
+    });
     const [publishedCount, beneficiaries] = await Promise.all([
       transaction.event.count({ where: publicHomeEventWhere }),
       transaction.event.aggregate({
@@ -49,6 +60,14 @@ async function getHomeData() {
       publishedFacultyCount: facultyGroups.length,
       publishedCount,
       beneficiaries: beneficiaries._sum.beneficiaries,
+      domainBreakdown: buildPublicDomainBreakdown(
+        publicHomeDomains.map((domain) => ({
+          ...domain,
+          id: categories.find((category) => category.slug === domain.slug)?.id,
+          name: categories.find((category) => category.slug === domain.slug)?.name || domain.name,
+        })),
+        categoryGroups,
+      ),
     };
   });
 }
@@ -541,6 +560,28 @@ export default async function HomePage() {
                   </Link>
                 ))}
               </div>
+            </div>
+          </section>
+
+          <section className="py-12" aria-labelledby="domain-breakdown-title">
+            <div className="mx-auto w-full max-w-[1320px] px-4 sm:px-6 lg:px-8">
+              <h2 id="domain-breakdown-title" className="mb-2 text-2xl font-bold text-on-surface">الفعاليات حسب المجال</h2>
+              <p className="mb-6 text-sm text-text-secondary">توزيع الفعاليات المنشورة على مجالات خدمة المجتمع</p>
+              {data?.domainBreakdown.every((domain) => domain.count === 0) ? (
+                <div className="rounded-xl border border-border-default bg-surface-card p-8 text-center text-text-secondary">لا توجد فعاليات منشورة لعرض توزيعها حسب المجال.</div>
+              ) : (
+                <div className="space-y-4 rounded-xl border border-border-default bg-surface-card p-5">
+                  {data?.domainBreakdown.map((domain) => (
+                    <div key={domain.slug} className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-2 text-sm sm:grid-cols-[7rem_1fr_auto] sm:items-center sm:gap-3">
+                      <div dir="rtl" className="col-span-2 flex w-full flex-row items-center justify-between sm:contents">
+                        <span className="truncate font-semibold text-on-surface">{domain.name}</span>
+                        <span className="min-w-20 text-left text-text-secondary sm:col-start-3">{domain.count} <span className="sr-only sm:not-sr-only">({domain.percentage}٪)</span></span>
+                      </div>
+                      <div className="col-span-2 row-start-2 h-2 w-full overflow-hidden rounded-full bg-surface-subtle sm:col-span-1 sm:col-start-2 sm:row-start-1 sm:h-3" aria-hidden="true"><div className="h-full rounded-full bg-primary-container" style={{ width: `${domain.percentage}%` }} /></div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </section>
 
