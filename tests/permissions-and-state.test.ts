@@ -7,7 +7,7 @@ declare const it: any
 declare const expect: any
 
 jest.mock('@/features/auth/lib/auth', () => ({ auth: jest.fn() }))
-jest.mock('@/lib/prisma', () => ({ prisma: { user: { findUnique: jest.fn() }, event: { updateMany: jest.fn() } } }))
+jest.mock('@/lib/prisma', () => ({ prisma: { user: { findUnique: jest.fn(), findMany: jest.fn() }, event: { updateMany: jest.fn() } } }))
 
 import { auth } from '@/features/auth/lib/auth'
 import { prisma } from '@/lib/prisma'
@@ -18,9 +18,11 @@ import {
   approveEventSchema,
   rejectEventSchema,
 } from '@/server/events/review-decision'
+import { getStaffDirectory, staffDirectorySelect } from '@/server/users/staff-directory'
 
 const mockedAuth = auth as any
 const mockedFindUser = prisma.user.findUnique as any
+const mockedFindUsers = prisma.user.findMany as any
 const mockedUpdateMany = prisma.event.updateMany as any
 
 beforeEach(() => {
@@ -50,6 +52,28 @@ describe('staff authorization', () => {
     expect(facultyScope({ role: 'FACULTY_OFFICER', facultyId: 'faculty-a' } as never)).toEqual({ facultyId: 'faculty-a' })
     expect(facultyScope({ role: 'SECTOR_OFFICER', facultyId: null } as never)).toEqual({})
     expect(facultyScope({ role: 'PLATFORM_ADMIN', facultyId: null } as never)).toEqual({})
+  })
+
+  it('allows the platform admin directory guard and denies other staff roles', async () => {
+    mockedAuth.mockResolvedValue({ user: { id: 'platform-1' } } as never)
+    mockedFindUser.mockResolvedValue({ id: 'platform-1', email: 'platform@example.test', name: 'Platform', role: 'PLATFORM_ADMIN', facultyId: null, isActive: true })
+    await expect(requireActor(['PLATFORM_ADMIN'])).resolves.toMatchObject({ role: 'PLATFORM_ADMIN' })
+
+    mockedFindUser.mockResolvedValue({ id: 'sector-1', email: 'sector@example.test', name: 'Sector', role: 'SECTOR_OFFICER', facultyId: null, isActive: true })
+    await expect(requireActor(['PLATFORM_ADMIN'])).rejects.toMatchObject({ status: 403 })
+  })
+})
+
+describe('platform staff directory query', () => {
+  it('selects only displayed staff fields and restricts roles in Prisma', async () => {
+    mockedFindUsers.mockResolvedValueOnce([])
+    await expect(getStaffDirectory(prisma as never)).resolves.toEqual([])
+    expect(mockedFindUsers).toHaveBeenCalledWith({
+      where: { role: { in: ['PLATFORM_ADMIN', 'SECTOR_OFFICER', 'FACULTY_OFFICER'] } },
+      orderBy: { name: 'asc' },
+      select: staffDirectorySelect,
+    })
+    expect(staffDirectorySelect).not.toHaveProperty('passwordHash')
   })
 })
 

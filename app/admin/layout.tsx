@@ -110,6 +110,14 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
                     المراجعة
                   </Link>
                 )}
+                {session.user?.role === "PLATFORM_ADMIN" && (
+                  <Link
+                    href="/admin/users"
+                    className="text-gray-600 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium"
+                  >
+                    إدارة المستخدمين
+                  </Link>
+                )}
               </nav>
             </div>
 
@@ -159,6 +167,15 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
                   onClick={() => setMobileMenuOpen(false)}
                 >
                   المراجعة
+                </Link>
+              )}
+              {session.user?.role === "PLATFORM_ADMIN" && (
+                <Link
+                  href="/admin/users"
+                  className="px-4 py-3 text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-lg text-sm font-medium transition-colors"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  إدارة المستخدمين
                 </Link>
               )}
             </nav>
