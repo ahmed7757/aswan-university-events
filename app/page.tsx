@@ -4,6 +4,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { CalendarIcon, MapPinIcon, CheckCircleIcon, AcademicCapIcon } from '@heroicons/react/24/outline'
 import EventsList from '@/features/events/ui/events-list'
+import PublicChrome from '@/features/public/ui/PublicChrome'
 
 // Mock data for initial rendering - will be replaced by server data
 import type { Event, Faculty, Category } from '@/features/events/types/event.types'
@@ -24,7 +25,7 @@ const mockEvents: Event[] = [
     format: 'IN_PERSON' as const,
     venue: 'مركز المؤتمرات الكبرى - الحرم الجامعي بصحاري',
     faculty: { id: '1', name: 'كلية هندسة الطاقة', slug: 'energy-engineering', createdAt: new Date(), updatedAt: new Date() },
-    category: { id: '1', name: 'Conference', slug: 'conference', createdAt: new Date(), updatedAt: new Date() },
+    category: { id: '1', name: 'مؤتمر', slug: 'conference', createdAt: new Date(), updatedAt: new Date() },
     images: [],
     status: 'PUBLISHED',
     createdAt: new Date(),
@@ -45,7 +46,7 @@ const mockEvents: Event[] = [
     format: 'IN_PERSON' as const,
     venue: 'مختبر الحوسبة - كلية الحاسبات والمعلومات',
     faculty: { id: '2', name: 'كلية الحاسبات والمعلومات', slug: 'computing', createdAt: new Date(), updatedAt: new Date() },
-    category: { id: '2', name: 'Workshop', slug: 'workshop', createdAt: new Date(), updatedAt: new Date() },
+    category: { id: '2', name: 'ورشة عمل', slug: 'workshop', createdAt: new Date(), updatedAt: new Date() },
     images: [],
     status: 'PUBLISHED',
     createdAt: new Date(),
@@ -66,7 +67,7 @@ const mockEvents: Event[] = [
     format: 'IN_PERSON' as const,
     venue: 'الصالة المغطاة - الحرم الجامعي',
     faculty: { id: '3', name: 'كلية التجارة', slug: 'commerce', createdAt: new Date(), updatedAt: new Date() },
-    category: { id: '3', name: 'Social Event', slug: 'social-event', createdAt: new Date(), updatedAt: new Date() },
+    category: { id: '3', name: 'فعالية اجتماعية', slug: 'social-event', createdAt: new Date(), updatedAt: new Date() },
     images: [],
     status: 'PUBLISHED',
     createdAt: new Date(),
@@ -92,7 +93,9 @@ const faculties: Faculty[] = [
 
 export default function HomePage() {
   return (
+    <PublicChrome active="home" role={null}>
     <div className="flex flex-col min-h-screen">
+      {false && (<>
       {/* Top App Bar */}
       <header className="bg-surface-card sticky top-0 z-50 border-b border-border-default shadow-xs">
         <div className="w-full max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
@@ -131,7 +134,7 @@ export default function HomePage() {
               الفعاليات
             </Link>
             <Link
-              href="#faculties"
+              href="/faculties"
               className="text-text-secondary hover:text-primary font-medium text-sm sm:text-base pb-1.5 transition-colors duration-150"
             >
               الكليات
@@ -156,6 +159,7 @@ export default function HomePage() {
           </div>
         </div>
       </header>
+      </>)}
 
       <main className="flex-grow flex flex-col">
         {/* Hero Editorial Section */}
@@ -422,9 +426,9 @@ export default function HomePage() {
               <div>
                 <div className="flex items-center gap-2.5 mb-2">
                   <span className="w-2.5 h-6 bg-primary-container rounded-full"></span>
-                  <h2 className="font-headline-lg text-2xl sm:text-3xl font-bold text-on-surface">استكشف الفعاليات حسب الكليات</h2>
+                  <h2 className="font-headline-lg text-2xl sm:text-3xl font-bold text-on-surface">دليل الفعاليات</h2>
                 </div>
-                <p className="font-body-md text-sm sm:text-base text-text-secondary">جدول الأنشطة والملتقيات المتخصصة لكليات الجامعة</p>
+                <p className="font-body-md text-sm sm:text-base text-text-secondary">تصفح الفعاليات وابحث حسب الكلية أو المجال</p>
               </div>
               <Link
                 href="/events"
@@ -479,6 +483,7 @@ export default function HomePage() {
         </section>
       </main>
 
+      {false && (<>
       {/* Footer */}
       <footer className="bg-brand-deep-teal text-white py-12 mt-auto">
         <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
@@ -504,7 +509,7 @@ export default function HomePage() {
                 <Link href="/events" className="text-white/70 hover:text-white text-sm transition-colors">جميع الفعاليات</Link>
                 <Link href="/events?scope=upcoming" className="text-white/70 hover:text-white text-sm transition-colors">الفعاليات القادمة</Link>
                 <Link href="/events?scope=past" className="text-white/70 hover:text-white text-sm transition-colors">الفعاليات السابقة</Link>
-                <Link href="#faculties" className="text-white/70 hover:text-white text-sm transition-colors">الكليات</Link>
+                <Link href="/faculties" className="text-white/70 hover:text-white text-sm transition-colors">الكليات</Link>
               </nav>
             </div>
             <div>
@@ -545,6 +550,8 @@ export default function HomePage() {
           </div>
         </div>
       </footer>
+      </>)}
     </div>
+    </PublicChrome>
   )
 }

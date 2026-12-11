@@ -114,7 +114,7 @@ export default function AdminEventsPage() {
               تعذر تحميل الأحداث. يرجى المحاولة مرة أخرى.
             </div>
           ) : events.length === 0 ? (
-            <div className="p-12 text-center text-text-secondary">لا توجد أحداث لعرضها</div>
+            <div className="p-12 text-center text-text-secondary">لا توجد فعاليات ضمن النطاق المسموح لحسابك.</div>
           ) : (
             <div className="overflow-x-auto">
               <table className="min-w-full text-right">

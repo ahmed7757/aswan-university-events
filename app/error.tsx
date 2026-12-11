@@ -1,0 +1,22 @@
+"use client";
+
+import Link from "next/link";
+
+export default function Error({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  return (
+    <main dir="rtl" className="flex min-h-screen items-center justify-center bg-surface-page px-6 text-center">
+      <div>
+        <h1 className="text-3xl font-bold text-on-surface">تعذر تحميل الصفحة</h1>
+        <p className="mt-3 text-text-secondary">حدث خطأ مؤقت. يمكنك المحاولة مرة أخرى أو العودة إلى الصفحة الرئيسية.</p>
+        <div className="mt-6 flex justify-center gap-3">
+          <button type="button" onClick={() => reset()} className="rounded-lg bg-primary-container px-5 py-3 font-semibold text-white">
+            المحاولة مرة أخرى
+          </button>
+          <Link href="/" className="rounded-lg border border-border-default px-5 py-3 font-semibold text-on-surface">
+            الرئيسية
+          </Link>
+        </div>
+      </div>
+    </main>
+  );
+}

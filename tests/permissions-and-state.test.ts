@@ -19,6 +19,10 @@ import {
   rejectEventSchema,
 } from '@/server/events/review-decision'
 import { getStaffDirectory, staffDirectorySelect } from '@/server/users/staff-directory'
+import { buildPublicEventWhere, parsePublicEventFilters } from '@/server/public-events/filters'
+import { formatCairoDateRange, loadPublishedEvent, loadRelatedPublishedEvents, resolvePublicEventSlug } from '@/server/public-events/detail'
+import { facultyEventsHref, matchesFacultySearch, orderFaculties, publishedCountForFaculty } from '@/features/faculties/presentation'
+import { isNavigationActive, isNavigationVisible, publicNavigation } from '@/features/public/navigation'
 
 const mockedAuth = auth as any
 const mockedFindUser = prisma.user.findUnique as any
@@ -74,6 +78,96 @@ describe('platform staff directory query', () => {
       select: staffDirectorySelect,
     })
     expect(staffDirectorySelect).not.toHaveProperty('passwordHash')
+  })
+})
+
+describe('public event filter parsing and scope', () => {
+  it('defaults malformed, repeated, and unsupported URL values safely', () => {
+    const filters = parsePublicEventFilters(new URLSearchParams('q=  seminar  &q=ignored&page=nope&scope=unknown&sort=bad'))
+    expect(filters).toEqual({ q: 'seminar', faculty: '', domain: '', scope: 'upcoming', page: 1, sort: 'startAt_ASC' })
+  })
+
+  it('builds combined filters with date scope and mandatory PUBLISHED', () => {
+    const filters = parsePublicEventFilters(new URLSearchParams('q=research&faculty=education&domain=health&scope=past'))
+    expect(buildPublicEventWhere(filters, new Date('2030-01-02T00:00:00Z'))).toEqual({
+      AND: [
+        { status: 'PUBLISHED' },
+        { OR: [{ title: { contains: 'research', mode: 'insensitive' } }, { summary: { contains: 'research', mode: 'insensitive' } }] },
+        { faculty: { slug: 'education' } },
+        { category: { slug: 'health' } },
+        { endAt: { lt: new Date('2030-01-02T00:00:00Z') } },
+      ],
+    })
+  })
+
+  it('includes currently running events in upcoming scope', () => {
+    const filters = parsePublicEventFilters(new URLSearchParams('scope=upcoming'))
+    expect(buildPublicEventWhere(filters, new Date('2030-01-02T00:00:00Z'))).toEqual({ AND: [{ status: 'PUBLISHED' }, { endAt: { gte: new Date('2030-01-02T00:00:00Z') } }] })
+  })
+})
+
+describe('public event detail loader', () => {
+  it('formats same-day and multi-day dates in Cairo', () => {
+    expect(formatCairoDateRange('2030-01-02T08:00:00Z', '2030-01-02T10:30:00Z')).toContain('١٠:٠٠')
+    expect(formatCairoDateRange('2030-01-02T08:00:00Z', '2030-01-03T10:30:00Z')).toContain('٠٣')
+  })
+
+  it('requires PUBLISHED for detail and related-event queries', () => {
+    const fakePrisma = { event: { findFirst: jest.fn(), findMany: jest.fn() } } as never
+    void loadPublishedEvent(fakePrisma, 'published-slug')
+    void loadRelatedPublishedEvents(fakePrisma, 'health', 'current-event')
+    expect((fakePrisma as any).event.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: { slug: 'published-slug', status: 'PUBLISHED' } }))
+    expect((fakePrisma as any).event.findMany).toHaveBeenCalledWith(expect.objectContaining({ where: { status: 'PUBLISHED', id: { not: 'current-event' }, category: { slug: 'health' } }, take: 3 }))
+  })
+
+  it('keeps Arabic and ASCII slugs exact between the card target and detail lookup', () => {
+    const fakePrisma = { event: { findFirst: jest.fn().mockResolvedValue(null) } } as never
+    const arabicSlug = 'ورشة-الابتكار-2025'
+    void loadPublishedEvent(fakePrisma, arabicSlug)
+    expect((fakePrisma as any).event.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: { slug: arabicSlug, status: 'PUBLISHED' } }))
+
+    const asciiSlug = 'innovation-workshop-2025'
+    void loadPublishedEvent(fakePrisma, asciiSlug)
+    expect((fakePrisma as any).event.findFirst).toHaveBeenLastCalledWith(expect.objectContaining({ where: { slug: asciiSlug, status: 'PUBLISHED' } }))
+  })
+
+  it('decodes encoded slugs once and rejects malformed encoding', () => {
+    const arabicSlug = 'ورشة-الابتكار-2025'
+    expect(resolvePublicEventSlug(encodeURIComponent(arabicSlug))).toBe(arabicSlug)
+    expect(resolvePublicEventSlug(arabicSlug)).toBe(arabicSlug)
+    expect(resolvePublicEventSlug('innovation-workshop-2025')).toBe('innovation-workshop-2025')
+    expect(resolvePublicEventSlug('%E0%A4%A')).toBeNull()
+  })
+})
+
+describe('public faculty directory presentation', () => {
+  it('uses published-only grouped count data and faculty filter links', () => {
+    const grouped = [{ facultyId: 'faculty-a', _count: { _all: 2 } }, { facultyId: 'faculty-b', _count: { _all: 0 } }]
+    expect(publishedCountForFaculty('faculty-a', grouped.map((item) => ({ facultyId: item.facultyId, _count: { facultyId: item._count._all } })))).toBe(2)
+    expect(publishedCountForFaculty('faculty-b', grouped.map((item) => ({ facultyId: item.facultyId, _count: { facultyId: item._count._all } })))).toBe(0)
+    expect(facultyEventsHref('كلية-التربية')).toBe('/events?faculty=%D9%83%D9%84%D9%8A%D8%A9-%D8%A7%D9%84%D8%AA%D8%B1%D8%A8%D9%8A%D8%A9&scope=all')
+  })
+
+  it('matches Arabic faculty names and keeps seeded order with unknown fallback', () => {
+    expect(matchesFacultySearch('كلية التربية', 'تربية')).toBe(true)
+    expect(matchesFacultySearch('كلية التربية', 'طب')).toBe(false)
+    expect(orderFaculties([{ slug: 'unknown' }, { slug: 'education' }, { slug: 'medicine' }]).map((faculty) => faculty.slug)).toEqual(['medicine', 'education', 'unknown'])
+  })
+})
+
+describe('public navigation presentation', () => {
+  it('marks detail pages as events and keeps prototype items disabled', () => {
+    expect(isNavigationActive('events', 'events')).toBe(true)
+    expect(publicNavigation.filter((item) => 'disabled' in item && item.disabled).map((item) => item.key)).toEqual(['archive', 'reports', 'assistant'])
+  })
+
+  it('shows staff actions only for eligible roles', () => {
+    const create = publicNavigation.find((item) => item.key === 'create')!
+    const admin = publicNavigation.find((item) => item.key === 'admin')!
+    expect(isNavigationVisible(create, 'FACULTY_OFFICER')).toBe(true)
+    expect(isNavigationVisible(create, 'SECTOR_OFFICER')).toBe(false)
+    expect(isNavigationVisible(admin, null)).toBe(false)
+    expect(isNavigationVisible(admin, 'PLATFORM_ADMIN')).toBe(true)
   })
 })
 
