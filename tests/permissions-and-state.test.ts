@@ -20,6 +20,7 @@ import {
 } from '@/server/events/review-decision'
 import { getStaffDirectory, staffDirectorySelect } from '@/server/users/staff-directory'
 import { buildPublicEventWhere, parsePublicEventFilters } from '@/server/public-events/filters'
+import { formatBeneficiaryTotal, publicHomeEventOrderBy, publicHomeEventWhere } from '@/server/public-home'
 import { formatCairoDateRange, loadPublishedEvent, loadRelatedPublishedEvents, resolvePublicEventSlug } from '@/server/public-events/detail'
 import { facultyEventsHref, matchesFacultySearch, orderFaculties, publishedCountForFaculty } from '@/features/faculties/presentation'
 import { isNavigationActive, isNavigationVisible, publicNavigation } from '@/features/public/navigation'
@@ -82,6 +83,12 @@ describe('platform staff directory query', () => {
 })
 
 describe('public event filter parsing and scope', () => {
+  it('keeps homepage queries published-only and distinguishes missing beneficiary totals', () => {
+    expect(publicHomeEventWhere).toEqual({ status: 'PUBLISHED' })
+    expect(publicHomeEventOrderBy).toEqual([{ publishedAt: 'desc' }, { id: 'desc' }])
+    expect(formatBeneficiaryTotal(null)).toBe('لا توجد بيانات مسجلة')
+    expect(formatBeneficiaryTotal(0)).toBe('0 مستفيد')
+  })
   it('defaults malformed, repeated, and unsupported URL values safely', () => {
     const filters = parsePublicEventFilters(new URLSearchParams('q=  seminar  &q=ignored&page=nope&scope=unknown&sort=bad'))
     expect(filters).toEqual({ q: 'seminar', faculty: '', domain: '', scope: 'upcoming', page: 1, sort: 'startAt_ASC' })
