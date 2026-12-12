@@ -1,18 +1,17 @@
 "use client"
 
-import { useParams, useRouter } from "next/navigation"
+import { useParams } from "next/navigation"
 import Link from "next/link"
 import Image from "next/image"
 import { useEffect, useState } from "react"
-import { formatDateForDisplay, calculateEventDuration, getEventStatusFromDate, getEventStatusText, getEventStatusBadgeClass } from "@/lib/utils"
-import { useAuthStore } from "@/store/auth/auth.store"
+import { formatDateForDisplay, calculateEventDuration } from "@/lib/utils"
 import { cn } from "@/lib/utils"
 import type { Event } from "@/features/events/types/event.types"
+import { PageHeading } from "@/features/admin/ui/PageHeading"
+import { getEventStatusLabel } from "@/features/events/lib/status-labels"
 
 export default function EventPreviewPage() {
   const params = useParams()
-  const router = useRouter()
-  const { isAuthenticated } = useAuthStore()
   const [event, setEvent] = useState<Event | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [isUnavailable, setIsUnavailable] = useState(false)
@@ -20,11 +19,6 @@ export default function EventPreviewPage() {
   const eventId = params.id as string
 
   useEffect(() => {
-    if (!isAuthenticated) {
-      router.push("/admin/login")
-      return
-    }
-
     const controller = new AbortController()
 
     async function fetchEvent() {
@@ -59,21 +53,7 @@ export default function EventPreviewPage() {
     void fetchEvent()
 
     return () => controller.abort()
-  }, [eventId, isAuthenticated, router])
-
-  if (!isAuthenticated) {
-    return (
-      <div className="min-h-screen bg-surface-page text-on-surface flex items-center justify-center">
-        <div className="text-center">
-          <h1 className="text-3xl font-bold text-gray-900">توجيه</h1>
-          <p className="text-text-secondary mt-2">يرجى تسجيل الدخول للوصول إلى لوحة التحكم</p>
-          <Link href="/admin/login" className="mt-4 inline-block px-6 py-3 rounded-lg bg-primary-container text-white font-semibold hover:bg-brand-primary-hover transition-colors">
-            تسجيل الدخول
-          </Link>
-        </div>
-      </div>
-    )
-  }
+  }, [eventId])
 
   if (isLoading) {
     return (
@@ -98,54 +78,23 @@ export default function EventPreviewPage() {
     )
   }
 
-  const status = getEventStatusText(getEventStatusFromDate(event.startAt, event.endAt))
-  const statusClass = getEventStatusBadgeClass(getEventStatusFromDate(event.startAt, event.endAt))
+  const { label: status, className: statusClass } = getEventStatusLabel(event.status)
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <header className="bg-white border-b border-border-default shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <Link href="/admin" className="flex items-center gap-2 text-primary font-bold text-lg">
-              <span className="material-symbols-outlined text-[20px]">dashboard</span>
-              لوحة التحكم
-            </Link>
-            <span className="text-text-secondary text-sm">/ معاينة الفعالية</span>
-          </div>
-          <div className="flex items-center gap-4">
-            <Link
-              href={`/admin/events/${event.id}/edit`}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-primary-container text-white text-sm font-medium transition-colors hover:bg-brand-primary-hover"
-            >
-              <span className="material-symbols-outlined text-[16px]">edit</span>
-              تعديل
-            </Link>
-            <Link
-              href="/admin/events"
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-border-default text-text-secondary hover:bg-surface-subtle text-sm font-medium transition-colors"
-            >
-              <span className="material-symbols-outlined text-[16px]">arrow_back</span>
-              العودة
-            </Link>
-          </div>
-        </div>
-      </header>
-
-      <main className="flex-grow p-6 sm:p-6 lg:p-8">
+    <>
+      <div className="mb-8 flex flex-wrap items-center justify-between gap-x-4 gap-y-2" dir="rtl">
+        <h1 className="min-w-0 text-3xl font-bold text-gray-900">{event.title}</h1>
+        <Link
+          href="/admin/events"
+          className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-text-secondary hover:text-primary"
+        >
+          <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+          العودة إلى الأحداث
+        </Link>
+      </div>
+      {/* Event content */}
+      <div>
         <div className="max-w-4xl mx-auto">
-          {/* Event Header */}
-          <div className="mb-8">
-            <div className="flex items-center gap-4 mb-4">
-              <h1 className="text-3xl font-bold text-gray-900">{event.title}</h1>
-              <span className={cn("status-badge", statusClass)}>
-                {status}
-              </span>
-            </div>
-            <p className="text-text-secondary max-w-2xl">
-              {event.description}
-            </p>
-          </div>
-
           {/* Event Card - Preview as it appears on public site */}
           <div className="bg-white rounded-2xl border border-border-default shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden mb-8">
             <div className="relative aspect-video w-full overflow-hidden">
@@ -170,15 +119,7 @@ export default function EventPreviewPage() {
                   <span className="material-symbols-outlined text-[17px]">account_balance</span>
                   <span>{event.faculty?.name}</span>
                 </span>
-                <span className="inline-flex items-center gap-1 text-state-success text-xs font-semibold bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-100">
-                  <span className="material-symbols-outlined text-[15px]">check_circle</span>
-                  <span>معتمد أكاديمياً</span>
-                </span>
               </div>
-
-              <h3 className="text-2xl sm:text-3xl font-bold text-on-surface mb-4 leading-snug">
-                {event.title}
-              </h3>
 
               <p className="text-base sm:text-lg text-text-secondary leading-relaxed mb-6 max-w-3xl">
                 {event.summary}
@@ -213,13 +154,15 @@ export default function EventPreviewPage() {
 
               {/* CTA Buttons */}
               <div className="flex flex-col sm:flex-row gap-3 pt-2">
-                <Link
-                  href={event.registrationUrl || "#"}
+                {event.registrationUrl && <a
+                  href={event.registrationUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-primary-container hover:bg-brand-primary-hover text-white text-sm font-semibold shadow-sm transition-all duration-150 active:scale-98"
                 >
                   <span className="material-symbols-outlined text-[20px]">event_available</span>
                   <span>التسجيل في الفعالية</span>
-                </Link>
+                </a>}
                 {event.onlineUrl && event.format === 'ONLINE' && (
                   <a
                     href={event.onlineUrl}
@@ -275,18 +218,13 @@ export default function EventPreviewPage() {
               <span className="material-symbols-outlined text-[20px]">edit</span>
               <span>تعديل الفعالية</span>
             </Link>
-            <Link
-              href={`/events/${event.slug}`}
-              target="_blank"
-              rel="noopener noreferrer"
+            {event.status === "PUBLISHED" ? <Link
+              href={`/events/${event.slug}`} target="_blank" rel="noopener noreferrer"
               className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-surface-subtle border border-border-default text-text-secondary hover:bg-primary/10 hover:text-primary hover:border-primary/50 text-sm font-medium transition-all"
-            >
-              <span className="material-symbols-outlined text-[20px]">open_in_new</span>
-              <span>عرض في الموقع العام</span>
-            </Link>
+            ><span className="material-symbols-outlined text-[20px]">open_in_new</span><span>عرض في الموقع العام</span></Link> : <p className="flex-1 self-center text-sm text-text-secondary">لن تظهر للطلاب قبل النشر</p>}
           </div>
         </div>
-      </main>
-    </div>
+      </div>
+    </>
   )
 }

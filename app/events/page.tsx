@@ -31,31 +31,47 @@ export default async function EventsListing({ searchParams }: { searchParams: Pr
   const filters = parsePublicEventFilters(toParams(await searchParams))
   const where = buildPublicEventWhere(filters, new Date())
 
-  try {
-    const [events, totalCount, faculties, categories] = await prisma.$transaction([
-      prisma.event.findMany({ where, skip: (filters.page - 1) * PUBLIC_PAGE_SIZE, take: PUBLIC_PAGE_SIZE, orderBy: buildPublicEventOrderBy(filters), select: publicEventSelect }),
-      prisma.event.count({ where }),
-      prisma.faculty.findMany({ orderBy: { name: 'asc' }, select: { name: true, slug: true } }),
-      prisma.category.findMany({ orderBy: { name: 'asc' }, select: { name: true, slug: true } }),
-    ])
-    const totalPages = Math.ceil(totalCount / PUBLIC_PAGE_SIZE)
-    return (
-      <PublicChrome active="events" role={actor?.role || null}><main dir="rtl" className="py-8">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-8 flex flex-col items-center justify-between gap-4 sm:flex-row"><div><h1 className="text-3xl font-bold text-gray-900">دليل الفعاليات</h1><p className="text-text-secondary text-sm">تصفح الفعاليات وابحث حسب الكلية أو المجال</p></div><Link href="/" className="rounded-lg border border-border-default px-3 py-1.5 text-sm text-text-secondary">الرئيسية</Link></div>
-          <form method="get" className="mb-6 grid grid-cols-1 gap-4 rounded-xl border border-border-default bg-surface-card p-5 md:grid-cols-2 lg:grid-cols-4">
-            <input name="q" defaultValue={filters.q} placeholder="ابحث في العنوان أو الملخص" className="h-10 rounded-lg border border-border-default bg-surface-page px-4" />
+  const result = await (async () => {
+    try {
+      return {
+        ok: true as const,
+        data: await prisma.$transaction([
+          prisma.event.findMany({ where, skip: (filters.page - 1) * PUBLIC_PAGE_SIZE, take: PUBLIC_PAGE_SIZE, orderBy: buildPublicEventOrderBy(filters), select: publicEventSelect }),
+          prisma.event.count({ where }),
+          prisma.faculty.findMany({ orderBy: { name: 'asc' }, select: { name: true, slug: true } }),
+          prisma.category.findMany({ orderBy: { name: 'asc' }, select: { name: true, slug: true } }),
+        ]),
+      }
+    } catch {
+      return { ok: false as const }
+    }
+  })()
+
+  if (!result.ok) {
+    return <PublicChrome active="events" role={actor?.role || null}><main dir="rtl" className="p-8 text-center text-error">تعذر تحميل الفعاليات. يرجى المحاولة مرة أخرى.</main></PublicChrome>
+  }
+
+  const [events, totalCount, faculties, categories] = result.data
+  const totalPages = Math.ceil(totalCount / PUBLIC_PAGE_SIZE)
+
+  return (
+    <PublicChrome active="events" role={actor?.role || null}><main dir="rtl" className="py-8">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mb-8 flex flex-col items-center justify-between gap-4 sm:flex-row"><div><h1 className="text-3xl font-bold text-gray-900">دليل الفعاليات</h1><p className="text-text-secondary text-sm">تصفح الفعاليات وابحث حسب الكلية أو المجال</p></div><Link href="/" className="rounded-lg border border-border-default px-3 py-1.5 text-sm text-text-secondary">الرئيسية</Link></div>
+        <form method="get" className="mb-6 rounded-xl border border-border-default bg-surface-card p-5">
+          <input name="q" defaultValue={filters.q} placeholder="ابحث في العنوان أو الملخص" className="mb-4 h-10 w-full rounded-lg border border-border-default bg-surface-page px-4" />
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
             <select name="faculty" defaultValue={filters.faculty} className="h-10 rounded-lg border border-border-default bg-surface-page px-3"><option value="">جميع الكليات والمعاهد</option>{faculties.map((faculty) => <option key={faculty.slug} value={faculty.slug}>{faculty.name}</option>)}</select>
             <select name="domain" defaultValue={filters.domain} className="h-10 rounded-lg border border-border-default bg-surface-page px-3"><option value="">كل المجالات</option>{categories.map((category) => <option key={category.slug} value={category.slug}>{category.name}</option>)}</select>
             <select name="scope" defaultValue={filters.scope} className="h-10 rounded-lg border border-border-default bg-surface-page px-3">{publicScopeValues.map((scope) => <option key={scope} value={scope}>{scope === 'upcoming' ? 'القادمة' : scope === 'past' ? 'السابقة' : 'الكل'}</option>)}</select>
             <select name="sort" defaultValue={filters.sort} className="h-10 rounded-lg border border-border-default bg-surface-page px-3">{publicSortValues.map((sort) => <option key={sort} value={sort}>{sort === 'title_ASC' ? 'العنوان تصاعديًا' : sort === 'title_DESC' ? 'العنوان تنازليًا' : sort === 'startAt_DESC' ? 'الأحدث أولًا' : 'الأقرب أولًا'}</option>)}</select>
-            <div className="flex gap-2"><button type="submit" className="h-10 rounded-lg bg-primary-container px-5 font-semibold text-white">تطبيق</button><Link href="/events" className="inline-flex h-10 items-center rounded-lg border border-border-default px-4 text-text-secondary">مسح الكل</Link></div>
-          </form>
-          <p className="mb-4 text-sm text-text-secondary">{totalCount} فعالية مطابقة</p>
-          {events.length === 0 ? <div className="rounded-xl border border-border-default bg-surface-card py-12 text-center text-text-secondary"><h2 className="font-bold">لا توجد فعاليات مطابقة</h2><p className="mt-2 text-sm">لم نعثر على فعالية بهذه الشروط. جرّب تغيير الفلاتر أو <Link className="text-primary underline" href="/events">مسحها وعرض الكل</Link>.</p></div> : <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">{events.map((event) => <Link key={event.id} href={`/events/${event.slug}`} className="group overflow-hidden rounded-xl border border-border-default bg-surface-card transition-all hover:border-primary/40 hover:shadow-lg"><Image src={event.coverImageUrl} alt={event.title} width={400} height={225} className="object-cover transition-transform duration-500 group-hover:scale-105" /><div className="p-5"><div className="mb-2 text-sm font-semibold text-primary">{event.faculty?.name || 'كلية'}</div><h2 className="mb-2 line-clamp-2 font-bold text-on-surface group-hover:text-primary">{event.title}</h2><p className="mb-3 line-clamp-2 text-sm text-text-secondary">{event.summary}</p><div className="text-sm text-gray-500">{new Date(event.startAt).toLocaleDateString('ar-EG')}</div></div></Link>)}</div>}
-          {totalPages > 1 && <nav className="mt-8 flex justify-center gap-2" aria-label="صفحات الفعاليات">{filters.page > 1 && <Link className="rounded-lg border border-border-default px-4 py-2" href={pageHref(filters, filters.page - 1)}>السابق</Link>}<span className="px-4 py-2 text-sm text-text-secondary">صفحة {filters.page} من {totalPages}</span>{filters.page < totalPages && <Link className="rounded-lg border border-border-default px-4 py-2" href={pageHref(filters, filters.page + 1)}>التالي</Link>}</nav>}
-        </div>
-      </main></PublicChrome>
-    )
-  } catch { return <PublicChrome active="events" role={actor?.role || null}><main dir="rtl" className="p-8 text-center text-error">تعذر تحميل الفعاليات. يرجى المحاولة مرة أخرى.</main></PublicChrome> }
+          </div>
+          <div className="mt-4 flex justify-end gap-2"><button type="submit" className="h-10 rounded-lg bg-primary-container px-5 font-semibold text-white">تطبيق</button><Link href="/events" className="inline-flex h-10 items-center rounded-lg border border-border-default px-4 text-text-secondary">مسح الكل</Link></div>
+        </form>
+        <p className="mb-4 text-sm text-text-secondary">{totalCount} فعالية مطابقة</p>
+        {events.length === 0 ? <div className="rounded-xl border border-border-default bg-surface-card py-12 text-center text-text-secondary"><h2 className="font-bold">لا توجد فعاليات مطابقة</h2><p className="mt-2 text-sm">لم نعثر على فعالية بهذه الشروط. جرّب تغيير الفلاتر أو <Link className="text-primary underline" href="/events">مسحها وعرض الكل</Link>.</p></div> : <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">{events.map((event) => <Link key={event.id} href={`/events/${event.slug}`} className="group overflow-hidden rounded-xl border border-border-default bg-surface-card transition-all hover:border-primary/40 hover:shadow-lg"><Image src={event.coverImageUrl} alt={event.title} width={400} height={225} className="object-cover transition-transform duration-500 group-hover:scale-105" /><div className="p-5"><div className="mb-3 text-sm font-semibold text-primary">{new Date(event.startAt).toLocaleDateString('ar-EG')}</div><h2 className="mb-2 line-clamp-2 font-bold text-on-surface group-hover:text-primary">{event.title}</h2><p className="mb-3 line-clamp-2 text-sm text-text-secondary">{event.summary}</p><div className="text-sm text-gray-500">{event.faculty?.name || 'كلية'}</div></div></Link>)}</div>}
+        {totalPages > 1 && <nav className="mt-8 flex justify-center gap-2" aria-label="صفحات الفعاليات">{filters.page > 1 && <Link className="rounded-lg border border-border-default px-4 py-2" href={pageHref(filters, filters.page - 1)}>السابق</Link>}<span className="px-4 py-2 text-sm text-text-secondary">صفحة {filters.page} من {totalPages}</span>{filters.page < totalPages && <Link className="rounded-lg border border-border-default px-4 py-2" href={pageHref(filters, filters.page + 1)}>التالي</Link>}</nav>}
+      </div>
+    </main></PublicChrome>
+  )
 }

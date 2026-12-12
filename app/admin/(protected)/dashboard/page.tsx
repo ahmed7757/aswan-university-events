@@ -8,11 +8,10 @@ import type { Event } from "@/features/events/types/event.types";
 import {
   cn,
   formatDateForDisplay,
-  getEventStatusText,
-  getEventStatusBadgeClass,
-  getEventStatusFromDate,
 } from "@/lib/utils";
 import Image from "next/image";
+import { PageHeading } from "@/features/admin/ui/PageHeading";
+import { getEventStatusLabel } from "@/features/events/lib/status-labels";
 
 export default function AdminDashboard() {
   const { isAuthenticated, isLoading: authLoading } = useAuthStore();
@@ -111,9 +110,12 @@ export default function AdminDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Main Content */}
-      <main className="flex-grow p-6 sm:p-6 lg:p-8">
+      <div dir="rtl">
+        <PageHeading
+          title="نظرة عامة"
+          description="إدارة الأحداث بحسب صلاحيات حسابك"
+          action={<Link href="/admin/events/create" className="inline-flex items-center gap-2 rounded-lg bg-primary-container px-4 py-2 font-semibold text-white">إنشاء حدث جديد</Link>}
+        />
         {/* Stats Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
           {/* Total Events Card */}
@@ -136,7 +138,7 @@ export default function AdminDashboard() {
           {/* Published Events Card */}
           <div className="bg-white rounded-xl border border-border-default p-6 shadow-sm hover:shadow-lg transition-all duration-200">
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-lg bg-success/10 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-lg bg-state-success/10 flex items-center justify-center">
                 <span className="material-symbols-outlined text-[24px]">
                   check_circle
                 </span>
@@ -155,7 +157,7 @@ export default function AdminDashboard() {
           {/* Draft Events Card */}
           <div className="bg-white rounded-xl border border-border-default p-6 shadow-sm hover:shadow-lg transition-all duration-200">
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-lg bg-warning/10 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-lg bg-state-warning/10 flex items-center justify-center">
                 <span className="material-symbols-outlined text-[24px]">
                   error
                 </span>
@@ -196,54 +198,15 @@ export default function AdminDashboard() {
           )}
           {/* Toolbar */}
           <div className="flex flex-col sm:flex-row gap-4 mb-6">
-            <Link
-              href="/admin/events/create"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary-container text-white font-semibold transition-all duration-150"
-            >
-              <span className="material-symbols-outlined text-[16px]">add</span>
-              إنشاء حدث جديد
-            </Link>
-
-            {/* Search & Filters */}
-            <div className="flex-1 flex flex-col sm:flex-row gap-2">
-              <div className="relative flex-1">
-                <input
-                  type="text"
-                  placeholder="البحث بالعنوان، الكلية، الفئة..."
-                  className="w-full h-10 pr-9 pl-4 rounded-lg bg-surface-page border border-border-default focus:border-primary focus:ring-2 focus:ring-primary/20 text-on-surface font-body-md text-body-md transition-all placeholder:text-text-secondary"
-                />
-                <span className="material-symbols-outlined absolute right-3.5 top-3 text-text-secondary pointer-events-none text-[20px]">
-                  search
-                </span>
-              </div>
-
-              <select className="w-full sm:w-48 h-10 pr-3 pl-8 rounded-lg bg-surface-page border border-border-default focus:border-primary focus:ring-2 focus:ring-primary/20 text-on-surface font-body-md text-body-md appearance-none cursor-pointer">
-                <option value="all">جميع الحالات</option>
-                <option value="PUBLISHED">منشور</option>
-                <option value="DRAFT">مسودة</option>
-              </select>
-
-              <select className="w-full sm:w-48 h-10 pr-3 pl-8 rounded-lg bg-surface-page border border-border-default focus:border-primary focus:ring-2 focus:ring-primary/20 text-on-surface font-body-md text-body-md appearance-none cursor-pointer">
-                <option value="all">جميع الفئات</option>
-                <option value="conference">مؤتمر</option>
-                <option value="workshop">ورشة عمل</option>
-                <option value="seminar">ندوة</option>
-              </select>
-            </div>
+            <Link href="/admin/events" className="inline-flex items-center rounded-lg border border-border-default px-4 py-2 text-sm font-semibold text-primary">عرض كل الأحداث</Link>
           </div>
 
           {/* Events Table */}
           <div className="overflow-x-auto">
-            <table className="min-w-full bg-white rounded-lg shadow-sm">
+            <table className="min-w-full table-fixed bg-white rounded-lg shadow-sm">
               <thead>
-                <tr className="border-b border-border-default text-left text-sm text-text-secondary">
-                  <th className="p-4">الصورة</th>
-                  <th className="p-4">العنوان</th>
-                  <th className="p-4">الكلية</th>
-                  <th className="p-4">الفئة</th>
-                  <th className="p-4">الحالة</th>
-                  <th className="p-4">التاريخ</th>
-                  <th className="p-4 text-right">الإجراءات</th>
+                <tr className="border-b border-border-default text-start text-sm text-text-secondary">
+                  <th className="w-20 p-4 text-start">الصورة</th><th className="w-1/4 p-4 text-start">العنوان</th><th className="w-1/6 p-4 text-start">الكلية</th><th className="w-1/6 p-4 text-start">الفئة</th><th className="w-1/6 p-4 text-start">الحالة</th><th className="w-1/6 p-4 text-start">التاريخ</th><th className="w-48 p-4 text-start">الإجراءات</th>
                 </tr>
               </thead>
               <tbody>
@@ -274,44 +237,27 @@ export default function AdminDashboard() {
                           />
                         </div>
                       </td>
-                      <td className="p-4">
-                        <div className="flex items-center gap-2">
-                          <span className="material-symbols-outlined text-[16px]">
-                            event
-                          </span>
-                          <span className="max-w-xs truncate font-medium">
-                            {event.title}
-                          </span>
-                        </div>
+                      <td className="p-4 text-start">
+                        <span className="max-w-xs truncate font-medium">{event.title}</span>
                       </td>
-                      <td className="p-4">{event.faculty?.name || "—"}</td>
-                      <td className="p-4">{event.category?.name || "—"}</td>
-                      <td className="p-4">
+                      <td className="p-4 text-start">{event.faculty?.name || "—"}</td>
+                      <td className="p-4 text-start">{event.category?.name || "—"}</td>
+                      <td className="p-4 text-start">
                         <span
                           className={cn(
                             "status-badge",
-                            getEventStatusBadgeClass(
-                              getEventStatusFromDate(
-                                new Date(event.startAt),
-                                new Date(event.endAt),
-                              ),
-                            ),
+                            getEventStatusLabel(event.status).className,
                           )}
                         >
-                          {getEventStatusText(
-                            getEventStatusFromDate(
-                              new Date(event.startAt),
-                              new Date(event.endAt),
-                            ),
-                          )}
+                          {getEventStatusLabel(event.status).label}
                         </span>
                       </td>
-                      <td className="p-4">
+                      <td className="p-4 text-start">
                         <span className="text-sm">
                           {formatDateForDisplay(event.startAt)}
                         </span>
                       </td>
-                      <td className="p-4 text-right">
+                      <td className="p-4 text-start">
                         <div className="flex items-center justify-end gap-2">
                           <Link
                             href={`/admin/events/${event.id}/preview`}
@@ -384,7 +330,6 @@ export default function AdminDashboard() {
             </div>
           )}
         </div>
-      </main>
-    </div>
+      </div>
   );
 }

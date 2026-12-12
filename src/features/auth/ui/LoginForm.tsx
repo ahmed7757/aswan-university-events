@@ -48,21 +48,21 @@ export default function LoginForm({ className }: LoginFormProps) {
 
   return (
     <div className={cn('max-w-md mx-auto', className)}>
-      <div className="bg-white rounded-lg shadow-xl p-8">
+      <div className="bg-surface-card border border-border-default rounded-lg shadow-xl p-8">
         <div className="text-center mb-8">
-          <h1 className="text-2xl font-bold text-gray-900">تسجيل الدخول إلى لوحة التحكم</h1>
-          <p className="text-gray-600 mt-2">الرجاء تسجيل الدخول للوصول إلى لوحة إدارة الأحداث</p>
+          <h1 className="text-2xl font-bold text-on-surface">تسجيل الدخول للوحة التحكم</h1>
+          <p className="text-text-secondary mt-2">الرجاء تسجيل الدخول للوصول إلى لوحة إدارة الأحداث</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-6">
           {error && (
-            <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">
+            <div className="bg-error-container/40 border border-error/30 text-error px-4 py-3 rounded-lg">
               {error}
             </div>
           )}
 
           <div>
-            <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
+            <label htmlFor="email" className="block text-sm font-medium text-on-surface mb-2">
               البريد الإلكتروني
             </label>
             <input
@@ -72,14 +72,14 @@ export default function LoginForm({ className }: LoginFormProps) {
               required
               value={credentials.email}
               onChange={handleChange}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-4 py-2 border border-border-default rounded-lg bg-surface-page text-on-surface focus:ring-2 focus:ring-primary focus:border-primary"
               placeholder="admin@aswan-university.edu"
               disabled={isLoading}
             />
           </div>
 
           <div>
-            <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
+            <label htmlFor="password" className="block text-sm font-medium text-on-surface mb-2">
               كلمة المرور
             </label>
             <input
@@ -89,7 +89,7 @@ export default function LoginForm({ className }: LoginFormProps) {
               required
               value={credentials.password}
               onChange={handleChange}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-4 py-2 border border-border-default rounded-lg bg-surface-page text-on-surface focus:ring-2 focus:ring-primary focus:border-primary"
               placeholder="••••••••"
               disabled={isLoading}
             />
@@ -98,7 +98,7 @@ export default function LoginForm({ className }: LoginFormProps) {
           <button
             type="submit"
             disabled={isLoading || !credentials.email || !credentials.password}
-            className="w-full bg-blue-600 text-white py-3 px-4 rounded-lg hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="w-full bg-primary-container text-white py-3 px-4 rounded-lg hover:bg-brand-primary-hover focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             {isLoading ? (
               <span className="flex items-center justify-center">

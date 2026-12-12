@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import PublicChrome from "@/features/public/ui/PublicChrome";
 
 export default function Error({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
-    <main dir="rtl" className="flex min-h-screen items-center justify-center bg-surface-page px-6 text-center">
+    <PublicChrome active="home" role={null}><main dir="rtl" className="flex min-h-screen items-center justify-center bg-surface-page px-6 text-center">
       <div>
         <h1 className="text-3xl font-bold text-on-surface">تعذر تحميل الصفحة</h1>
         <p className="mt-3 text-text-secondary">حدث خطأ مؤقت. يمكنك المحاولة مرة أخرى أو العودة إلى الصفحة الرئيسية.</p>
@@ -17,6 +18,6 @@ export default function Error({ reset }: { error: Error & { digest?: string }; r
           </Link>
         </div>
       </div>
-    </main>
+    </main></PublicChrome>
   );
 }

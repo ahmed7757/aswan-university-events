@@ -3,18 +3,17 @@
 import { useState, useEffect } from "react"
 import { useParams, useRouter } from "next/navigation"
 import Link from "next/link"
+import { PageHeading } from "@/features/admin/ui/PageHeading"
 import Image from "next/image"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { cn, formatDateForDisplay, getEventStatusFromDate } from "@/lib/utils"
+import { cn } from "@/lib/utils"
 import { eventCreateSchema, type EventFormData } from "@/lib/validation/schemas"
-import { useAuthStore } from "@/store/auth/auth.store"
 import { useUIStore } from "@/store/ui/ui.store"
 
 export default function EditEventPage() {
   const params = useParams()
   const router = useRouter()
-  const { isAuthenticated } = useAuthStore()
   const { addToast } = useUIStore()
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [coverPreview, setCoverPreview] = useState<string | null>(null)
@@ -60,10 +59,6 @@ export default function EditEventPage() {
   const endAt = watch("endAt")
 
   useEffect(() => {
-    if (!isAuthenticated) {
-      router.push("/admin/login")
-      return
-    }
     const controller = new AbortController()
 
     async function loadEvent() {
@@ -112,7 +107,7 @@ export default function EditEventPage() {
 
     void loadEvent()
     return () => controller.abort()
-  }, [eventId, isAuthenticated, reset, router])
+  }, [eventId, reset])
 
   const onSubmit = async (data: EventFormData) => {
     setIsSubmitting(true)
@@ -152,20 +147,6 @@ export default function EditEventPage() {
   const isVenueRequired = format === "IN_PERSON"
   const isOnlineUrlRequired = format === "ONLINE"
 
-  if (!isAuthenticated) {
-    return (
-      <div className="min-h-screen bg-surface-page text-on-surface flex items-center justify-center">
-        <div className="text-center">
-          <h1 className="text-3xl font-bold text-gray-900">توجيه</h1>
-          <p className="text-text-secondary mt-2">يرجى تسجيل الدخول للوصول إلى لوحة التحكم</p>
-          <Link href="/admin/login" className="mt-4 inline-block px-6 py-3 rounded-lg bg-primary-container text-white font-semibold hover:bg-brand-primary-hover transition-colors">
-            تسجيل الدخول
-          </Link>
-        </div>
-      </div>
-    )
-  }
-
   if (isLoading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
@@ -189,32 +170,10 @@ export default function EditEventPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <header className="bg-white border-b border-border-default shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <Link href="/admin" className="flex items-center gap-2 text-primary font-bold text-lg">
-              <span className="material-symbols-outlined text-[20px]">dashboard</span>
-              لوحة التحكم
-            </Link>
-            <span className="text-text-secondary text-sm">/ تعديل الفعالية</span>
-          </div>
-          <Link
-            href="/admin/events"
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-border-default text-text-secondary hover:bg-surface-subtle text-sm font-medium transition-colors"
-          >
-            <span className="material-symbols-outlined text-[16px]">arrow_back</span>
-            العودة
-          </Link>
-        </div>
-      </header>
+    <>
 
-      <main className="flex-grow p-6 sm:p-6 lg:p-8">
         <div className="max-w-3xl mx-auto">
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">تعديل الفعالية</h1>
-            <p className="text-text-secondary">حدث تغييرات على الفعالية ثم احفظ التغييرات</p>
-          </div>
+          <PageHeading title="تعديل الفعالية" description="حدث تغييرات على الفعالية ثم احفظ التغييرات" back />
 
           <form onSubmit={handleSubmit(onSubmit)} className="bg-white rounded-2xl border border-border-default p-6 shadow-sm space-y-6">
             {/* Title */}
@@ -512,7 +471,6 @@ export default function EditEventPage() {
             </div>
           </form>
         </div>
-      </main>
-    </div>
+    </>
   )
 }

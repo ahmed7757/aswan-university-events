@@ -6,23 +6,8 @@ import Link from "next/link";
 import { useEventsStore } from "@/store/events/events.store";
 import type { Event } from "@/features/events/types/event.types";
 import { formatDateForDisplay } from "@/lib/utils";
-
-function workflowStatus(status: Event["status"]) {
-  switch (status) {
-    case "DRAFT":
-      return "مسودة";
-    case "PUBLISHED":
-      return "منشورة";
-    default:
-      return status;
-  }
-}
-
-function workflowClass(status: Event["status"]) {
-  return status === "DRAFT"
-    ? "bg-warning/10 text-warning"
-    : "bg-success/10 text-success";
-}
+import { getEventStatusLabel } from "@/features/events/lib/status-labels";
+import { PageHeading } from "@/features/admin/ui/PageHeading";
 
 export default function AdminEventsPage() {
   const { events, pagination, isLoading, error, fetchEvents } = useEventsStore();
@@ -85,20 +70,18 @@ export default function AdminEventsPage() {
   };
 
   return (
-    <main dir="rtl" className="min-h-screen bg-surface-page p-6 text-on-surface sm:p-8">
+    <div dir="rtl" className="min-h-screen bg-surface-page p-6 text-on-surface sm:p-8">
       <div className="mx-auto max-w-7xl">
-        <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900">الأحداث</h1>
-            <p className="mt-2 text-text-secondary">إدارة الأحداث بحسب صلاحيات حسابك</p>
-          </div>
-          <Link
+        <PageHeading
+          title="الأحداث"
+          description="إدارة الأحداث بحسب صلاحيات حسابك"
+          action={<Link
             href="/admin/events/create"
             className="inline-flex items-center justify-center rounded-lg bg-primary-container px-4 py-2 font-semibold text-white hover:bg-brand-primary-hover"
           >
             إنشاء حدث جديد
-          </Link>
-        </div>
+          </Link>}
+        />
 
         {actionError && (
           <p className="mb-4 rounded-lg bg-error-container/10 p-3 text-error" role="alert">
@@ -117,21 +100,16 @@ export default function AdminEventsPage() {
             <div className="p-12 text-center text-text-secondary">لا توجد فعاليات ضمن النطاق المسموح لحسابك.</div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="min-w-full text-right">
+              <table className="min-w-full table-fixed text-start">
                 <thead className="border-b border-border-default text-sm text-text-secondary">
-                  <tr>
-                    <th className="p-4">العنوان</th>
-                    <th className="p-4">الكلية</th>
-                    <th className="p-4">الفئة</th>
-                    <th className="p-4">حالة النشر</th>
-                    <th className="p-4">التوقيت</th>
-                    <th className="p-4">الإجراءات</th>
+                    <tr className="text-start">
+                      <th className="w-1/4 p-4 text-start">العنوان</th><th className="w-1/6 p-4 text-start">الكلية</th><th className="w-1/6 p-4 text-start">الفئة</th><th className="w-1/6 p-4 text-start">حالة النشر</th><th className="w-1/6 p-4 text-start">التوقيت</th><th className="w-48 p-4 text-start">الإجراءات</th>
                   </tr>
                 </thead>
                 <tbody>
                   {events.map((event) => (
                     <tr key={event.id} className="border-b border-border-default last:border-0">
-                      <td className="p-4">
+                      <td className="p-4 text-start">
                         <div className="flex items-center gap-3">
                           <Image
                             src={event.coverImageUrl}
@@ -143,20 +121,20 @@ export default function AdminEventsPage() {
                           <span className="max-w-xs truncate font-medium">{event.title}</span>
                         </div>
                       </td>
-                      <td className="p-4">{event.faculty?.name || "—"}</td>
-                      <td className="p-4">{event.category?.name || "—"}</td>
-                      <td className="p-4">
-                        <span className={`rounded-full px-3 py-1 text-sm ${workflowClass(event.status)}`}>
-                          {workflowStatus(event.status)}
+                      <td className="p-4 text-start">{event.faculty?.name || "—"}</td>
+                      <td className="p-4 text-start">{event.category?.name || "—"}</td>
+                      <td className="p-4 text-start">
+                        <span className={`rounded-full px-3 py-1 text-sm ${getEventStatusLabel(event.status).className}`}>
+                          {getEventStatusLabel(event.status).label}
                         </span>
                       </td>
-                      <td className="p-4">
-                        <span className="text-sm text-text-secondary">
-                          {new Date(event.startAt) > new Date() ? "قادم" : "منتهٍ"}
-                        </span>
+                      <td className="p-4 text-start">
                         <div className="text-xs text-text-secondary">{formatDateForDisplay(event.startAt)}</div>
+                        {event.status === "REJECTED" && event.reviewNote && (
+                          <div className="mt-1 text-xs text-error">سبب الرفض: {event.reviewNote}</div>
+                        )}
                       </td>
-                      <td className="p-4">
+                      <td className="p-4 text-start">
                         <div className="flex flex-wrap gap-2">
                           <Link
                             href={`/admin/events/${event.id}/preview`}
@@ -224,6 +202,6 @@ export default function AdminEventsPage() {
           </div>
         )}
       </div>
-    </main>
+    </div>
   );
 }

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { PageHeading } from "@/features/admin/ui/PageHeading";
 
 type ReviewEvent = {
   id: string;
@@ -71,13 +72,8 @@ export default function ReviewQueue({
   };
 
   return (
-    <main dir="rtl">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900">المراجعة</h1>
-        <p className="mt-2 text-text-secondary">
-          الفعاليات المرسلة للمراجعة عبر الكليات
-        </p>
-      </div>
+    <div dir="rtl">
+      <PageHeading title="المراجعة" description="الفعاليات المرسلة للمراجعة عبر الكليات" />
 
       {error && (
         <p
@@ -154,6 +150,6 @@ export default function ReviewQueue({
           عرض {events.length} من أصل {totalCount} فعالية قيد المراجعة
         </p>
       )}
-    </main>
+    </div>
   );
 }

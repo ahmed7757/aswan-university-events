@@ -1,8 +1,9 @@
 import Link from "next/link";
+import PublicChrome from "@/features/public/ui/PublicChrome";
 
 export default function NotFound() {
   return (
-    <main dir="rtl" className="flex min-h-screen items-center justify-center bg-surface-page px-6 text-center">
+    <PublicChrome active="home" role={null}><main dir="rtl" className="flex min-h-screen items-center justify-center bg-surface-page px-6 text-center">
       <div>
         <p className="text-sm font-semibold text-primary">404</p>
         <h1 className="mt-3 text-3xl font-bold text-on-surface">الصفحة غير موجودة</h1>
@@ -11,6 +12,6 @@ export default function NotFound() {
           العودة إلى دليل الفعاليات
         </Link>
       </div>
-    </main>
+    </main></PublicChrome>
   );
 }

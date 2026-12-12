@@ -11,8 +11,6 @@ export const publicNavigation = [
     key: "create",
     role: "FACULTY_OFFICER" as const,
   },
-  { label: "الأرشيف السحابي", href: null, key: "archive", disabled: true },
-  { label: "التقارير والإحصائيات", href: null, key: "reports", disabled: true },
   { label: "إدارة المنصة", href: "/admin", key: "admin", staff: true },
   { label: "المساعد الذكي", href: "/assistant", key: "assistant" },
 ] as const;

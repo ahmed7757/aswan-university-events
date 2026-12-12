@@ -4,6 +4,7 @@ import { SessionProvider, signOut, useSession } from "next-auth/react";
 import { useRouter, usePathname } from "next/navigation";
 import { ReactNode, useEffect, Suspense, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useAuthStore } from "@/store/auth/auth.store";
 
 function AdminLayoutContent({ children }: { children: ReactNode }) {
@@ -16,6 +17,7 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
   const setUser = useAuthStore((state) => state.setUser);
   const setLoading = useAuthStore((state) => state.setLoading);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
 
   useEffect(() => {
     if (status === "loading") {
@@ -68,7 +70,7 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
       <header className="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
-            <div className="flex items-center">
+            <div className="flex items-center gap-3">
               <button
                 type="button"
                 className="lg:hidden p-2 rounded-lg text-gray-500 hover:bg-gray-100"
@@ -80,14 +82,9 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
                   {mobileMenuOpen ? "close" : "menu"}
                 </span>
               </button>
-              <Link
-                href="/admin"
-                className="flex items-center gap-2 text-primary font-bold text-lg"
-              >
-                <span className="material-symbols-outlined text-[20px]">
-                  dashboard
-                </span>
-                <span className="hidden sm:inline">لوحة التحكم</span>
+              <Link href="/" className="flex items-center gap-2 text-primary font-bold text-lg" aria-label="جامعة أسوان - الموقع العام">
+                <Image src="/header-logo.png" alt="شعار جامعة أسوان" width={40} height={40} className="h-10 w-10 object-contain" />
+                <span className="hidden sm:inline">جامعة أسوان | بوابة الفعاليات</span>
               </Link>
               <nav className="hidden lg:flex items-center ml-10 space-x-4">
                 <Link
@@ -121,17 +118,16 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
               </nav>
             </div>
 
-            <div className="flex items-center space-x-4">
-              <div className="hidden sm:block text-sm text-gray-700">
-                مرحبًا، {session.user?.name}
+            <div className="flex items-center gap-3">
+              <Link href="/" target="_blank" rel="noopener noreferrer" className="hidden sm:inline-flex px-3 py-2 text-sm font-medium text-gray-600 hover:text-primary">الموقع العام</Link>
+              <div className="relative">
+                <button type="button" onClick={() => setAccountMenuOpen((open) => !open)} className="inline-flex items-center gap-2 rounded-lg border border-border-default bg-surface-card px-3 py-2 text-sm font-medium text-on-surface" aria-expanded={accountMenuOpen}>
+                  <span className="material-symbols-outlined text-[20px]">account_circle</span>
+                  <span className="hidden sm:inline">{{ PLATFORM_ADMIN: "مدير المنصة", SECTOR_OFFICER: "مسؤول قطاع", FACULTY_OFFICER: "مسؤول كلية" }[session.user?.role || ""] || "الحساب"}</span>
+                  <span className="material-symbols-outlined text-[16px]">expand_more</span>
+                </button>
+                {accountMenuOpen && <div className="absolute left-0 mt-2 w-44 rounded-lg border border-border-default bg-white p-2 shadow-lg" dir="rtl"><p className="px-3 py-2 text-xs text-text-secondary">{session.user?.name}</p><button type="button" onClick={handleSignOut} className="w-full rounded-md px-3 py-2 text-right text-sm text-error hover:bg-error-container/20">تسجيل الخروج</button></div>}
               </div>
-              <button
-                type="button"
-                onClick={handleSignOut}
-                className="text-gray-600 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium"
-              >
-                تسجيل الخروج
-              </button>
             </div>
           </div>
         </div>
@@ -140,7 +136,7 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
         {mobileMenuOpen && (
           <div className="lg:hidden py-4 border-t border-gray-100 animate-slide-down">
             <nav className="flex flex-col space-y-1">
-              <Link
+                <Link
                 href="/admin"
                 className="px-4 py-3 text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-lg text-sm font-medium transition-colors"
                 onClick={() => setMobileMenuOpen(false)}
@@ -160,6 +156,7 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
                 </span>
                 الأحداث
               </Link>
+              <Link href="/" target="_blank" rel="noopener noreferrer" className="px-4 py-3 text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-lg text-sm font-medium">الموقع العام</Link>
               {session.user?.role === "SECTOR_OFFICER" && (
                 <Link
                   href="/admin/review"

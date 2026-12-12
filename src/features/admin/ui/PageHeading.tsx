@@ -1,0 +1,32 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+
+type PageHeadingProps = {
+  title: string;
+  description?: string;
+  action?: ReactNode;
+  back?: boolean;
+};
+
+export function PageHeading({ title, description, action, back = false }: PageHeadingProps) {
+  return (
+    <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between" dir="rtl">
+      <div>
+        {back && (
+          <Link
+            href="/admin/events"
+            className="mb-3 inline-flex items-center gap-1 text-sm font-medium text-text-secondary hover:text-primary"
+          >
+            <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+            العودة إلى الأحداث
+          </Link>
+        )}
+        <div className="flex flex-wrap items-center gap-3">
+          <h1 className="text-3xl font-bold text-gray-900">{title}</h1>
+        </div>
+        {description && <p className="mt-2 text-text-secondary">{description}</p>}
+      </div>
+      {action}
+    </div>
+  );
+}

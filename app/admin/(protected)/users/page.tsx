@@ -1,6 +1,7 @@
 import { requireActor } from '@/server/auth/actor'
 import { prisma } from '@/lib/prisma'
 import { getStaffDirectory } from '@/server/users/staff-directory'
+import { PageHeading } from '@/features/admin/ui/PageHeading'
 
 export const dynamic = 'force-dynamic'
 
@@ -10,37 +11,29 @@ export default async function UsersPage() {
     const users = await getStaffDirectory(prisma)
 
     return (
-      <main dir="rtl">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">إدارة المستخدمين</h1>
-          <p className="mt-2 text-text-secondary">دليل حسابات فريق العمل</p>
-        </div>
+      <div dir="rtl">
+        <PageHeading title="إدارة المستخدمين" description="دليل حسابات فريق العمل" />
 
         <section className="overflow-hidden rounded-2xl border border-border-default bg-white shadow-sm">
           {users.length === 0 ? (
             <div className="p-12 text-center text-text-secondary">لا يوجد مستخدمون لعرضهم</div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="min-w-full text-right">
+              <table className="min-w-full table-fixed text-start">
                 <thead className="border-b border-border-default text-sm text-text-secondary">
-                  <tr>
-                    <th className="p-4">الاسم</th>
-                    <th className="p-4">البريد الإلكتروني</th>
-                    <th className="p-4">الدور</th>
-                    <th className="p-4">الكلية</th>
-                    <th className="p-4">الحالة</th>
-                    <th className="p-4">آخر تسجيل دخول</th>
+                  <tr className="text-start">
+                    <th className="w-1/6 p-4 text-start">الاسم</th><th className="w-1/4 p-4 text-start">البريد الإلكتروني</th><th className="w-1/6 p-4 text-start">الدور</th><th className="w-1/6 p-4 text-start">الكلية</th><th className="w-1/6 p-4 text-start">الحالة</th><th className="w-1/5 p-4 text-start">آخر تسجيل دخول</th>
                   </tr>
                 </thead>
                 <tbody>
                   {users.map((user) => (
                     <tr key={user.email} className="border-b border-border-default last:border-0">
-                      <td className="p-4 font-medium">{user.name}</td>
-                      <td className="p-4">{user.email}</td>
-                      <td className="p-4">{user.role}</td>
-                      <td className="p-4">{user.faculty?.name || "—"}</td>
-                      <td className="p-4">{user.isActive ? "نشط" : "غير نشط"}</td>
-                      <td className="p-4 text-sm text-text-secondary">
+                      <td className="p-4 text-start font-medium">{user.name}</td>
+                      <td className="p-4 text-start">{user.email}</td>
+                      <td className="p-4 text-start">{{ PLATFORM_ADMIN: "مدير المنصة", SECTOR_OFFICER: "مسؤول قطاع", FACULTY_OFFICER: "مسؤول كلية" }[user.role] || user.role}</td>
+                      <td className="p-4 text-start">{user.faculty?.name || "—"}</td>
+                      <td className="p-4 text-start">{user.isActive ? "نشط" : "غير نشط"}</td>
+                      <td className="p-4 text-start text-sm text-text-secondary">
                         {user.lastLoginAt ? new Date(user.lastLoginAt).toLocaleString("ar-EG") : "لم يسجل الدخول"}
                       </td>
                     </tr>
@@ -50,7 +43,7 @@ export default async function UsersPage() {
             </div>
           )}
         </section>
-      </main>
+      </div>
     )
   } catch (error) {
     if (error instanceof Error && (error as { status?: number }).status === 403) {

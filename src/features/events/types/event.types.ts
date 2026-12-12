@@ -41,7 +41,7 @@ export interface Admin {
 }
 
 // Event status enum
-export type EventStatus = 'DRAFT' | 'PUBLISHED'
+export type EventStatus = 'DRAFT' | 'PENDING' | 'PUBLISHED' | 'REJECTED'
 
 // Event format enum
 export type EventFormat = 'IN_PERSON' | 'ONLINE'
@@ -69,6 +69,7 @@ export interface Event {
   createdAt: Date | string
   updatedAt: Date | string
   publishedAt?: Date | string
+  reviewNote?: string | null
 
   // Relations
   faculty: Faculty

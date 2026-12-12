@@ -81,7 +81,7 @@ export default async function FacultiesPage({
               name="q"
               defaultValue={query}
               placeholder="ابحث باسم الكلية"
-              className="h-11 flex-1 rounded-lg border min-w-3 border-border-default bg-white px-4"
+              className="h-11 min-w-0 flex-1 rounded-lg border border-border-default bg-white px-4"
             />
             <button
               type="submit"
