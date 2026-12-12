@@ -42,7 +42,8 @@ export default async function FacultiesPage({
   let data: Awaited<ReturnType<typeof getFacultyData>> | null = null;
   try {
     data = await getFacultyData();
-  } catch {
+  } catch (error) {
+    console.error("Failed to load faculty directory:", error instanceof Error ? error.name : "Unknown error");
     // Render the fallback below when loading fails.
   }
 

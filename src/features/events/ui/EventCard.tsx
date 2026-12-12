@@ -5,6 +5,7 @@ import Image from 'next/image'
 import { CalendarIcon, MapPinIcon } from '@heroicons/react/24/outline'
 import { Event } from '../types/event.types'
 import { cn } from '@/lib/utils'
+import { formatCairoDate } from '@/lib/dates'
 
 interface EventCardProps {
   event: Event
@@ -41,7 +42,7 @@ export default function EventCard({ event, viewMode = 'grid' }: EventCardProps) 
           <div className="flex flex-wrap gap-3 sm:gap-4 text-sm text-gray-500 mb-4">
             <div className="flex items-center">
               <CalendarIcon className="h-4 w-4 mr-1" />
-              <span className="truncate">{formatDateForDisplay(event.startAt)}</span>
+              <span className="truncate">{formatCairoDate(event.startAt)}</span>
             </div>
             {event.format === 'IN_PERSON' && event.venue && (
               <div className="flex items-center">
@@ -85,7 +86,7 @@ export default function EventCard({ event, viewMode = 'grid' }: EventCardProps) 
         </p>
         <div className="flex items-center text-xs sm:text-sm text-gray-500 mb-4">
           <CalendarIcon className="h-4 w-4 mr-1" />
-          <span>{formatDateForDisplay(event.startAt)}</span>
+          <span>{formatCairoDate(event.startAt)}</span>
         </div>
         <Link
           href={`/events/${event.slug}`}
@@ -96,14 +97,6 @@ export default function EventCard({ event, viewMode = 'grid' }: EventCardProps) 
       </div>
     </div>
   )
-}
-
-function formatDateForDisplay(date: Date | string): string {
-  return new Date(date).toLocaleDateString('ar-EG', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  })
 }
 
 function getEventStatusFromDate(startAt: Date | string, endAt: Date | string): 'upcoming' | 'ongoing' | 'past' {
