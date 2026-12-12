@@ -283,15 +283,17 @@ export default function EventPreviewPage() {
 
           {/* Actions */}
           <div className="mt-8 flex flex-col sm:flex-row gap-4">
-            <Link
-              href={`/admin/events/${event.id}/edit`}
-              className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-primary-container hover:bg-brand-primary-hover text-white text-sm font-semibold shadow-sm transition-all duration-150 active:scale-95"
-            >
-              <span className="material-symbols-outlined text-[20px]">
-                edit
-              </span>
-              <span>تعديل الفعالية</span>
-            </Link>
+            {(event.status === "DRAFT" || event.status === "REJECTED") && (
+              <Link
+                href={`/admin/events/${event.id}/edit`}
+                className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-primary-container hover:bg-brand-primary-hover text-white text-sm font-semibold shadow-sm transition-all duration-150 active:scale-95"
+              >
+                <span className="material-symbols-outlined text-[20px]">
+                  edit
+                </span>
+                <span>تعديل الفعالية</span>
+              </Link>
+            )}
             {event.status === "PUBLISHED" ? (
               <Link
                 href={`/events/${event.slug}`}

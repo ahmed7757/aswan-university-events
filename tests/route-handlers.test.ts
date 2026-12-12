@@ -79,7 +79,7 @@ describe('admin event route handlers', () => {
     const response = await PATCH(jsonRequest({ title: 'Updated draft' }), params('event-a'))
     expect(response.status).toBe(200)
     expect(mockedEvent.updateMany).toHaveBeenCalledWith(expect.objectContaining({
-      where: { id: 'event-a', facultyId: 'faculty-a', status: 'DRAFT' },
+      where: { id: 'event-a', facultyId: 'faculty-a', status: { in: ['DRAFT', 'REJECTED'] } },
     }))
 
     jest.clearAllMocks()
@@ -89,6 +89,35 @@ describe('admin event route handlers', () => {
     mockedEvent.updateMany.mockResolvedValue({ count: 0 })
     const noMatch = await PATCH(jsonRequest({ title: 'Updated draft' }), params('event-a'))
     expect([404, 409]).toContain(noMatch.status)
+  })
+
+  it('lets the owning faculty officer correct a rejected event and returns it to DRAFT without clearing its review note', async () => {
+    const rejected = { ...draft, status: 'REJECTED', reviewNote: 'Needs correction' }
+    const corrected = { ...rejected, status: 'DRAFT' }
+    useAccount(accounts.facultyA)
+    mockedEvent.findFirst.mockResolvedValueOnce(rejected).mockResolvedValueOnce(corrected)
+    mockedCategory.mockResolvedValue({ id: 'category-a' })
+    mockedEvent.updateMany.mockResolvedValue({ count: 1 })
+
+    const response = await PATCH(jsonRequest({ title: 'Corrected event' }), params('event-a'))
+
+    expect(response.status).toBe(200)
+    expect(await response.json()).toMatchObject({ status: 'DRAFT', reviewNote: 'Needs correction' })
+    expect(mockedEvent.updateMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: { id: 'event-a', facultyId: 'faculty-a', status: { in: ['DRAFT', 'REJECTED'] } },
+      data: expect.objectContaining({ status: 'DRAFT' }),
+    }))
+    expect(mockedEvent.updateMany.mock.calls[0][0].data).not.toHaveProperty('reviewNote')
+  })
+
+  it('keeps published events uneditable with a 409 response', async () => {
+    useAccount(accounts.facultyA)
+    mockedEvent.findFirst.mockResolvedValueOnce({ ...draft, status: 'PUBLISHED' })
+
+    const response = await PATCH(jsonRequest({ title: 'Cannot edit' }), params('event-a'))
+
+    expect(response.status).toBe(409)
+    expect(mockedEvent.updateMany).not.toHaveBeenCalled()
   })
 
   it('deletes only the authorized faculty draft and does not report a zero-row delete as success', async () => {

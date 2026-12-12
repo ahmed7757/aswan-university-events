@@ -142,14 +142,16 @@ export default function AdminEventsPage() {
                           >
                             معاينة
                           </Link>
+                          {(event.status === "DRAFT" || event.status === "REJECTED") && (
+                            <Link
+                              href={`/admin/events/${event.id}/edit`}
+                              className="rounded-lg bg-primary-container px-3 py-1.5 text-sm text-white hover:bg-brand-primary-hover"
+                            >
+                              تعديل
+                            </Link>
+                          )}
                           {event.status === "DRAFT" && (
                             <>
-                              <Link
-                                href={`/admin/events/${event.id}/edit`}
-                                className="rounded-lg bg-primary-container px-3 py-1.5 text-sm text-white hover:bg-brand-primary-hover"
-                              >
-                                تعديل
-                              </Link>
                               <button
                                 type="button"
                                 disabled={pendingAction !== null}

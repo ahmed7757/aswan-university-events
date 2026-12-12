@@ -135,7 +135,7 @@ export async function PATCH(
       )
     }
 
-    if (existingEvent.status !== 'DRAFT') {
+    if (existingEvent.status !== 'DRAFT' && existingEvent.status !== 'REJECTED') {
       return NextResponse.json(
         { error: { code: 'CONFLICT', message: 'لا يمكن تعديل فعالية لم تعد مسودة' } },
         { status: 409, headers: privateHeaders },
@@ -200,7 +200,7 @@ export async function PATCH(
     const validated = eventCreateSchema.parse({ ...merged, coverReceipt: undefined })
 
     const updateResult = await prisma.event.updateMany({
-      where: { id, facultyId: actor.facultyId, status: 'DRAFT' },
+      where: { id, facultyId: actor.facultyId, status: { in: ['DRAFT', 'REJECTED'] } },
       data: {
         title: validated.title,
         description: validated.description,
@@ -213,6 +213,7 @@ export async function PATCH(
         venue: validated.venue,
         onlineUrl: validated.onlineUrl,
         registrationUrl: validated.registrationUrl,
+        ...(existingEvent.status === 'REJECTED' ? { status: 'DRAFT' as const } : {}),
         updatedById: actor.id,
       },
     })
