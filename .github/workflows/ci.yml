@@ -48,7 +48,7 @@ jobs:
         run: pnpm exec tsc --noEmit
 
       - name: Run tests
-        run: pnpm test -- --runInBand
+        run: pnpm exec jest --runInBand
 
       - name: Lint (non-blocking until Phase 11)
         run: pnpm lint
