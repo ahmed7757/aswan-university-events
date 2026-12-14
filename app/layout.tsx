@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   description: "بوابة فعاليات جامعة أسوان - المنصة الرسمية للفعاليات الأكاديمية والطلابية",
   keywords: ["جامعة أسوان", "فعاليات", "مؤتمرات", "ورش عمل", "أنشطة طلابية"],
   authors: [{ name: "Aswan University" }],
-  icons: { icon: "/aswan%20logo.svg" },
+  icons: { icon: "/aswan%20header%20logo.png" },
   openGraph: {
     title: "Aswan University Events",
     description: "المنصة الرسمية للفعاليات الأكاديمية والطلابية في جامعة أسوان",

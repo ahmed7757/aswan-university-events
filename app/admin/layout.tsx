@@ -88,7 +88,7 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
                 aria-label="جامعة أسوان - الموقع العام"
               >
                 <Image
-                  src="/aswan%20logo.svg"
+                  src="/aswan%20header%20logo.png"
                   alt="شعار جامعة أسوان"
                   width={40}
                   height={40}

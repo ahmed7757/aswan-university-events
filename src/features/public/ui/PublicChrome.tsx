@@ -61,7 +61,7 @@ export default function PublicChrome({
         <div className="mx-auto flex h-20 w-full max-w-[1320px] items-center justify-between px-4 sm:px-6 lg:px-8">
           <Link href="/" className="flex min-w-0 items-center gap-2 sm:gap-3.5">
             <Image
-              src="/aswan%20logo.svg"
+              src="/aswan%20header%20logo.png"
               alt="شعار جامعة أسوان الرسمي"
               width={56}
               height={56}
