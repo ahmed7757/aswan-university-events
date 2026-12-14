@@ -22,7 +22,7 @@ export function PageHeading({ title, description, action, back = false }: PageHe
           </Link>
         )}
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-3xl font-bold text-gray-900">{title}</h1>
+          <h1 className="text-3xl font-bold text-on-surface">{title}</h1>
         </div>
         {description && <p className="mt-2 text-text-secondary">{description}</p>}
       </div>

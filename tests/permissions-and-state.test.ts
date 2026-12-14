@@ -189,11 +189,11 @@ describe('public navigation presentation', () => {
     expect(matchAssistantReply('   ')).toBeNull()
     expect(matchAssistantReply('سؤال غير معروف')).toBe(assistantReplies.fallback)
   })
-  it('marks detail pages as events and keeps prototype items disabled', () => {
+  it('marks detail pages as events and keeps Archive and Reports out of public navigation', () => {
     expect(isNavigationActive('events', 'events')).toBe(true)
     expect(publicNavigation.find((item) => item.key === 'assistant')).toEqual(expect.objectContaining({ href: '/assistant' }))
     expect(isNavigationActive('assistant', 'assistant')).toBe(true)
-    expect(publicNavigation.filter((item) => 'disabled' in item && item.disabled).map((item) => item.key)).toEqual(['archive', 'reports'])
+    expect(publicNavigation.map((item) => item.key)).not.toEqual(expect.arrayContaining(['archive', 'reports']))
   })
 
   it('shows staff actions only for eligible roles', () => {

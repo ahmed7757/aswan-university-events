@@ -9,9 +9,9 @@ import {
   cn,
   formatDateForDisplay,
 } from "@/lib/utils";
-import Image from "next/image";
 import { PageHeading } from "@/features/admin/ui/PageHeading";
 import { getEventStatusLabel } from "@/features/events/lib/status-labels";
+import { EventThumbnail } from "@/features/admin/ui/EventThumbnail";
 
 export default function AdminDashboard() {
   const { isAuthenticated, isLoading: authLoading } = useAuthStore();
@@ -93,7 +93,7 @@ export default function AdminDashboard() {
       <div className="min-h-screen bg-surface-page text-on-surface">
         <div className="flex items-center justify-center py-12">
           <div className="text-center">
-            <h1 className="text-3xl font-bold text-gray-900">توجيه</h1>
+            <h1 className="text-3xl font-bold text-on-surface">توجيه</h1>
             <p className="text-text-secondary mt-2">
               يرجى تسجيل الدخول للوصول إلى لوحة التحكم
             </p>
@@ -128,7 +128,7 @@ export default function AdminDashboard() {
               </div>
               <div>
                 <p className="text-text-secondary text-sm">إجمالي الفعاليات</p>
-                <p className="text-3xl font-bold text-gray-900">
+                <p className="text-3xl font-bold text-on-surface">
                   {stats.total || 0}
                 </p>
               </div>
@@ -147,7 +147,7 @@ export default function AdminDashboard() {
                 <p className="text-text-secondary text-sm">
                   الفعاليات المنشورة
                 </p>
-                <p className="text-3xl font-bold text-gray-900">
+                <p className="text-3xl font-bold text-on-surface">
                   {stats.published || 0}
                 </p>
               </div>
@@ -164,7 +164,7 @@ export default function AdminDashboard() {
               </div>
               <div>
                 <p className="text-text-secondary text-sm">الفعاليات المسودة</p>
-                <p className="text-3xl font-bold text-gray-900">
+                <p className="text-3xl font-bold text-on-surface">
                   {stats.draft || 0}
                 </p>
               </div>
@@ -181,7 +181,7 @@ export default function AdminDashboard() {
               </div>
               <div>
                 <p className="text-text-secondary text-sm">الفعاليات اليوم</p>
-                <p className="text-3xl font-bold text-gray-900">
+                <p className="text-3xl font-bold text-on-surface">
                   {stats.today || 0}
                 </p>
               </div>
@@ -206,7 +206,7 @@ export default function AdminDashboard() {
             <table className="min-w-full table-fixed bg-white rounded-lg shadow-sm">
               <thead>
                 <tr className="border-b border-border-default text-start text-sm text-text-secondary">
-                  <th className="w-20 p-4 text-start">الصورة</th><th className="w-1/4 p-4 text-start">العنوان</th><th className="w-1/6 p-4 text-start">الكلية</th><th className="w-1/6 p-4 text-start">الفئة</th><th className="w-1/6 p-4 text-start">الحالة</th><th className="w-1/6 p-4 text-start">التاريخ</th><th className="w-48 p-4 text-start">الإجراءات</th>
+                  <th className="w-20 p-4 text-start">الصورة</th><th className="w-1/4 p-4 text-start">العنوان</th><th className="w-1/6 p-4 text-start">الكلية</th><th className="w-1/6 p-4 text-start">الفئة</th><th className="w-1/6 px-4 py-4 text-center">الحالة</th><th className="w-1/6 p-4 text-start">التاريخ</th><th className="w-48 p-4 text-start">الإجراءات</th>
                 </tr>
               </thead>
               <tbody>
@@ -226,23 +226,14 @@ export default function AdminDashboard() {
                       className="border-b border-border-default hover:bg-surface-subtle"
                     >
                       <td className="p-4">
-                        <div className="w-16 h-10 rounded-lg overflow-hidden bg-surface-subtle">
-                          <Image
-                            src={event.coverImageUrl}
-                            alt={event.title}
-                            width={64}
-                            height={40}
-                            className="object-cover"
-                            sizes="64px"
-                          />
-                        </div>
+                        <EventThumbnail src={event.coverImageUrl} alt={event.title} />
                       </td>
                       <td className="p-4 text-start">
                         <span className="max-w-xs truncate font-medium">{event.title}</span>
                       </td>
                       <td className="p-4 text-start">{event.faculty?.name || "—"}</td>
                       <td className="p-4 text-start">{event.category?.name || "—"}</td>
-                      <td className="p-4 text-start">
+                      <td className="px-4 py-4 text-center">
                         <span
                           className={cn(
                             "status-badge",

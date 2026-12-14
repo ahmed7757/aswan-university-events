@@ -219,10 +219,10 @@ export default function CreateEventPage() {
         <div className="max-w-3xl mx-auto">
           <PageHeading title="إنشاء حدث جديد" description="املأ النموذج أدناه لإنشاء فعالية جديدة" back />
 
-          <form onSubmit={handleSubmit(onSubmit)} className="bg-white rounded-2xl border border-border-default p-6 shadow-sm space-y-6">
+          <form onSubmit={handleSubmit(onSubmit)} className="bg-surface-card rounded-2xl border border-border-default p-6 shadow-sm space-y-6">
             {/* Title */}
             <div>
-              <label htmlFor="title" className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="title" className="block text-sm font-medium text-on-surface-variant mb-2">
                 عنوان الفعالية <span className="text-error">*</span>
               </label>
               <input
@@ -243,7 +243,7 @@ export default function CreateEventPage() {
 
             {/* Summary */}
             <div>
-              <label htmlFor="summary" className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="summary" className="block text-sm font-medium text-on-surface-variant mb-2">
                 الملخص
               </label>
               <textarea
@@ -260,7 +260,7 @@ export default function CreateEventPage() {
 
             {/* Description */}
             <div>
-              <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="description" className="block text-sm font-medium text-on-surface-variant mb-2">
                 الوصف الكامل <span className="text-error">*</span>
               </label>
               <textarea
@@ -278,7 +278,7 @@ export default function CreateEventPage() {
             {/* Faculty & Category */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="facultyId" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="facultyId" className="block text-sm font-medium text-on-surface-variant mb-2">
                   الكلية <span className="text-error">*</span>
                 </label>
                 <input type="hidden" {...register("facultyId")} />
@@ -297,7 +297,7 @@ export default function CreateEventPage() {
               </div>
 
               <div>
-                <label htmlFor="categoryId" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="categoryId" className="block text-sm font-medium text-on-surface-variant mb-2">
                   الفئة <span className="text-error">*</span>
                 </label>
                 <select
@@ -322,7 +322,7 @@ export default function CreateEventPage() {
 
             {/* Organizer */}
             <div>
-              <label htmlFor="organizer" className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="organizer" className="block text-sm font-medium text-on-surface-variant mb-2">
                 المنظم
               </label>
               <input
@@ -337,7 +337,7 @@ export default function CreateEventPage() {
             {/* Format & Dates */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="format" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="format" className="block text-sm font-medium text-on-surface-variant mb-2">
                   نوع الفعالية <span className="text-error">*</span>
                 </label>
                 <select
@@ -351,7 +351,7 @@ export default function CreateEventPage() {
               </div>
 
               <div>
-                <label htmlFor="startAt" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="startAt" className="block text-sm font-medium text-on-surface-variant mb-2">
                   تاريخ ووقت البدء <span className="text-error">*</span>
                 </label>
                 <input
@@ -364,7 +364,7 @@ export default function CreateEventPage() {
               </div>
 
               <div>
-                <label htmlFor="endAt" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="endAt" className="block text-sm font-medium text-on-surface-variant mb-2">
                   تاريخ ووقت الانتهاء <span className="text-error">*</span>
                 </label>
                 <input
@@ -375,12 +375,9 @@ export default function CreateEventPage() {
                 />
                 {errors.endAt && <p className="mt-1 text-sm text-error">{errors.endAt.message}</p>}
               </div>
-            </div>
 
-            {/* Venue / Online URL */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className={isVenueRequired ? "" : "hidden"}>
-                <label htmlFor="venue" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="venue" className="block text-sm font-medium text-on-surface-variant mb-2">
                   المكان <span className="text-error">*</span>
                 </label>
                 <input
@@ -394,7 +391,7 @@ export default function CreateEventPage() {
               </div>
 
               <div className={isOnlineUrlRequired ? "" : "hidden"}>
-                <label htmlFor="onlineUrl" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="onlineUrl" className="block text-sm font-medium text-on-surface-variant mb-2">
                   رابط الاجتماع <span className="text-error">*</span>
                 </label>
                 <input
@@ -410,7 +407,7 @@ export default function CreateEventPage() {
 
             {/* Registration URL */}
             <div>
-              <label htmlFor="registrationUrl" className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="registrationUrl" className="block text-sm font-medium text-on-surface-variant mb-2">
                 رابط التسجيل الخارجي
               </label>
               <input
@@ -425,7 +422,7 @@ export default function CreateEventPage() {
 
             {/* Cover Image */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-on-surface-variant mb-2">
                 الصورة الرئيسية <span className="text-error">*</span>
               </label>
               <div className="flex flex-col sm:flex-row gap-4 items-start">
@@ -442,7 +439,7 @@ export default function CreateEventPage() {
                       <button
                         type="button"
                         onClick={removeCover}
-                        className="absolute top-2 left-2 p-1.5 rounded-full bg-black/50 text-white hover:bg-black/70 transition-colors"
+                        className="absolute top-2 left-2 p-1.5 rounded-full bg-black/50 text-on-primary hover:bg-black/70 transition-colors"
                         aria-label="إزالة الصورة"
                       >
                         <span className="material-symbols-outlined text-[18px]">close</span>
@@ -492,7 +489,7 @@ export default function CreateEventPage() {
 
             {/* Status */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-on-surface-variant mb-2">
                 الحالة
               </label>
               <div className="flex items-center gap-4">
@@ -533,7 +530,7 @@ export default function CreateEventPage() {
               <button
                 type="submit"
                 disabled={isSubmitting || isUploading || isLoadingOptions || categories.length === 0 || !!optionsError || !coverImage}
-                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-primary-container text-white font-semibold hover:bg-brand-primary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-primary-container text-on-primary font-semibold hover:bg-brand-primary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isUploading ? (
                   <>

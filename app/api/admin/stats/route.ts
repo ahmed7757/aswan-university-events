@@ -1,15 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { AuthError, facultyScope, requireActor } from '@/server/auth/actor'
 import { prisma } from '@/lib/prisma'
+import { getCairoDayRange } from '@/lib/dates'
 
 export async function GET(request: NextRequest) {
   try {
     const actor = await requireActor()
     const scope = facultyScope(actor)
 
-    const now = new Date()
-    const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate())
-    const endOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)
+    const today = getCairoDayRange()
 
     const [totalEvents, publishedEvents, draftEvents, todayEvents] = await Promise.all([
       prisma.event.count({ where: scope }),
@@ -18,8 +17,8 @@ export async function GET(request: NextRequest) {
       prisma.event.count({
         where: { AND: [scope, {
           startAt: {
-            gte: startOfDay,
-            lt: endOfDay,
+            gte: today.gte,
+            lt: today.lt,
           },
         }] },
       }),

@@ -56,7 +56,7 @@ export default function EventPreviewPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-surface-page flex items-center justify-center">
         <p className="text-text-secondary">جارٍ تحميل الفعالية...</p>
       </div>
     );
@@ -64,9 +64,9 @@ export default function EventPreviewPage() {
 
   if (isUnavailable || !event) {
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-surface-page">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 text-center">
-          <h1 className="text-3xl font-bold text-gray-900 mb-4">
+          <h1 className="text-3xl font-bold text-on-surface mb-4">
             تعذر تحميل الفعالية
           </h1>
           <p className="text-text-secondary mb-8">
@@ -96,7 +96,7 @@ export default function EventPreviewPage() {
         className="mb-8 flex flex-wrap items-center justify-between gap-x-4 gap-y-2"
         dir="rtl"
       >
-        <h1 className="min-w-0 text-3xl font-bold text-gray-900">
+        <h1 className="min-w-0 text-3xl font-bold text-on-surface">
           {event.title}
         </h1>
         <Link

@@ -63,7 +63,7 @@ export default function EventsList({ initialEvents, initialPagination, className
   if (error) {
     return (
       <div className={cn('space-y-6', className)}>
-        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">
+        <div className="bg-error-container border border-error text-error px-4 py-3 rounded-lg">
           {error}
         </div>
       </div>
@@ -73,13 +73,13 @@ export default function EventsList({ initialEvents, initialPagination, className
   return (
     <div className={cn('space-y-6', className)}>
       <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-bold text-gray-900">جميع الأحداث</h2>
+        <h2 className="text-2xl font-bold text-on-surface">جميع الأحداث</h2>
         <div className="flex items-center space-x-2">
           <button
             onClick={() => setViewMode('grid')}
             className={cn(
               'p-2 rounded-lg transition-colors',
-              viewMode === 'grid' ? 'bg-blue-100 text-blue-700' : 'text-gray-600 hover:bg-gray-100'
+              viewMode === 'grid' ? 'bg-primary/10 text-primary' : 'text-text-secondary hover:bg-surface-subtle'
             )}
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -90,7 +90,7 @@ export default function EventsList({ initialEvents, initialPagination, className
             onClick={() => setViewMode('list')}
             className={cn(
               'p-2 rounded-lg transition-colors',
-              viewMode === 'list' ? 'bg-blue-100 text-blue-700' : 'text-gray-600 hover:bg-gray-100'
+              viewMode === 'list' ? 'bg-primary/10 text-primary' : 'text-text-secondary hover:bg-surface-subtle'
             )}
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -102,7 +102,7 @@ export default function EventsList({ initialEvents, initialPagination, className
 
       {isLoading ? (
         <div className="flex justify-center items-center py-12">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
         </div>
       ) : (
         <>
@@ -126,8 +126,8 @@ export default function EventsList({ initialEvents, initialPagination, className
                     className={cn(
                       'px-4 py-2 rounded-lg transition-colors',
                       page === pagination.page
-                        ? 'bg-blue-600 text-white'
-                        : 'bg-white text-gray-600 hover:bg-gray-100 border border-gray-300'
+                        ? 'bg-primary-container text-on-primary'
+                        : 'bg-surface-card text-text-secondary hover:bg-surface-subtle border border-border-default'
                     )}
                   >
                     {page}

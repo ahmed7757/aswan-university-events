@@ -30,6 +30,7 @@ import { POST as approve } from '@/../app/api/admin/events/[id]/approve/route'
 import { POST as reject } from '@/../app/api/admin/events/[id]/reject/route'
 import { GET as publicList } from '@/../app/api/public/events/route'
 import { GET as publicDetail } from '@/../app/api/public/events/[slug]/route'
+import { GET as adminStats } from '@/../app/api/admin/stats/route'
 
 const mockedAuth = auth as any
 const mockedUser = prisma.user.findUnique as any
@@ -160,6 +161,28 @@ describe('admin event route handlers', () => {
     const response = await submit({} as any, params('event-a'))
     expect(response.status).toBe(403)
     expect(mockedEvent.updateMany).not.toHaveBeenCalled()
+  })
+})
+
+describe('admin stats Cairo day boundaries', () => {
+  it.each([
+    ['winter', '2026-01-15T21:59:59.999Z', '2026-01-14T22:00:00.000Z', '2026-01-15T22:00:00.000Z'],
+    ['summer', '2026-07-15T20:59:59.999Z', '2026-07-14T21:00:00.000Z', '2026-07-15T21:00:00.000Z'],
+  ])('queries the Cairo %s day interval', async (_season: string, now: string, start: string, end: string) => {
+    jest.useFakeTimers()
+    jest.setSystemTime(new Date(now))
+    useAccount(accounts.platform)
+    mockedEvent.count.mockResolvedValue(0)
+
+    try {
+      const response = await adminStats({} as any)
+      expect(response.status).toBe(200)
+      expect(mockedEvent.count).toHaveBeenCalledWith({
+        where: { AND: [{}, { startAt: { gte: new Date(start), lt: new Date(end) } }] },
+      })
+    } finally {
+      jest.useRealTimers()
+    }
   })
 })
 

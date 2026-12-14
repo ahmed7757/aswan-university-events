@@ -208,10 +208,9 @@ All admin screens read `useAuthStore().isAuthenticated`, but **nothing ever call
 | P1-6 | **Validation gaps contradict the PRD.** No `endAt > startAt` refinement, no "venue required for in-person", no "cover required to publish", no "online events shouldn't require venue", URLs accept any string (schema `.url()` only where provided). A `PUBLISHED` event with a fake `example.com` image was accepted (verified 201). | [`schemas.ts:8-L34`](src/lib/validation/schemas.ts#L8-L34) |
 | P1-7 | **No SEO.** Listing/details are client components, so no per-page `metadata`; unknown slug returns **200** HTML shell instead of 404; no sitemap/robots/JSON-LD/social images. | Route probe `/events/nope` → 200 |
 | P1-8 | **Build/config smoke.** Experimental `cacheComponents` + `partialPrefetching` enabled against documentation guidance, causing the `/api/admin/stats` prerender rejection; React 18 deprecated. | [`next.config.ts:5-L6`](next.config.ts#L5-L6) + build log |
-| P1-9 | **`lastLoginAt` is never written.** `updateAdminLastLogin` exists but is never called; DB value `null` after a successful login. | [`auth.service.ts:96`](src/features/auth/lib/auth.service.ts#L96) |
+| P1-9 | **`lastLoginAt` is never written.** The former `updateAdminLastLogin` helper was unused and has been removed; DB value remains `null` after a successful login. |
 | P1-10 | **Zero automated tests.** `src/__tests__/setup.ts` is a DB helper, not a test, and Jest picks it up and crashes on ESM/TS. No `jest.config`, no `next/jest` transformer, no RTL dependency. | Jest output |
-| P1-11 | **Deletion policy contradiction.** README says soft delete is implemented; schema has no `deletedAt` and `deleteEvent` hard-deletes. | [`events.service.ts:147-L151`](src/features/events/lib/events.service.ts#L147-L151) |
-| P1-12 | **Unauthenticated mutating server actions.** `events.service.ts` is `"use server"` and exports `createEvent/updateEvent/deleteEvent/publishEvent` with no auth check. Not imported by a client today, but it is a live foot-gun. | [`events.service.ts:1`](src/features/events/lib/events.service.ts#L1) |
+| P1-11 | **Deletion policy contradiction.** README says soft delete is implemented; schema has no `deletedAt` and the admin delete handler hard-deletes. | [`app/api/admin/events/[id]/route.ts`](app/api/admin/events/[id]/route.ts) |
 
 ---
 
@@ -323,7 +322,6 @@ Estimates assume one experienced developer familiar with Next.js. Order matters:
 - Introduce explicit DTOs (`toEventDto`, `toAdminEventDto`) — never serialize Prisma rows directly; never return `passwordHash`.
 - Implement `scope` (`upcoming`/`past`/`all`), default sort per scope, combined filters, and a consistent error envelope (spec suggests 422 for validation).
 - Decide and implement the deletion policy (soft delete + Cloudinary cleanup, or hard delete documented).
-- Remove or protect the mutating functions in `events.service.ts`.
 
 **Done when:** the full state machine (draft → preview → publish → unpublish → public visibility) can be driven by API calls, and every rule in PRD §Validation is covered by a test.
 
