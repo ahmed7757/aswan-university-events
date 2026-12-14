@@ -45,9 +45,9 @@ export function getEventStatusText(status: 'upcoming' | 'ongoing' | 'past'): str
 
 export function getEventStatusBadgeClass(status: 'upcoming' | 'ongoing' | 'past'): string {
   switch (status) {
-    case 'upcoming': return 'bg-blue-100 text-blue-800'
-    case 'ongoing': return 'bg-green-100 text-green-800'
-    case 'past': return 'bg-gray-100 text-gray-800'
+    case 'upcoming': return 'bg-primary/10 text-on-secondary-container'
+    case 'ongoing': return 'bg-state-success/10 text-state-success'
+    case 'past': return 'bg-surface-subtle text-on-surface-variant'
     default: return ''
   }
 }

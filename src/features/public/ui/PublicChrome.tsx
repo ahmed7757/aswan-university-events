@@ -57,20 +57,20 @@ export default function PublicChrome({
   };
   return (
     <div dir="rtl" className="flex min-h-screen flex-col bg-surface-page">
-      <header className="sticky top-0 z-50 border-b border-border-default bg-surface-card shadow-xs">
+      <header className="sticky top-0 z-50 border-b border-border-default drop-shadow-md bg-surface-card shadow-xs">
         <div className="mx-auto flex h-20 w-full max-w-[1320px] items-center justify-between px-4 sm:px-6 lg:px-8">
           <Link href="/" className="flex min-w-0 items-center gap-2 sm:gap-3.5">
             <Image
-              src="/header-logo.png"
+              src="/aswan%20logo.svg"
               alt="شعار جامعة أسوان الرسمي"
               width={56}
               height={56}
-              className="h-14 w-14 shrink-0 object-contain"
+              className="h-16 w-auto drop-shadow-md shrink-0 object-contain"
             />
-            <span className="truncate text-sm font-bold text-brand-deep-teal sm:text-xl">
+            <span className="navbar-brand-title">
               جامعة أسوان{" "}
-              <span className="text-primary-container font-medium">
-                | بوابة الفعاليات
+              <span className="navbar-brand-title__secondary">
+                | بوابة خدمة المجتمع
               </span>
             </span>
           </Link>
@@ -102,37 +102,40 @@ export default function PublicChrome({
         )}
       </header>
       <div className="min-w-0 flex-1">{children}</div>
-      <footer className="mt-auto bg-brand-deep-teal py-6 text-white">
+      <footer className="mt-auto bg-brand-deep-teal py-6 text-on-primary">
         <div className="mx-auto flex w-full max-w-[1320px] flex-wrap items-center justify-between gap-5 px-4 sm:px-6 lg:px-8">
-          <Link href="/" className="flex items-center gap-3">
+          <Link
+            href="/"
+            aria-label="جامعة أسوان"
+            className="flex min-w-0 items-center gap-3"
+          >
             <Image
               src="/footer-logo.png"
-              alt="شعار جامعة أسوان"
-              width={100}
-              height={34}
-              className="h-9 w-auto"
+              alt=""
+              width={132}
+              height={45}
+              className="h-16 w-auto max-w-[42vw] drop-shadow-md sm:max-w-none"
             />
-            <span className="font-semibold">جامعة أسوان</span>
           </Link>
           <nav
-            className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-white/85"
+            className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-on-primary/85"
             aria-label="روابط التذييل"
           >
             <Link
               href="/events"
-              className="hover:text-white focus:outline-none focus:ring-2 focus:ring-white/70"
+              className="hover:text-on-primary focus:outline-none focus:ring-2 focus:ring-white/70"
             >
               الفعاليات
             </Link>
             <Link
               href="/faculties"
-              className="hover:text-white focus:outline-none focus:ring-2 focus:ring-white/70"
+              className="hover:text-on-primary focus:outline-none focus:ring-2 focus:ring-white/70"
             >
               الكليات
             </Link>
             <Link
               href="/admin/login"
-              className="hover:text-white focus:outline-none focus:ring-2 focus:ring-white/70"
+              className="hover:text-on-primary focus:outline-none focus:ring-2 focus:ring-white/70"
             >
               دخول الموظفين
             </Link>
@@ -143,7 +146,7 @@ export default function PublicChrome({
         <Link
           href="/assistant"
           aria-label="افتح المساعد الذكي"
-          className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-4 z-40 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-primary-container px-4 text-sm font-semibold text-white shadow-lg transition hover:bg-brand-primary-hover focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+          className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-4 z-40 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-primary-container px-4 text-sm font-semibold text-on-primary shadow-lg transition hover:bg-brand-primary-hover focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
         >
           المساعد
         </Link>

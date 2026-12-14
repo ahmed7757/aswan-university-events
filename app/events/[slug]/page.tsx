@@ -26,7 +26,7 @@ export default async function PublicEventDetail({ params }: { params: Promise<{ 
   const dateRange = formatCairoDateRange(event.startAt, event.endAt)
 
   return (
-    <PublicChrome active="events" role={actor?.role || null}><main dir="rtl" className="min-h-screen bg-gray-50 py-8">
+    <PublicChrome active="events" role={actor?.role || null}><main dir="rtl" className="min-h-screen bg-surface-page py-8">
       <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
         <div className="mb-6 flex items-center gap-2 text-sm text-text-secondary">
           <Link href="/events" className="text-primary hover:underline">الفعاليات</Link>
@@ -42,7 +42,7 @@ export default async function PublicEventDetail({ params }: { params: Promise<{ 
               <Link href={`/events?faculty=${encodeURIComponent(event.faculty.slug)}`} className="rounded-lg bg-surface-subtle px-3 py-1.5 text-primary hover:underline">{event.faculty.name}</Link>
               <Link href={`/events?domain=${encodeURIComponent(event.category.slug)}`} className="rounded-lg bg-surface-subtle px-3 py-1.5 text-primary hover:underline">{event.category.name}</Link>
             </div>
-            <h1 className="mb-4 text-3xl font-bold text-gray-900">{event.title}</h1>
+            <h1 className="mb-4 text-3xl font-bold text-on-surface">{event.title}</h1>
             {event.summary && <p className="mb-6 text-lg text-text-secondary">{event.summary}</p>}
 
             <div className="mb-6 grid grid-cols-1 gap-4 border-y border-border-subtle py-5 sm:grid-cols-2">

@@ -29,17 +29,17 @@ export default function EventCard({ event, viewMode = 'grid' }: EventCardProps) 
         </div>
         <div className="p-4 sm:p-6 flex-1 min-w-0">
           <div className="flex items-start justify-between mb-2">
-            <h3 className="text-lg sm:text-xl font-bold text-gray-900 line-clamp-1 truncate">
+            <h3 className="text-lg sm:text-xl font-bold text-on-surface line-clamp-1 truncate">
               {event.title}
             </h3>
             <span className={cn("status-badge", getEventStatusBadgeClass(getEventStatusFromDate(event.startAt, event.endAt)))} >
               {status}
             </span>
           </div>
-          <p className="text-gray-600 line-clamp-2 mb-4">
+          <p className="text-text-secondary line-clamp-2 mb-4">
             {event.summary}
           </p>
-          <div className="flex flex-wrap gap-3 sm:gap-4 text-sm text-gray-500 mb-4">
+          <div className="flex flex-wrap gap-3 sm:gap-4 text-sm text-text-secondary mb-4">
             <div className="flex items-center">
               <CalendarIcon className="h-4 w-4 mr-1" />
               <span className="truncate">{formatCairoDate(event.startAt)}</span>
@@ -78,13 +78,13 @@ export default function EventCard({ event, viewMode = 'grid' }: EventCardProps) 
         </span>
       </div>
       <div className="p-4 sm:p-6">
-        <h3 className="text-base sm:text-lg font-bold text-gray-900 line-clamp-2 mb-2">
+        <h3 className="text-base sm:text-lg font-bold text-on-surface line-clamp-2 mb-2">
           {event.title}
         </h3>
-        <p className="text-gray-600 text-xs sm:text-sm line-clamp-3 mb-4">
+        <p className="text-text-secondary text-xs sm:text-sm line-clamp-3 mb-4">
           {event.summary}
         </p>
-        <div className="flex items-center text-xs sm:text-sm text-gray-500 mb-4">
+        <div className="flex items-center text-xs sm:text-sm text-text-secondary mb-4">
           <CalendarIcon className="h-4 w-4 mr-1" />
           <span>{formatCairoDate(event.startAt)}</span>
         </div>

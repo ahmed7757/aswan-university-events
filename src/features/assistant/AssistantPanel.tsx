@@ -59,11 +59,11 @@ export default function AssistantPanel() {
         </div>
         <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
           <section className="min-w-0 rounded-2xl border border-border-default bg-surface-card p-4 shadow-sm">
-            <div className="mb-4 rounded-xl bg-brand-deep-teal p-5 text-white">
-              <h2 className="text-xl font-bold text-white">
+            <div className="mb-4 rounded-xl bg-brand-deep-teal p-5 text-on-primary">
+              <h2 className="text-xl font-bold text-on-primary">
                 أهلًا بك! كيف يمكنني مساعدتك؟
               </h2>
-              <p className="mt-2 text-sm leading-7 text-white/90">
+              <p className="mt-2 text-sm leading-7 text-on-primary/90">
                 اسأل عن الكليات أو الفعاليات أو طريقة استخدام المنصة، وسأرشدك
                 إلى القسم المناسب.
               </p>
@@ -77,7 +77,7 @@ export default function AssistantPanel() {
               {messages.map((message, index) => (
                 <div
                   key={`${message.who}-${index}`}
-                  className={`max-w-[90%] whitespace-pre-wrap break-words rounded-xl px-4 py-3 text-sm leading-7 ${message.who === "user" ? "mr-auto bg-primary-container text-white" : "ml-auto bg-surface-subtle text-on-surface"}`}
+                  className={`max-w-[90%] whitespace-pre-wrap break-words rounded-xl px-4 py-3 text-sm leading-7 ${message.who === "user" ? "mr-auto bg-primary-container text-on-primary" : "ml-auto bg-surface-subtle text-on-surface"}`}
                 >
                   {message.text}
                 </div>
@@ -97,7 +97,7 @@ export default function AssistantPanel() {
               />
               <button
                 type="submit"
-                className="shrink-0 rounded-lg bg-primary-container px-4 font-semibold text-white focus:outline-none focus:ring-2 focus:ring-primary sm:px-5"
+                className="shrink-0 rounded-lg bg-primary-container px-4 font-semibold text-on-primary focus:outline-none focus:ring-2 focus:ring-primary sm:px-5"
               >
                 إرسال
               </button>

@@ -1,13 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useEventsStore } from "@/store/events/events.store";
 import type { Event } from "@/features/events/types/event.types";
 import { formatDateForDisplay } from "@/lib/utils";
 import { getEventStatusLabel } from "@/features/events/lib/status-labels";
 import { PageHeading } from "@/features/admin/ui/PageHeading";
+import { EventThumbnail } from "@/features/admin/ui/EventThumbnail";
 
 export default function AdminEventsPage() {
   const { events, pagination, isLoading, error, fetchEvents } = useEventsStore();
@@ -103,27 +103,21 @@ export default function AdminEventsPage() {
               <table className="min-w-full table-fixed text-start">
                 <thead className="border-b border-border-default text-sm text-text-secondary">
                     <tr className="text-start">
-                      <th className="w-1/4 p-4 text-start">العنوان</th><th className="w-1/6 p-4 text-start">الكلية</th><th className="w-1/6 p-4 text-start">الفئة</th><th className="w-1/6 p-4 text-start">حالة النشر</th><th className="w-1/6 p-4 text-start">التوقيت</th><th className="w-48 p-4 text-start">الإجراءات</th>
+                      <th className="w-20 p-4 text-start">الصورة</th><th className="w-1/4 p-4 text-start">العنوان</th><th className="w-1/6 p-4 text-start">الكلية</th><th className="w-1/6 p-4 text-start">الفئة</th><th className="w-1/6 px-4 py-4 text-center">حالة النشر</th><th className="w-1/6 p-4 text-start">التوقيت</th><th className="w-48 p-4 text-start">الإجراءات</th>
                   </tr>
                 </thead>
                 <tbody>
                   {events.map((event) => (
                     <tr key={event.id} className="border-b border-border-default last:border-0">
+                      <td className="p-4">
+                        <EventThumbnail src={event.coverImageUrl} alt={event.title} />
+                      </td>
                       <td className="p-4 text-start">
-                        <div className="flex items-center gap-3">
-                          <Image
-                            src={event.coverImageUrl}
-                            alt={event.title}
-                            width={56}
-                            height={40}
-                            className="h-10 w-14 rounded object-cover"
-                          />
-                          <span className="max-w-xs truncate font-medium">{event.title}</span>
-                        </div>
+                        <span className="max-w-xs truncate font-medium">{event.title}</span>
                       </td>
                       <td className="p-4 text-start">{event.faculty?.name || "—"}</td>
                       <td className="p-4 text-start">{event.category?.name || "—"}</td>
-                      <td className="p-4 text-start">
+                      <td className="px-4 py-4 text-center">
                         <span className={`rounded-full px-3 py-1 text-sm ${getEventStatusLabel(event.status).className}`}>
                           {getEventStatusLabel(event.status).label}
                         </span>
