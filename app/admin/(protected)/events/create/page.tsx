@@ -12,6 +12,7 @@ import { eventCreateSchema, type EventFormData } from "@/lib/validation/schemas"
 import { useUIStore } from "@/store/ui/ui.store"
 import { Skeleton } from "@/features/loading/ui/skeletons"
 
+
 export default function CreateEventPage() {
   const router = useRouter()
   const { addToast } = useUIStore()

@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import ReviewQueue from "./review-queue";
 import { loadReviewQueue } from "@/server/events/query";
 
-export const dynamic = "force-dynamic";
+
 
 export default async function ReviewPage() {
   let totalCount = 0;

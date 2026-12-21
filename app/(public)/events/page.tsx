@@ -1,4 +1,5 @@
 import Image from 'next/image'
+import { connection } from "next/server";
 import Link from 'next/link'
 import { prisma } from '@/lib/prisma'
 import { loadPublicEventsListing } from '@/server/events/query'
@@ -6,7 +7,7 @@ import { parsePublicEventFilters, PUBLIC_PAGE_SIZE } from '@/server/public-event
 import PublicEventFilterControls from '@/features/public/ui/PublicEventFilterControls'
 import { formatCairoDate } from '@/lib/dates'
 
-export const dynamic = 'force-dynamic'
+
 type SearchParams = Record<string, string | string[] | undefined>
 
 function toParams(values: SearchParams) {
@@ -27,6 +28,7 @@ function pageHref(filters: ReturnType<typeof parsePublicEventFilters>, page: num
 }
 
 export default async function EventsListing({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  await connection();
   const params = toParams(await searchParams)
   const requestedFilters = parsePublicEventFilters(params)
   const scopeExplicit = params.has('scope')

@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { prisma } from "@/lib/prisma";
-import { loadFacultyDirectory } from "@/server/events/query";
+import { Suspense } from "react";
+import { connection } from "next/server";
+import { loadCachedFacultyDirectory } from "@/server/events/query";
 import {
   facultyEventsHref,
   facultyIcon,
@@ -9,25 +10,39 @@ import {
   publishedCountForFaculty,
 } from "@/features/faculties/presentation";
 
-export const dynamic = "force-dynamic";
 
-export default async function FacultiesPage({
+export default function FacultiesPage({
   searchParams,
 }: {
   searchParams: Promise<{ q?: string | string[] }>;
 }) {
-  const rawQuery = (await searchParams).q;
-  const query = (Array.isArray(rawQuery) ? rawQuery[0] : rawQuery || "")
-    .trim()
-    .slice(0, 100);
+  return (
+    <Suspense fallback={null}>
+      <FacultiesContent searchParams={searchParams} />
+    </Suspense>
+  );
+}
 
-  let data: Awaited<ReturnType<typeof loadFacultyDirectory>> | null = null;
+async function FacultiesContent({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string | string[] }>;
+}) {
+  await connection();
+  // Cached directory first: it prerenders into the static shell and does
+  // not depend on the search query, which only filters it afterwards.
+  let data: Awaited<ReturnType<typeof loadCachedFacultyDirectory>> | null = null;
   try {
-    data = await loadFacultyDirectory(prisma);
+    data = await loadCachedFacultyDirectory();
   } catch (error) {
     console.error("Failed to load faculty directory:", error instanceof Error ? error.name : "Unknown error");
     // Render the fallback below when loading fails.
   }
+
+  const rawQuery = (await searchParams).q;
+  const query = (Array.isArray(rawQuery) ? rawQuery[0] : rawQuery || "")
+    .trim()
+    .slice(0, 100);
 
   if (!data) {
     return (

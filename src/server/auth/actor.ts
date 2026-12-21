@@ -1,6 +1,7 @@
 import type { Prisma, Role } from '@prisma/client'
 import { auth } from '@/features/auth/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { connection } from "next/server"
 
 export interface Actor {
   id: string
@@ -21,6 +22,11 @@ export class AuthError extends Error {
 }
 
 export async function getActor(): Promise<Actor | null> {
+  // Reading the session is request-time: next-auth re-signs the session
+  // JWT on every read (random IV via crypto.getRandomValues), which
+  // throws the Blocking Route error during prerender. Declaring the
+  // connection here covers every caller (public layout, admin pages).
+  await connection()
   const session = await auth()
   const user = session?.user
 

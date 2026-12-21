@@ -4,6 +4,11 @@ declare const it: any
 declare const expect: any
 declare const beforeEach: any
 
+jest.mock('next/server', () => {
+  const actual = jest.requireActual('next/server')
+  return { ...actual, connection: jest.fn(async () => {}) }
+})
+
 jest.mock('@/features/auth/lib/auth', () => ({ auth: jest.fn() }))
 jest.mock('@/lib/prisma', () => ({
   prisma: { user: { findUnique: jest.fn() } },
@@ -29,8 +34,13 @@ const accounts = {
 
 async function renderLayout(pathname: string) {
   mockedPathname.mockReturnValue(pathname)
-  const element = await PublicLayout({ children: createElement('main', null, 'page-body') })
-  return renderToStaticMarkup(element)
+  const element: any = await PublicLayout({ children: createElement('main', null, 'page-body') })
+  // The role chrome is an async server component inside Suspense (Cache
+  // Components); stock ReactDOMServer cannot render nested async
+  // components, so resolve it directly and render its output.
+  const roleChrome = element.props.children
+  const resolved = await roleChrome.type(roleChrome.props)
+  return renderToStaticMarkup(resolved)
 }
 
 beforeEach(() => {

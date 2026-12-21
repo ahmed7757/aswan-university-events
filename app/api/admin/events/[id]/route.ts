@@ -4,7 +4,6 @@ import { prisma } from '@/lib/prisma'
 import { eventCreateSchema, eventEditSchema } from '@/lib/validation/schemas'
 import { handleAdminRouteError } from '@/server/http/errors'
 
-export const dynamic = 'force-dynamic'
 
 const privateHeaders = {
   'Cache-Control': 'private, no-store',

@@ -10,6 +10,7 @@ import { PageHeading } from "@/features/admin/ui/PageHeading";
 import { EventThumbnail } from "@/features/admin/ui/EventThumbnail";
 import { DataTableSkeleton, ADMIN_EVENT_TABLE_COLUMNS } from "@/features/loading/ui/skeletons";
 
+
 export default function AdminEventsPage() {
   const { events, pagination, isLoading, error, fetchEvents } = useEventsStore();
   const [pendingAction, setPendingAction] = useState<string | null>(null);

@@ -12,6 +12,8 @@ import {
   publicHomeDomains,
 } from '@/server/public-home'
 import { getCairoDayRange } from '@/lib/dates'
+import { cacheLife, cacheTag } from 'next/cache'
+import { prisma } from '@/lib/prisma'
 
 /**
  * Server-only event query layer.
@@ -247,6 +249,19 @@ export async function loadFacultyDirectory(prisma: PrismaClient) {
     })
     return [faculties, publishedCounts] as const
   })
+}
+
+/**
+ * Cached faculty directory for /faculties (Phase 6A proof route).
+ * Published-only counts via loadFacultyDirectory; no actor/session data
+ * enters this cached scope. Tagged 'events' so event changes can
+ * revalidate it later.
+ */
+export async function loadCachedFacultyDirectory() {
+  'use cache'
+  cacheLife('hours')
+  cacheTag('events')
+  return loadFacultyDirectory(prisma)
 }
 
 export const REVIEW_QUEUE_PAGE_SIZE = 10

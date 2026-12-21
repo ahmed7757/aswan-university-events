@@ -4,7 +4,6 @@ import { handleAdminRouteError } from '@/server/http/errors'
 import { prisma } from '@/lib/prisma'
 import { applyReviewDecision, approveEventSchema } from '@/server/events/review-decision'
 
-export const dynamic = 'force-dynamic'
 
 const privateHeaders = { 'Cache-Control': 'private, no-store' }
 

@@ -1,5 +1,9 @@
 jest.mock('@/features/auth/lib/auth', () => ({ auth: jest.fn() }))
 jest.mock('server-only', () => ({}))
+jest.mock('next/server', () => {
+  const actual = jest.requireActual('next/server')
+  return { ...actual, connection: jest.fn(async () => {}) }
+})
 jest.mock('@/lib/prisma', () => ({
   prisma: {
     user: { findUnique: jest.fn() },
