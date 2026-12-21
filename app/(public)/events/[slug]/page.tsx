@@ -4,7 +4,8 @@ import { notFound } from 'next/navigation'
 import { prisma } from '@/lib/prisma'
 import { loadPublishedEvent, loadRelatedPublishedEvents, formatCairoDateRange, resolvePublicEventSlug } from '@/server/public-events/detail'
 
-export const dynamic = 'force-dynamic'
+export const instant = false
+
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params

@@ -6,7 +6,8 @@ import { parsePublicEventFilters, PUBLIC_PAGE_SIZE } from '@/server/public-event
 import PublicEventFilterControls from '@/features/public/ui/PublicEventFilterControls'
 import { formatCairoDate } from '@/lib/dates'
 
-export const dynamic = 'force-dynamic'
+export const instant = false
+
 type SearchParams = Record<string, string | string[] | undefined>
 
 function toParams(values: SearchParams) {

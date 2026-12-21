@@ -8,6 +8,7 @@ import Image from "next/image";
 import { useAuthStore } from "@/store/auth/auth.store";
 import { AdminShellSkeleton } from "@/features/loading/ui/skeletons";
 
+
 function AdminLayoutContent({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const isLoginPage = pathname === "/admin/login";

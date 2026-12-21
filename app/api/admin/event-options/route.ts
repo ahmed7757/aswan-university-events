@@ -3,7 +3,6 @@ import { AuthError, requireActor } from '@/server/auth/actor'
 import { prisma } from '@/lib/prisma'
 import { handleAdminRouteError } from '@/server/http/errors'
 
-export const dynamic = 'force-dynamic'
 
 const privateHeaders = {
   'Cache-Control': 'private, no-store',

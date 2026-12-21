@@ -10,6 +10,7 @@ import type { Event } from "@/features/events/types/event.types";
 import { getEventStatusLabel } from "@/features/events/lib/status-labels";
 import { EventDetailSkeleton } from "@/features/loading/ui/skeletons";
 
+
 export default function EventPreviewPage() {
   const params = useParams();
   const [event, setEvent] = useState<Event | null>(null);

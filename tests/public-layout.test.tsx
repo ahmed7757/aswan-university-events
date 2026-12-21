@@ -29,8 +29,13 @@ const accounts = {
 
 async function renderLayout(pathname: string) {
   mockedPathname.mockReturnValue(pathname)
-  const element = await PublicLayout({ children: createElement('main', null, 'page-body') })
-  return renderToStaticMarkup(element)
+  const element: any = await PublicLayout({ children: createElement('main', null, 'page-body') })
+  // The role chrome is an async server component inside Suspense (Cache
+  // Components); stock ReactDOMServer cannot render nested async
+  // components, so resolve it directly and render its output.
+  const roleChrome = element.props.children
+  const resolved = await roleChrome.type(roleChrome.props)
+  return renderToStaticMarkup(resolved)
 }
 
 beforeEach(() => {

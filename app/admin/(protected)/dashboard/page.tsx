@@ -18,6 +18,7 @@ import {
   ADMIN_EVENT_TABLE_COLUMNS,
 } from "@/features/loading/ui/skeletons";
 
+
 export default function AdminDashboard() {
   const { isAuthenticated, isLoading: authLoading } = useAuthStore();
   const {

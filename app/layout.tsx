@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import NavigationProgress, {
   PageTransition,
 } from "@/features/loading/ui/NavigationProgress";
@@ -39,8 +40,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
       </head>
       <body className="font-body-md text-body-md min-h-screen bg-surface-page text-on-surface antialiased flex flex-col">
-        <NavigationProgress />
-        <PageTransition>{children}</PageTransition>
+        <Suspense fallback={null}>
+          <NavigationProgress />
+        </Suspense>
+        <Suspense fallback={children}>
+          <PageTransition>{children}</PageTransition>
+        </Suspense>
       </body>
     </html>
   );

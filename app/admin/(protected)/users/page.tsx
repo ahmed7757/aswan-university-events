@@ -3,7 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { getStaffDirectory } from "@/server/users/staff-directory";
 import { PageHeading } from "@/features/admin/ui/PageHeading";
 
-export const dynamic = "force-dynamic";
+export const instant = false
+
 
 export default async function UsersPage() {
   let users: Awaited<ReturnType<typeof getStaffDirectory>> | null = null;

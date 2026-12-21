@@ -2,6 +2,8 @@ import { redirect } from "next/navigation";
 import { getActor } from "@/server/auth/actor";
 import LoginForm from "@/features/auth/ui/LoginForm";
 
+export const instant = false
+
 export default async function AdminLoginPage() {
   const actor = await getActor();
   if (actor) redirect("/admin");

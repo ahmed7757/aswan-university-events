@@ -5,8 +5,6 @@ import { createCoverReceipt, isCoverReceiptConfigured } from '@/server/uploads/c
 import { uploadCover } from '@/server/uploads/cloudinary'
 import { adminErrorResponse, handleAdminRouteError } from '@/server/http/errors'
 
-export const runtime = 'nodejs'
-export const dynamic = 'force-dynamic'
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024
 const privateHeaders = { 'Cache-Control': 'no-store' }

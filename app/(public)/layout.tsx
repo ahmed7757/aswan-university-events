@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import PublicChrome from "@/features/public/ui/PublicChrome";
 import { getActor } from "@/server/auth/actor";
 
@@ -11,13 +12,25 @@ import { getActor } from "@/server/auth/actor";
  * session role like the other public pages, so staff links appear for a
  * signed-in staff member. Root error/not-found keep their own chrome so
  * their presentation is unchanged.
+ *
+ * Cache Components (Phase 6A): the actor read touches cookies, so the
+ * role-dependent chrome streams inside Suspense and never enters a
+ * cached scope. The fallback is the anonymous chrome.
  */
-export default async function PublicLayout({
+async function RoleChrome({ children }: { children: React.ReactNode }) {
+  const actor = await getActor();
+
+  return <PublicChrome role={actor?.role || null}>{children}</PublicChrome>;
+}
+
+export default function PublicLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const actor = await getActor();
-
-  return <PublicChrome role={actor?.role || null}>{children}</PublicChrome>;
+  return (
+    <Suspense fallback={<PublicChrome role={null}>{children}</PublicChrome>}>
+      <RoleChrome>{children}</RoleChrome>
+    </Suspense>
+  );
 }

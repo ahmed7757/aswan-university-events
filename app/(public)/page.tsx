@@ -5,7 +5,8 @@ import { loadPublicHomeData } from "@/server/events/query"
 import { formatCairoDate } from "@/lib/dates"
 import { facultyIcon } from "@/features/faculties/presentation"
 
-export const dynamic = "force-dynamic"
+export const instant = false
+
 
 export default async function HomePage() {
   let data: Awaited<ReturnType<typeof loadPublicHomeData>> | null = null
