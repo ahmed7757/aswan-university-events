@@ -1,4 +1,7 @@
 import type { Metadata, Viewport } from "next";
+import NavigationProgress, {
+  PageTransition,
+} from "@/features/loading/ui/NavigationProgress";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -36,7 +39,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
       </head>
       <body className="font-body-md text-body-md min-h-screen bg-surface-page text-on-surface antialiased flex flex-col">
-        {children}
+        <NavigationProgress />
+        <PageTransition>{children}</PageTransition>
       </body>
     </html>
   );

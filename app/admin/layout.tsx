@@ -6,6 +6,7 @@ import { ReactNode, useEffect, Suspense, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useAuthStore } from "@/store/auth/auth.store";
+import { AdminShellSkeleton } from "@/features/loading/ui/skeletons";
 
 function AdminLayoutContent({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -54,11 +55,7 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
   }
 
   if (status === "loading") {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
-      </div>
-    );
+    return <AdminShellSkeleton />;
   }
 
   if (!session) {
@@ -257,13 +254,7 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
 export default function AdminLayout({ children }: { children: ReactNode }) {
   return (
     <SessionProvider>
-      <Suspense
-        fallback={
-          <div className="min-h-screen flex items-center justify-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-          </div>
-        }
-      >
+      <Suspense fallback={<AdminShellSkeleton />}>
         <AdminLayoutContent>{children}</AdminLayoutContent>
       </Suspense>
     </SessionProvider>

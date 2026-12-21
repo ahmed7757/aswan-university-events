@@ -10,6 +10,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { cn } from "@/lib/utils"
 import { eventCreateSchema, type EventFormData } from "@/lib/validation/schemas"
 import { useUIStore } from "@/store/ui/ui.store"
+import { EventFormSkeleton } from "@/features/loading/ui/skeletons"
 
 export default function EditEventPage() {
   const params = useParams()
@@ -148,11 +149,7 @@ export default function EditEventPage() {
   const isOnlineUrlRequired = format === "ONLINE"
 
   if (isLoading) {
-    return (
-      <div className="min-h-screen bg-surface-page flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
-      </div>
-    )
+    return <EventFormSkeleton />
   }
 
   if (isUnavailable || !existingEvent) {

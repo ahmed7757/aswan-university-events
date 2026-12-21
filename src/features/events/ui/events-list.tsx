@@ -5,6 +5,7 @@ import type { Event, EventFilter } from '../types/event.types'
 import EventCard from './EventCard'
 import { cn } from '@/lib/utils'
 import { useEventsStore } from '@/store/events/events.store'
+import { EventsGridSkeleton } from '@/features/loading/ui/skeletons'
 
 interface EventsListProps {
   initialEvents: Event[]
@@ -101,9 +102,7 @@ export default function EventsList({ initialEvents, initialPagination, className
       </div>
 
       {isLoading ? (
-        <div className="flex justify-center items-center py-12">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
-        </div>
+        <EventsGridSkeleton count={viewMode === 'grid' ? 6 : 3} />
       ) : (
         <>
           <div className={cn('grid gap-6', viewMode === 'grid' ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3' : 'grid-cols-1')}>

@@ -225,6 +225,74 @@
     display: none;
   }
 
+  /* Loading skeletons: a soft shimmer that sweeps in the reading direction
+     (right-to-left), matching the shape of the content being loaded. */
+  .skeleton {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--color-surface-subtle);
+  }
+
+  .skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(100%);
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.65),
+      transparent
+    );
+    animation: skeleton-shimmer 1.6s ease-in-out infinite;
+  }
+
+  @keyframes skeleton-shimmer {
+    100% {
+      transform: translateX(-100%);
+    }
+  }
+
+  /* Gentle fade/slide when a new page arrives, so navigation feels smooth
+     instead of an abrupt swap. Runs once per pathname (see PageTransition). */
+  @keyframes page-enter {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .animate-page-enter {
+    animation: page-enter 220ms ease-out;
+  }
+
+  /* Top navigation progress bar (see NavigationProgress). */
+  .navigation-progress {
+    transform-origin: right center;
+    transition:
+      transform 200ms ease-out,
+      opacity 250ms ease-out;
+    will-change: transform, opacity;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton::after {
+      animation: none;
+    }
+
+    .animate-page-enter {
+      animation: none;
+    }
+
+    .navigation-progress {
+      transition: none;
+    }
+  }
+
   /* Mobile menu animation */
   @keyframes slide-down {
     from {
