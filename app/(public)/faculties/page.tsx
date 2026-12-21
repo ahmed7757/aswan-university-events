@@ -1,30 +1,15 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import { loadFacultyDirectory } from "@/server/events/query";
 import {
   facultyEventsHref,
   facultyIcon,
   matchesFacultySearch,
   orderFaculties,
   publishedCountForFaculty,
-  type PublishedFacultyCount,
 } from "@/features/faculties/presentation";
 
 export const dynamic = "force-dynamic";
-
-async function getFacultyData() {
-  return prisma.$transaction(async (transaction) => {
-    const faculties = await transaction.faculty.findMany({
-      select: { id: true, name: true, slug: true },
-    });
-    const publishedCounts = (await transaction.event.groupBy({
-      by: ["facultyId"],
-      where: { status: "PUBLISHED" },
-      orderBy: { facultyId: "asc" },
-      _count: { facultyId: true },
-    })) as unknown as PublishedFacultyCount[];
-    return [faculties, publishedCounts] as const;
-  });
-}
 
 export default async function FacultiesPage({
   searchParams,
@@ -36,9 +21,9 @@ export default async function FacultiesPage({
     .trim()
     .slice(0, 100);
 
-  let data: Awaited<ReturnType<typeof getFacultyData>> | null = null;
+  let data: Awaited<ReturnType<typeof loadFacultyDirectory>> | null = null;
   try {
-    data = await getFacultyData();
+    data = await loadFacultyDirectory(prisma);
   } catch (error) {
     console.error("Failed to load faculty directory:", error instanceof Error ? error.name : "Unknown error");
     // Render the fallback below when loading fails.

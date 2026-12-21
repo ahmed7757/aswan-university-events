@@ -1,5 +1,3 @@
-import type { Prisma } from '@prisma/client'
-
 export const PUBLIC_PAGE_SIZE = 12
 export const publicSortValues = ['startAt_ASC', 'startAt_DESC', 'title_ASC', 'title_DESC'] as const
 export const publicScopeValues = ['upcoming', 'past', 'all'] as const
@@ -35,23 +33,6 @@ export function parsePublicEventFilters(params: URLSearchParams): PublicEventFil
   }
 }
 
-export function buildPublicEventWhere(filters: PublicEventFilters, now: Date): Prisma.EventWhereInput {
-  const conditions: Prisma.EventWhereInput[] = [{ status: 'PUBLISHED' }]
-
-  if (filters.q) {
-    conditions.push({ OR: [
-      { title: { contains: filters.q, mode: 'insensitive' } },
-      { summary: { contains: filters.q, mode: 'insensitive' } },
-    ] })
-  }
-  if (filters.faculty) conditions.push({ faculty: { slug: filters.faculty } })
-  if (filters.domain) conditions.push({ category: { slug: filters.domain } })
-  if (filters.scope === 'upcoming') conditions.push({ endAt: { gte: now } })
-  if (filters.scope === 'past') conditions.push({ endAt: { lt: now } })
-
-  return { AND: conditions }
-}
-
 /**
  * The listing defaults to upcoming events, but when none are upcoming the
  * page used to render empty even though published events exist (e.g. every
@@ -76,14 +57,5 @@ export function resolvePublicEventFilters(
       sort: filters.sort === 'startAt_ASC' ? 'startAt_DESC' : filters.sort,
     },
     fellBackToAll: true,
-  }
-}
-
-export function buildPublicEventOrderBy(filters: PublicEventFilters): Prisma.EventOrderByWithRelationInput[] {
-  switch (filters.sort) {
-    case 'startAt_DESC': return [{ startAt: 'desc' }, { id: 'desc' }]
-    case 'title_ASC': return [{ title: 'asc' }, { id: 'asc' }]
-    case 'title_DESC': return [{ title: 'desc' }, { id: 'desc' }]
-    default: return [{ startAt: 'asc' }, { id: 'asc' }]
   }
 }

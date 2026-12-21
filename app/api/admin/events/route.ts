@@ -3,7 +3,7 @@ import { AuthError, facultyScope, requireActor } from '@/server/auth/actor'
 import { prisma } from '@/lib/prisma'
 import { eventCreateSchema, eventFilterSchema } from '@/lib/validation/schemas'
 import { generateSlug } from '@/lib/utils'
-import { buildEventOrderBy, buildEventWhere } from '@/features/events/lib/event-query'
+import { buildEventOrderBy, buildEventWhere } from '@/server/events/query'
 import { verifyCoverReceipt } from '@/server/uploads/cover-receipt'
 import { handleAdminRouteError } from '@/server/http/errors'
 

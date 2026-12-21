@@ -1,5 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { publicEventSelect } from '@/features/events/lib/event-query'
+import { buildPublicEventOrderBy, publicEventSelect, publishedOnlyWhere } from '@/server/events/query'
 export { formatCairoDateRange } from '@/lib/dates'
 
 export const publicEventDetailSelect = {
@@ -17,7 +17,7 @@ export function resolvePublicEventSlug(input: string): string | null {
 
 export async function loadPublishedEvent(prisma: PrismaClient, slug: string) {
   const event = await prisma.event.findFirst({
-    where: { slug, status: 'PUBLISHED' },
+    where: { slug, ...publishedOnlyWhere },
     select: publicEventDetailSelect,
   })
   return event
@@ -26,11 +26,11 @@ export async function loadPublishedEvent(prisma: PrismaClient, slug: string) {
 export function loadRelatedPublishedEvents(prisma: PrismaClient, categorySlug: string, excludeId: string) {
   return prisma.event.findMany({
     where: {
-      status: 'PUBLISHED',
+      ...publishedOnlyWhere,
       id: { not: excludeId },
       category: { slug: categorySlug },
     },
-    orderBy: [{ startAt: 'asc' }, { id: 'asc' }],
+    orderBy: buildPublicEventOrderBy({ q: '', faculty: '', domain: '', scope: 'all', page: 1, sort: 'startAt_ASC' }),
     take: 3,
     select: publicEventSelect,
   })

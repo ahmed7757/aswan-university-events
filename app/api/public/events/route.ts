@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { publicEventFilterSchema } from '@/lib/validation/schemas'
 import { isNextPrerenderInterruption } from '@/lib/next-utils'
-import { buildEventOrderBy, buildEventWhere, publicEventSelect } from '@/features/events/lib/event-query'
+import { buildEventOrderBy, buildEventWhere, publicEventSelect, publishedOnlyWhere } from '@/server/events/query'
 import type { Prisma } from '@prisma/client'
 import { z } from 'zod'
 
@@ -25,7 +25,7 @@ export async function GET(request: NextRequest) {
 
     const where: Prisma.EventWhereInput = {
       AND: [
-        { status: 'PUBLISHED' },
+        publishedOnlyWhere,
         buildEventWhere(validatedFilter),
       ],
     }

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { publicEventSelect } from '@/features/events/lib/event-query'
+import { publicEventSelect, publishedOnlyWhere } from '@/server/events/query'
 
 export async function GET(
   request: NextRequest,
@@ -12,7 +12,7 @@ export async function GET(
     const event = await prisma.event.findFirst({
       where: {
         slug,
-        status: 'PUBLISHED',
+        ...publishedOnlyWhere,
       },
       select: publicEventSelect,
     })

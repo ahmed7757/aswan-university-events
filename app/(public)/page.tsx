@@ -1,30 +1,15 @@
 import Image from "next/image"
 import Link from "next/link"
 import { prisma } from "@/lib/prisma"
-import { publicEventSelect } from "@/features/events/lib/event-query"
-import { buildPublicDomainBreakdown, publicHomeDomains, publicHomeEventOrderBy, publicHomeEventWhere } from "@/server/public-home"
-import { formatCairoDate, getCairoDayRange } from "@/lib/dates"
+import { loadPublicHomeData } from "@/server/events/query"
+import { formatCairoDate } from "@/lib/dates"
 import { facultyIcon } from "@/features/faculties/presentation"
 
 export const dynamic = "force-dynamic"
 
-async function getHomeData() {
-  const { gte: startOfTodayInCairo } = getCairoDayRange()
-  const [events, faculties, facultyGroups, categories, categoryGroups, publishedCount, upcomingCount] = await Promise.all([
-    prisma.event.findMany({ where: publicHomeEventWhere, orderBy: publicHomeEventOrderBy, take: 6, select: publicEventSelect }),
-    prisma.faculty.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true, slug: true } }),
-    prisma.event.groupBy({ by: ["facultyId"], where: publicHomeEventWhere }),
-    prisma.category.findMany({ where: { slug: { in: publicHomeDomains.map((domain) => domain.slug) } }, select: { id: true, slug: true, name: true } }),
-    prisma.event.groupBy({ by: ["categoryId"], where: publicHomeEventWhere, _count: { _all: true } }),
-    prisma.event.count({ where: publicHomeEventWhere }),
-    prisma.event.count({ where: { ...publicHomeEventWhere, startAt: { gte: startOfTodayInCairo } } }),
-  ])
-  return { events, faculties, publishedFacultyCount: facultyGroups.length, publishedCount, upcomingCount, domainBreakdown: buildPublicDomainBreakdown(publicHomeDomains.map((domain) => ({ ...domain, id: categories.find((category) => category.slug === domain.slug)?.id, name: categories.find((category) => category.slug === domain.slug)?.name || domain.name })), categoryGroups) }
-}
-
 export default async function HomePage() {
-  let data: Awaited<ReturnType<typeof getHomeData>> | null = null
-  try { data = await getHomeData() } catch (error) { console.error("Failed to load homepage data:", error) }
+  let data: Awaited<ReturnType<typeof loadPublicHomeData>> | null = null
+  try { data = await loadPublicHomeData(prisma) } catch (error) { console.error("Failed to load homepage data:", error) }
   const previewFaculties = (data?.faculties || []).slice(0, 6)
   const events = data?.events || []
 
