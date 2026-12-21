@@ -37,12 +37,14 @@ import { POST as reject } from '@/../app/api/admin/events/[id]/reject/route'
 import { GET as publicList } from '@/../app/api/public/events/route'
 import { GET as publicDetail } from '@/../app/api/public/events/[slug]/route'
 import { GET as adminStats } from '@/../app/api/admin/stats/route'
+import { revalidateTag } from 'next/cache'
 
 const mockedAuth = auth as any
 const mockedUser = prisma.user.findUnique as any
 const mockedEvent = prisma.event as any
 const mockedCategory = prisma.category.findUnique as any
 const mockedTransaction = prisma.$transaction as any
+const mockedRevalidateTag = revalidateTag as any
 
 const accounts = {
   facultyA: { id: 'faculty-officer-a', email: 'a@example.test', name: 'Faculty A', role: 'FACULTY_OFFICER', facultyId: 'faculty-a', isActive: true },
@@ -85,6 +87,7 @@ describe('admin event route handlers', () => {
     mockedEvent.updateMany.mockResolvedValue({ count: 1 })
     const response = await PATCH(jsonRequest({ title: 'Updated draft' }), params('event-a'))
     expect(response.status).toBe(200)
+    expect(mockedRevalidateTag).toHaveBeenCalledWith('events', { expire: 0 })
     expect(mockedEvent.updateMany).toHaveBeenCalledWith(expect.objectContaining({
       where: { id: 'event-a', facultyId: 'faculty-a', status: { in: ['DRAFT', 'REJECTED'] } },
     }))
@@ -96,6 +99,7 @@ describe('admin event route handlers', () => {
     mockedEvent.updateMany.mockResolvedValue({ count: 0 })
     const noMatch = await PATCH(jsonRequest({ title: 'Updated draft' }), params('event-a'))
     expect([404, 409]).toContain(noMatch.status)
+    expect(mockedRevalidateTag).not.toHaveBeenCalled()
   })
 
   it('lets the owning faculty officer correct a rejected event and returns it to DRAFT without clearing its review note', async () => {
@@ -125,6 +129,7 @@ describe('admin event route handlers', () => {
 
     expect(response.status).toBe(409)
     expect(mockedEvent.updateMany).not.toHaveBeenCalled()
+    expect(mockedRevalidateTag).not.toHaveBeenCalled()
   })
 
   it('deletes only the authorized faculty draft and does not report a zero-row delete as success', async () => {
@@ -138,6 +143,7 @@ describe('admin event route handlers', () => {
     mockedTransaction.mockImplementationOnce(async (callback: any) => callback(transactionClient))
     const response = await DELETE({} as any, params('event-a'))
     expect(response.status).toBe(204)
+    expect(mockedRevalidateTag).toHaveBeenCalledWith('events', { expire: 0 })
     expect(transactionDelete).toHaveBeenCalledWith({ where: { id: 'event-a', facultyId: 'faculty-a', status: 'DRAFT' } })
 
     jest.clearAllMocks()
@@ -149,6 +155,7 @@ describe('admin event route handlers', () => {
     }))
     const noMatch = await DELETE({} as any, params('event-a'))
     expect(noMatch.status).toBe(409)
+    expect(mockedRevalidateTag).not.toHaveBeenCalled()
   })
 
   it('submits only the authorized faculty draft with server submission time', async () => {
@@ -156,6 +163,7 @@ describe('admin event route handlers', () => {
     mockedEvent.updateMany.mockResolvedValue({ count: 1 })
     const response = await submit({} as any, params('event-a'))
     expect(response.status).toBe(200)
+    expect(mockedRevalidateTag).toHaveBeenCalledWith('events', { expire: 0 })
     expect(mockedEvent.updateMany).toHaveBeenCalledWith({
       where: { id: 'event-a', facultyId: 'faculty-a', status: 'DRAFT' },
       data: { status: 'PENDING', submittedAt: expect.any(Date) },
@@ -167,6 +175,7 @@ describe('admin event route handlers', () => {
     const response = await submit({} as any, params('event-a'))
     expect(response.status).toBe(403)
     expect(mockedEvent.updateMany).not.toHaveBeenCalled()
+    expect(mockedRevalidateTag).not.toHaveBeenCalled()
   })
 })
 
@@ -198,6 +207,7 @@ describe('review decision route handlers', () => {
     mockedEvent.updateMany.mockResolvedValue({ count: 1 })
     const response = await approve(jsonRequest({ reviewNote: 'Approved' }), params('event-a'))
     expect(response.status).toBe(200)
+    expect(mockedRevalidateTag).toHaveBeenCalledWith('events', { expire: 0 })
     expect(mockedEvent.updateMany).toHaveBeenCalledWith(expect.objectContaining({
       where: { id: 'event-a', status: 'PENDING' },
       data: expect.objectContaining({ status: 'PUBLISHED', reviewedById: 'sector-officer', publishedAt: expect.any(Date), reviewedAt: expect.any(Date) }),
@@ -209,6 +219,7 @@ describe('review decision route handlers', () => {
     mockedEvent.updateMany.mockResolvedValue({ count: 1 })
     const response = await reject(jsonRequest({ reviewNote: 'Needs correction' }), params('event-a'))
     expect(response.status).toBe(200)
+    expect(mockedRevalidateTag).toHaveBeenCalledWith('events', { expire: 0 })
     expect(mockedEvent.updateMany).toHaveBeenCalledWith(expect.objectContaining({
       where: { id: 'event-a', status: 'PENDING' },
       data: expect.objectContaining({ status: 'REJECTED', reviewedById: 'sector-officer', reviewedAt: expect.any(Date) }),
@@ -220,6 +231,43 @@ describe('review decision route handlers', () => {
     const response = await approve(jsonRequest({}), params('event-a'))
     expect(response.status).toBe(403)
     expect(mockedEvent.updateMany).not.toHaveBeenCalled()
+    expect(mockedRevalidateTag).not.toHaveBeenCalled()
+  })
+})
+
+describe('events tag invalidation guards', () => {
+  it('does not invalidate when approve finds the event already decided (409) or missing (404)', async () => {
+    useAccount(accounts.sector)
+    mockedEvent.updateMany.mockResolvedValue({ count: 0 })
+    mockedEvent.findUnique.mockResolvedValue({ status: 'PUBLISHED' })
+    const conflict = await approve(jsonRequest({}), params('event-a'))
+    expect(conflict.status).toBe(409)
+    expect(mockedRevalidateTag).not.toHaveBeenCalled()
+
+    jest.clearAllMocks()
+    useAccount(accounts.sector)
+    mockedEvent.updateMany.mockResolvedValue({ count: 0 })
+    mockedEvent.findUnique.mockResolvedValue(null)
+    const missing = await approve(jsonRequest({}), params('event-a'))
+    expect(missing.status).toBe(404)
+    expect(mockedRevalidateTag).not.toHaveBeenCalled()
+  })
+
+  it('does not invalidate when reject or submit guards return 409/404', async () => {
+    useAccount(accounts.sector)
+    mockedEvent.updateMany.mockResolvedValue({ count: 0 })
+    mockedEvent.findUnique.mockResolvedValue({ status: 'REJECTED' })
+    const rejected = await reject(jsonRequest({ reviewNote: 'Late' }), params('event-a'))
+    expect(rejected.status).toBe(409)
+    expect(mockedRevalidateTag).not.toHaveBeenCalled()
+
+    jest.clearAllMocks()
+    useAccount(accounts.facultyA)
+    mockedEvent.updateMany.mockResolvedValue({ count: 0 })
+    mockedEvent.findFirst.mockResolvedValue(null)
+    const submitted = await submit({} as any, params('event-a'))
+    expect(submitted.status).toBe(404)
+    expect(mockedRevalidateTag).not.toHaveBeenCalled()
   })
 })
 

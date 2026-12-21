@@ -12,7 +12,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params
   const resolvedSlug = resolvePublicEventSlug(slug)
   const event = resolvedSlug ? await loadCachedPublishedEvent(resolvedSlug) : null
-  return { title: event ? `${event.title} | Community Connect` : 'الفعالية غير موجودة' }
+  // Decide the 404 before the shell streams, so missing/unpublished slugs
+  // answer a real HTTP 404 instead of 200 with the not-found UI.
+  if (!event) notFound()
+  return { title: `${event.title} | Community Connect` }
 }
 
 export default function PublicEventDetail({ params }: { params: Promise<{ slug: string }> }) {
