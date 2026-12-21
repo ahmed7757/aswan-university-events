@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { AuthError, facultyScope, requireActor } from '@/server/auth/actor'
 import { prisma } from '@/lib/prisma'
 import { eventCreateSchema, eventEditSchema } from '@/lib/validation/schemas'
-import { z } from 'zod'
+import { handleAdminRouteError } from '@/server/http/errors'
 
 export const dynamic = 'force-dynamic'
 
@@ -68,28 +68,11 @@ export async function GET(
 
     return NextResponse.json(event, { headers: privateHeaders })
   } catch (error) {
-    if (error instanceof AuthError) {
-      return NextResponse.json(
-        {
-          error: {
-            code: error.status === 401 ? 'UNAUTHORIZED' : 'FORBIDDEN',
-            message: error.message,
-          },
-        },
-        { status: error.status, headers: privateHeaders },
-      )
-    }
-
-    console.error('Error fetching event:', error)
-    return NextResponse.json(
-      {
-        error: {
-          code: 'INTERNAL_SERVER_ERROR',
-          message: 'Failed to fetch event',
-        },
-      },
-      { status: 500, headers: privateHeaders },
-    )
+    return handleAdminRouteError(error, {
+      headers: privateHeaders,
+      logMessage: 'Error fetching event:',
+      unexpected: { code: 'INTERNAL_SERVER_ERROR', message: 'Failed to fetch event', status: 500 },
+    })
   }
 }
 
@@ -241,34 +224,12 @@ export async function PATCH(
 
     return NextResponse.json(updatedEvent, { headers: privateHeaders })
   } catch (error) {
-    if (error instanceof AuthError) {
-      return NextResponse.json(
-        { error: { code: error.status === 401 ? 'UNAUTHORIZED' : 'FORBIDDEN', message: error.message } },
-        { status: error.status, headers: privateHeaders },
-      )
-    }
-
-    if (error instanceof z.ZodError) {
-      return NextResponse.json(
-        {
-          error: {
-            code: 'VALIDATION_ERROR',
-            message: 'Invalid event data',
-            fields: error.issues.reduce<Record<string, string>>((acc, issue) => {
-              acc[issue.path.join('.')] = issue.message
-              return acc
-            }, {}),
-          },
-        },
-        { status: 400, headers: privateHeaders },
-      )
-    }
-
-    console.error('Error updating event:', error)
-    return NextResponse.json(
-      { error: { code: 'INTERNAL_SERVER_ERROR', message: 'Failed to update event' } },
-      { status: 500, headers: privateHeaders },
-    )
+    return handleAdminRouteError(error, {
+      headers: privateHeaders,
+      logMessage: 'Error updating event:',
+      validation: { message: 'Invalid event data' },
+      unexpected: { code: 'INTERNAL_SERVER_ERROR', message: 'Failed to update event', status: 500 },
+    })
   }
 }
 
@@ -351,17 +312,10 @@ export async function DELETE(
 
     return new NextResponse(null, { status: 204, headers: privateHeaders })
   } catch (error) {
-    if (error instanceof AuthError) {
-      return NextResponse.json(
-        { error: { code: error.status === 401 ? 'UNAUTHORIZED' : 'FORBIDDEN', message: error.message } },
-        { status: error.status, headers: privateHeaders },
-      )
-    }
-
-    console.error('Error deleting event:', error)
-    return NextResponse.json(
-      { error: { code: 'INTERNAL_SERVER_ERROR', message: 'Failed to delete event' } },
-      { status: 500, headers: privateHeaders },
-    )
+    return handleAdminRouteError(error, {
+      headers: privateHeaders,
+      logMessage: 'Error deleting event:',
+      unexpected: { code: 'INTERNAL_SERVER_ERROR', message: 'Failed to delete event', status: 500 },
+    })
   }
 }

@@ -3,10 +3,9 @@ import { AuthError, facultyScope, requireActor } from '@/server/auth/actor'
 import { prisma } from '@/lib/prisma'
 import { eventCreateSchema, eventFilterSchema } from '@/lib/validation/schemas'
 import { generateSlug } from '@/lib/utils'
-import { isNextPrerenderInterruption } from '@/lib/next-utils'
 import { buildEventOrderBy, buildEventWhere } from '@/features/events/lib/event-query'
 import { verifyCoverReceipt } from '@/server/uploads/cover-receipt'
-import { z } from 'zod'
+import { handleAdminRouteError } from '@/server/http/errors'
 
 export async function POST(request: NextRequest) {
   try {
@@ -98,48 +97,12 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json(event, { status: 201 })
   } catch (error) {
-    if (error instanceof AuthError) {
-      return NextResponse.json(
-        {
-          error: {
-            code: error.status === 401 ? 'UNAUTHORIZED' : 'FORBIDDEN',
-            message: error.message,
-          },
-        },
-        { status: error.status }
-      )
-    }
-    if (isNextPrerenderInterruption(error)) {
-      throw error
-    }
-
-    if (error instanceof z.ZodError) {
-      return NextResponse.json(
-        {
-          error: {
-            code: 'VALIDATION_ERROR',
-            message: 'Invalid event data',
-            fields: error.issues.reduce<Record<string, string>>((acc, issue) => {
-              const path = issue.path.join('.')
-              acc[path] = issue.message
-              return acc
-            }, {}),
-          },
-        },
-        { status: 400 }
-      )
-    }
-
-    console.error('Error creating event:', error)
-    return NextResponse.json(
-      {
-        error: {
-          code: 'INTERNAL_SERVER_ERROR',
-          message: 'Failed to create event',
-        },
-      },
-      { status: 500 }
-    )
+    return handleAdminRouteError(error, {
+      logMessage: 'Error creating event:',
+      validation: { message: 'Invalid event data' },
+      rethrowPrerenderInterruption: true,
+      unexpected: { code: 'INTERNAL_SERVER_ERROR', message: 'Failed to create event', status: 500 },
+    })
   }
 }
 
@@ -215,47 +178,11 @@ export async function GET(request: NextRequest) {
       },
     })
   } catch (error) {
-    if (error instanceof AuthError) {
-      return NextResponse.json(
-        {
-          error: {
-            code: error.status === 401 ? 'UNAUTHORIZED' : 'FORBIDDEN',
-            message: error.message,
-          },
-        },
-        { status: error.status }
-      )
-    }
-    if (isNextPrerenderInterruption(error)) {
-      throw error
-    }
-
-    if (error instanceof z.ZodError) {
-      return NextResponse.json(
-        {
-          error: {
-            code: 'VALIDATION_ERROR',
-            message: 'Invalid filter parameters',
-            fields: error.issues.reduce<Record<string, string>>((acc, issue) => {
-              const path = issue.path.join('.')
-              acc[path] = issue.message
-              return acc
-            }, {}),
-          },
-        },
-        { status: 400 }
-      )
-    }
-
-    console.error('Error fetching events:', error)
-    return NextResponse.json(
-      {
-        error: {
-          code: 'INTERNAL_SERVER_ERROR',
-          message: 'Failed to fetch events',
-        },
-      },
-      { status: 500 }
-    )
+    return handleAdminRouteError(error, {
+      logMessage: 'Error fetching events:',
+      validation: { message: 'Invalid filter parameters' },
+      rethrowPrerenderInterruption: true,
+      unexpected: { code: 'INTERNAL_SERVER_ERROR', message: 'Failed to fetch events', status: 500 },
+    })
   }
 }

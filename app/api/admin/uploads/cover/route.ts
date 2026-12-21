@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { AuthError, requireActor } from '@/server/auth/actor'
 import { createCoverReceipt, isCoverReceiptConfigured } from '@/server/uploads/cover-receipt'
 import { uploadCover } from '@/server/uploads/cloudinary'
+import { adminErrorResponse, handleAdminRouteError } from '@/server/http/errors'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -11,7 +12,7 @@ const MAX_FILE_SIZE = 5 * 1024 * 1024
 const privateHeaders = { 'Cache-Control': 'no-store' }
 
 function errorResponse(code: string, message: string, status: number) {
-  return NextResponse.json({ error: { code, message } }, { status, headers: privateHeaders })
+  return adminErrorResponse(code, message, status, privateHeaders)
 }
 
 function hasSignature(bytes: Uint8Array, type: string) {
@@ -83,11 +84,10 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ receipt }, { headers: privateHeaders })
   } catch (error) {
-    if (error instanceof AuthError) {
-      return errorResponse(error.status === 401 ? 'UNAUTHORIZED' : 'FORBIDDEN', error.message, error.status)
-    }
-
-    console.error('Error uploading cover:', error)
-    return errorResponse('UPLOAD_FAILED', 'تعذر رفع الصورة', 502)
+    return handleAdminRouteError(error, {
+      headers: privateHeaders,
+      logMessage: 'Error uploading cover:',
+      unexpected: { code: 'UPLOAD_FAILED', message: 'تعذر رفع الصورة', status: 502 },
+    })
   }
 }

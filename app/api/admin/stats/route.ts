@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { AuthError, facultyScope, requireActor } from '@/server/auth/actor'
+import { facultyScope, requireActor } from '@/server/auth/actor'
+import { handleAdminRouteError } from '@/server/http/errors'
 import { prisma } from '@/lib/prisma'
 import { getCairoDayRange } from '@/lib/dates'
 
@@ -31,26 +32,9 @@ export async function GET(request: NextRequest) {
       today: todayEvents,
     })
   } catch (error) {
-    if (error instanceof AuthError) {
-      return NextResponse.json(
-        {
-          error: {
-            code: error.status === 401 ? 'UNAUTHORIZED' : 'FORBIDDEN',
-            message: error.message,
-          },
-        },
-        { status: error.status }
-      )
-    }
-    console.error('Error fetching stats:', error)
-    return NextResponse.json(
-      {
-        error: {
-          code: 'INTERNAL_SERVER_ERROR',
-          message: 'Failed to fetch stats',
-        },
-      },
-      { status: 500 }
-    )
+    return handleAdminRouteError(error, {
+      logMessage: 'Error fetching stats:',
+      unexpected: { code: 'INTERNAL_SERVER_ERROR', message: 'Failed to fetch stats', status: 500 },
+    })
   }
 }
