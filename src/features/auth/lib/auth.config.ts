@@ -1,5 +1,6 @@
 import type { NextAuthConfig, Session, User } from 'next-auth'
 import type { JWT } from 'next-auth/jwt'
+import { getAuthSecret } from '@/lib/env'
 
 export const authEdgeConfig: NextAuthConfig = {
   trustHost: true,
@@ -7,7 +8,7 @@ export const authEdgeConfig: NextAuthConfig = {
   session: {
     strategy: 'jwt',
   },
-  secret: process.env.NEXTAUTH_SECRET || process.env.AUTH_SECRET,
+  secret: getAuthSecret(),
   pages: {
     signIn: '/admin/login',
     error: '/admin/login',
