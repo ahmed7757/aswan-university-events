@@ -1,4 +1,5 @@
 import Image from "next/image"
+import { connection } from "next/server"
 import Link from "next/link"
 import { loadCachedPublicHomeData } from "@/server/events/query"
 import { formatCairoDate } from "@/lib/dates"
@@ -7,6 +8,7 @@ import { facultyIcon } from "@/features/faculties/presentation"
 
 
 export default async function HomePage() {
+  await connection();
   let data: Awaited<ReturnType<typeof loadCachedPublicHomeData>> | null = null
   try { data = await loadCachedPublicHomeData() } catch (error) { console.error("Failed to load homepage data:", error) }
   const previewFaculties = (data?.faculties || []).slice(0, 6)

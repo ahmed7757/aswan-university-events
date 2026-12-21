@@ -6,6 +6,7 @@ declare const beforeEach: any
 declare const afterEach: any
 
 jest.mock('server-only', () => ({}))
+jest.mock('next/cache', () => ({ revalidateTag: jest.fn(), cacheLife: jest.fn(), cacheTag: jest.fn() }))
 jest.mock('next/server', () => {
   const actual = jest.requireActual('next/server')
   return { ...actual, connection: jest.fn(async () => {}) }
