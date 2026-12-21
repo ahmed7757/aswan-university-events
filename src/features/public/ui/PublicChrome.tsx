@@ -19,7 +19,7 @@ export default function PublicChrome({
 }: {
   children: React.ReactNode;
   /**
-   * Explicit active key, as error/not-found/assistant still pass. The
+   * Explicit active key, as error/not-found still pass. The
    * public route-group layout omits it and the key is derived from the
    * current pathname instead, with identical results per page.
    */

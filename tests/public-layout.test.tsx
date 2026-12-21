@@ -69,6 +69,27 @@ describe('public route-group layout chrome', () => {
     expect(markup).toMatch(/href="\/"[^>]*aria-current="page"|aria-current="page"[^>]*href="\/"/)
   })
 
+  it('renders the assistant page inside the group with staff links for signed-in staff', async () => {
+    mockedAuth.mockResolvedValue({ user: { id: accounts.faculty.id } })
+    mockedUser.mockResolvedValue(accounts.faculty)
+    const markup = await renderLayout('/assistant')
+
+    expect(markup).toContain('href="/admin/events/create"')
+    expect(markup).toContain('href="/admin"')
+    expect(markup).toMatch(/href="\/assistant"[^>]*aria-current="page"|aria-current="page"[^>]*href="\/assistant"/)
+    // The floating assistant button stays hidden on the assistant page itself.
+    expect(markup).not.toContain('aria-label="افتح المساعد الذكي"')
+  })
+
+  it('renders the assistant page anonymously without staff links', async () => {
+    mockedAuth.mockResolvedValue(null)
+    const markup = await renderLayout('/assistant')
+
+    expect(markup).not.toContain('href="/admin"')
+    expect(markup).not.toContain('href="/admin/events/create"')
+    expect(markup).toMatch(/href="\/assistant"[^>]*aria-current="page"|aria-current="page"[^>]*href="\/assistant"/)
+  })
+
   it('treats an inactive signed-in user as anonymous', async () => {
     mockedAuth.mockResolvedValue({ user: { id: accounts.inactive.id } })
     mockedUser.mockResolvedValue(accounts.inactive)
