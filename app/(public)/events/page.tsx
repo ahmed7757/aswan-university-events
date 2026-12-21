@@ -6,6 +6,8 @@ import { loadPublicEventsListing } from '@/server/events/query'
 import { parsePublicEventFilters, PUBLIC_PAGE_SIZE } from '@/server/public-events/filters'
 import PublicEventFilterControls from '@/features/public/ui/PublicEventFilterControls'
 import { formatCairoDate } from '@/lib/dates'
+import { Suspense } from 'react'
+import { EventsListingSkeleton } from '@/features/loading/ui/skeletons'
 
 
 type SearchParams = Record<string, string | string[] | undefined>
@@ -27,7 +29,16 @@ function pageHref(filters: ReturnType<typeof parsePublicEventFilters>, page: num
   return `/events?${params.toString()}`
 }
 
-export default async function EventsListing({ searchParams }: { searchParams: Promise<SearchParams> }) {
+export default function EventsListing({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  // Static shell; search results stream from the child and are never cached.
+  return (
+    <Suspense fallback={<EventsListingSkeleton />}>
+      <EventsResults searchParams={searchParams} />
+    </Suspense>
+  )
+}
+
+async function EventsResults({ searchParams }: { searchParams: Promise<SearchParams> }) {
   await connection();
   const params = toParams(await searchParams)
   const requestedFilters = parsePublicEventFilters(params)

@@ -5,6 +5,7 @@ declare const expect: any
 declare const beforeEach: any
 
 jest.mock('server-only', () => ({}))
+jest.mock('next/cache', () => ({ revalidateTag: jest.fn(), cacheLife: jest.fn(), cacheTag: jest.fn() }))
 jest.mock('next/server', () => {
   const actual = jest.requireActual('next/server')
   return { ...actual, connection: jest.fn(async () => {}) }
@@ -123,6 +124,7 @@ const fixturePrisma: any = {
 jest.mock('@/lib/prisma', () => ({ prisma: fixturePrisma }))
 
 import { auth } from '@/features/auth/lib/auth'
+import { revalidateTag } from 'next/cache'
 import {
   buildEventOrderBy,
   buildEventWhere,
@@ -316,6 +318,7 @@ describe('create, submit, approve, publish flow on local fixtures', () => {
       }),
     } as any)
     expect(created.status).toBe(201)
+    expect(revalidateTag as any).toHaveBeenCalledWith('events', { expire: 0 })
     const event = store.events[0]
     expect(event.status).toBe('DRAFT')
 

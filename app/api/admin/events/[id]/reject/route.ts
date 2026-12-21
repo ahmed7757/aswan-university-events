@@ -1,3 +1,4 @@
+import { revalidateTag } from "next/cache"
 import { NextRequest, NextResponse } from 'next/server'
 import { requireActor } from '@/server/auth/actor'
 import { handleAdminRouteError } from '@/server/http/errors'
@@ -31,6 +32,7 @@ export async function POST(
       )
     }
 
+    revalidateTag('events', { expire: 0 })
     return NextResponse.json({ success: true }, { headers: privateHeaders })
   } catch (error) {
     return handleAdminRouteError(error, {

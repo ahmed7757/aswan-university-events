@@ -257,6 +257,17 @@ export async function loadFacultyDirectory(prisma: PrismaClient) {
  * enters this cached scope. Tagged 'events' so event changes can
  * revalidate it later.
  */
+/**
+ * Cached public home data (Phase 6B). Published-only via
+ * loadPublicHomeData; no actor/session data in the cached scope.
+ */
+export async function loadCachedPublicHomeData() {
+  'use cache'
+  cacheLife('hours')
+  cacheTag('events')
+  return loadPublicHomeData(prisma)
+}
+
 export async function loadCachedFacultyDirectory() {
   'use cache'
   cacheLife('hours')
