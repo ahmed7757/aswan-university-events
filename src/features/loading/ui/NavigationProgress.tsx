@@ -6,65 +6,92 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 /**
  * Smooth navigation feedback for the whole app.
  *
- * - A thin progress bar at the top of the viewport starts as soon as the user
- *   clicks an internal link (or submits a GET search/filter form), trickles
- *   forward while the next page loads, then completes and fades out when the
- *   URL actually changes. This covers client-side transitions where Next.js
- *   keeps the current page on screen until the new one is ready.
+ * - A teal progress bar fixed to the very top of the viewport (above the
+ *   sticky navbars) starts as soon as the user clicks an internal link or
+ *   submits a GET search/filter form, trickles forward while the next page
+ *   loads, then completes and fades out.
+ * - With route-level `loading.tsx` skeletons, Next.js changes the URL almost
+ *   instantly, so finishing on URL change alone made the bar flash for a
+ *   frame and disappear before it was ever seen. The bar therefore stays up
+ *   for a minimum time AND until the destination's skeleton
+ *   (`aria-busy="true"`) is gone, so it tracks the actual data loading.
  * - `PageTransition` replays a short fade/slide on every pathname change so
  *   the incoming page settles in instead of swapping abruptly.
- *
- * Route-level `loading.tsx` skeletons handle the content area itself; this
- * bar is the immediate "your click registered" signal on top of that.
  */
+
+const MIN_VISIBLE_MS = 700;
+const MAX_VISIBLE_MS = 10000;
+
 export default function NavigationProgress() {
   const pathname = usePathname();
   const [progress, setProgress] = useState(0);
-  const [visible, setVisible] = useState(false);
+  const [opacity, setOpacity] = useState(0);
   const timers = useRef<number[]>([]);
   const startHref = useRef<string | null>(null);
+  const startedAt = useRef(0);
+  const navigated = useRef(false);
 
   useEffect(() => {
     const clearTimers = () => {
-      timers.current.forEach((timer) => window.clearInterval(timer));
+      timers.current.forEach((timer) => {
+        window.clearInterval(timer);
+        window.clearTimeout(timer);
+      });
       timers.current = [];
     };
 
     const finish = () => {
       clearTimers();
       startHref.current = null;
+      navigated.current = false;
+      // Fill the bar completely and hold it briefly before fading, so the
+      // completion is actually visible.
       setProgress(1);
-      const fade = window.setTimeout(() => {
-        setVisible(false);
-        setProgress(0);
-      }, 250);
-      timers.current.push(fade);
+      setOpacity(1);
+      timers.current.push(
+        window.setTimeout(() => setOpacity(0), 220),
+        window.setTimeout(() => setProgress(0), 500),
+      );
+    };
+
+    const maybeFinish = () => {
+      if (!navigated.current) return;
+      const elapsed = Date.now() - startedAt.current;
+      const skeletonStillShowing = document.querySelector('[aria-busy="true"]');
+      if (elapsed >= MIN_VISIBLE_MS && !skeletonStillShowing) {
+        finish();
+      }
     };
 
     const start = () => {
       clearTimers();
       startHref.current = window.location.href;
-      setVisible(true);
-      setProgress(0.12);
+      startedAt.current = Date.now();
+      navigated.current = false;
+      setOpacity(1);
+      setProgress(0.3);
 
       // Trickle towards ~85% with easing; the last stretch only completes
-      // when the navigation actually lands (see the href watcher below).
+      // once the destination has actually loaded (see maybeFinish).
       const trickle = window.setInterval(() => {
         setProgress((current) =>
-          current >= 0.85 ? current : current + (0.85 - current) * 0.12,
+          current >= 0.85 ? current : current + (0.85 - current) * 0.1,
         );
-      }, 180);
+        maybeFinish();
+      }, 160);
 
       // Watch for the URL change. This also catches query-only navigations
       // (search / filters) where the pathname stays the same.
       const watcher = window.setInterval(() => {
         if (startHref.current && window.location.href !== startHref.current) {
-          finish();
+          navigated.current = true;
+          maybeFinish();
         }
-      }, 80);
+      }, 60);
 
-      // Safety net: never leave the bar hanging if a navigation is cancelled.
-      const safety = window.setTimeout(finish, 8000);
+      // Safety net: never leave the bar hanging if a navigation is cancelled
+      // or a skeleton never clears.
+      const safety = window.setTimeout(finish, MAX_VISIBLE_MS);
 
       timers.current.push(trickle, watcher, safety);
     };
@@ -116,8 +143,9 @@ export default function NavigationProgress() {
     };
   }, []);
 
-  // A pathname change also completes the bar, in case the href watcher was
-  // beaten to it by a fast transition.
+  // A pathname change counts as the navigation landing, in case it beats
+  // the href watcher. Completion still waits for the skeleton / minimum
+  // display time via the trickle interval above.
   const firstRender = useRef(true);
   useEffect(() => {
     if (firstRender.current) {
@@ -125,19 +153,11 @@ export default function NavigationProgress() {
       return;
     }
     if (startHref.current) {
-      timers.current.forEach((timer) => window.clearInterval(timer));
-      timers.current = [];
-      startHref.current = null;
-      setProgress(1);
-      const fade = window.setTimeout(() => {
-        setVisible(false);
-        setProgress(0);
-      }, 250);
-      timers.current.push(fade);
+      navigated.current = true;
     }
   }, [pathname]);
 
-  if (!visible) return null;
+  if (progress === 0 && opacity === 0) return null;
 
   return (
     <div
@@ -146,13 +166,14 @@ export default function NavigationProgress() {
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Math.round(progress * 100)}
-      className="pointer-events-none fixed inset-x-0 top-0 z-[100] h-[3px]"
+      className="pointer-events-none fixed inset-x-0 top-0 z-[9999] h-1"
     >
       <div
-        className="navigation-progress h-full bg-primary-container shadow-[0_0_8px_rgba(8,127,130,0.55)]"
+        className="navigation-progress h-full bg-primary-container shadow-[0_1px_10px_rgba(8,127,130,0.8)]"
         style={{
           transform: `scaleX(${progress})`,
-          opacity: progress >= 1 ? 0 : 1,
+          transformOrigin: "right center",
+          opacity,
         }}
       />
     </div>
