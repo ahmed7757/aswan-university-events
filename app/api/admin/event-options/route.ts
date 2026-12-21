@@ -1,6 +1,6 @@
 import { NextResponse, connection } from 'next/server'
-import { AuthError, requireActor } from '@/server/auth/actor'
-import { prisma } from '@/lib/prisma'
+import { loadEventOptions } from '@/server/admin/event-options'
+import { requireActor } from '@/server/auth/actor'
 import { handleAdminRouteError } from '@/server/http/errors'
 
 
@@ -12,28 +12,10 @@ export async function GET() {
   await connection()
   try {
     const actor = await requireActor(['FACULTY_OFFICER'])
-
-    if (!actor.facultyId) {
-      throw new AuthError(403, 'غير مسموح')
-    }
-
-    const [faculty, categories] = await Promise.all([
-      prisma.faculty.findUnique({
-        where: { id: actor.facultyId },
-        select: { id: true, name: true, slug: true },
-      }),
-      prisma.category.findMany({
-        orderBy: { name: 'asc' },
-        select: { id: true, name: true, slug: true },
-      }),
-    ])
-
-    if (!faculty) {
-      throw new AuthError(403, 'غير مسموح')
-    }
+    const options = await loadEventOptions(actor)
 
     return NextResponse.json(
-      { faculty, categories },
+      options,
       { headers: privateHeaders },
     )
   } catch (error) {

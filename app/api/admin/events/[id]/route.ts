@@ -3,6 +3,7 @@ import { AuthError, facultyScope, requireActor } from '@/server/auth/actor'
 import { prisma } from '@/lib/prisma'
 import { eventCreateSchema, eventEditSchema } from '@/lib/validation/schemas'
 import { handleAdminRouteError } from '@/server/http/errors'
+import { loadAdminEventForActor } from '@/server/admin/admin-event'
 
 
 const privateHeaders = {
@@ -19,39 +20,7 @@ export async function GET(
     const actor = await requireActor()
     const { id } = await params
 
-    const event = await prisma.event.findFirst({
-      where: {
-        AND: [
-          { id },
-          facultyScope(actor),
-        ],
-      },
-      select: {
-        id: true,
-        title: true,
-        description: true,
-        slug: true,
-        startAt: true,
-        endAt: true,
-        format: true,
-        venue: true,
-        onlineUrl: true,
-        organizer: true,
-        summary: true,
-        facultyId: true,
-        categoryId: true,
-        coverImageUrl: true,
-        coverImagePublicId: true,
-        registrationUrl: true,
-        status: true,
-        createdAt: true,
-        updatedAt: true,
-        publishedAt: true,
-        faculty: true,
-        category: true,
-        images: true,
-      },
-    })
+    const event = await loadAdminEventForActor(actor, id)
 
     if (!event) {
       return NextResponse.json(
