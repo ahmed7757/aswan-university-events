@@ -27,3 +27,16 @@ export function isNavigationVisible(
 export function isNavigationActive(key: string, active: string) {
   return key === active;
 }
+
+/**
+ * Active navigation key for a public pathname, matching the explicit
+ * `active` values the public pages used before the route-group layout:
+ * home for `/`, events for the listing and event detail, faculties for
+ * the directory. Unknown paths fall back to home, as error/not-found do.
+ */
+export function publicActiveKey(pathname: string | null): string {
+  if (pathname === "/events" || pathname?.startsWith("/events/")) return "events";
+  if (pathname === "/faculties" || pathname?.startsWith("/faculties/")) return "faculties";
+  if (pathname === "/assistant" || pathname?.startsWith("/assistant/")) return "assistant";
+  return "home";
+}

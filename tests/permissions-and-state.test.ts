@@ -23,7 +23,7 @@ import { buildPublicEventWhere, parsePublicEventFilters, resolvePublicEventFilte
 import { buildPublicDomainBreakdown, formatBeneficiaryTotal, publicHomeEventOrderBy, publicHomeEventWhere } from '@/server/public-home'
 import { formatCairoDateRange, loadPublishedEvent, loadRelatedPublishedEvents, resolvePublicEventSlug } from '@/server/public-events/detail'
 import { facultyEventsHref, matchesFacultySearch, orderFaculties, publishedCountForFaculty } from '@/features/faculties/presentation'
-import { isNavigationActive, isNavigationVisible, publicNavigation } from '@/features/public/navigation'
+import { isNavigationActive, isNavigationVisible, publicActiveKey, publicNavigation } from '@/features/public/navigation'
 import { assistantQuickQuestions, assistantReplies, matchAssistantReply, replyForQuickQuestion } from '@/features/assistant/assistant-data'
 
 const mockedAuth = auth as any
@@ -210,6 +210,16 @@ describe('public navigation presentation', () => {
     expect(publicNavigation.find((item) => item.key === 'assistant')).toEqual(expect.objectContaining({ href: '/assistant' }))
     expect(isNavigationActive('assistant', 'assistant')).toBe(true)
     expect(publicNavigation.map((item) => item.key)).not.toEqual(expect.arrayContaining(['archive', 'reports']))
+  })
+
+  it('derives the same active navigation key the public pages used to pass explicitly', () => {
+    expect(publicActiveKey('/')).toBe('home')
+    expect(publicActiveKey('/events')).toBe('events')
+    expect(publicActiveKey('/events/some-event')).toBe('events')
+    expect(publicActiveKey('/faculties')).toBe('faculties')
+    expect(publicActiveKey('/assistant')).toBe('assistant')
+    expect(publicActiveKey('/does-not-exist')).toBe('home')
+    expect(publicActiveKey(null)).toBe('home')
   })
 
   it('shows staff actions only for eligible roles', () => {
