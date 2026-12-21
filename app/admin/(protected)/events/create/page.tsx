@@ -11,6 +11,8 @@ import { cn } from "@/lib/utils"
 import { eventCreateSchema, type EventFormData } from "@/lib/validation/schemas"
 import { useUIStore } from "@/store/ui/ui.store"
 import { Skeleton } from "@/features/loading/ui/skeletons"
+import { CircleAlert, CircleCheck, CloudUpload, Save, X } from 'lucide-react'
+import Icon from '@/features/ui/Icon'
 
 
 export default function CreateEventPage() {
@@ -450,7 +452,7 @@ export default function CreateEventPage() {
                         className="absolute top-2 left-2 p-1.5 rounded-full bg-black/50 text-on-primary hover:bg-black/70 transition-colors"
                         aria-label="إزالة الصورة"
                       >
-                        <span className="material-symbols-outlined text-[18px]">close</span>
+                        <Icon icon={X} size={18} />
                       </button>
                     </>
                   ) : (
@@ -468,7 +470,7 @@ export default function CreateEventPage() {
                       }}
                       className="w-full h-full cursor-pointer flex flex-col items-center justify-center gap-2 text-center p-4"
                     >
-                      <span className="material-symbols-outlined text-4xl text-text-secondary">cloud_upload</span>
+                      <Icon icon={CloudUpload} size={36} className="text-text-secondary" />
                       <span className="text-sm text-text-secondary">اضغط أو اسحب الصورة هنا</span>
                       <span className="text-xs text-text-secondary/70">JPG, PNG, WebP - بحد أقصى 5 ميجابايت</span>
                     </label>
@@ -484,7 +486,7 @@ export default function CreateEventPage() {
                 <div className="flex flex-col gap-2">
                   {coverImage && (
                     <div className="flex items-center gap-2 text-sm text-state-success bg-state-success/10 px-3 py-1.5 rounded-lg">
-                      <span className="material-symbols-outlined text-[16px]">check_circle</span>
+                      <Icon icon={CircleCheck} size={16} />
                       <span>{coverImage.name}</span>
                       <span className="text-text-secondary">({(coverImage.size / 1024 / 1024).toFixed(2)} MB)</span>
                     </div>
@@ -520,7 +522,7 @@ export default function CreateEventPage() {
             {(errors.startAt || errors.endAt) && (
               <div className="bg-error-container/50 border border-error/20 rounded-lg p-3">
                 <p className="text-sm text-error">
-                  <span className="material-symbols-outlined text-[16px] inline-block align-middle">error</span>
+                  <Icon icon={CircleAlert} size={16} className="inline-block align-middle" />
                   تأكد من أن تاريخ الانتهاء بعد تاريخ البدء
                 </p>
               </div>
@@ -532,7 +534,7 @@ export default function CreateEventPage() {
                 href="/admin/events"
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-border-default text-text-secondary hover:bg-surface-subtle text-sm font-medium transition-colors"
               >
-                <span className="material-symbols-outlined text-[16px]">close</span>
+                <Icon icon={X} size={16} />
                 إلغاء
               </Link>
               <button
@@ -552,7 +554,7 @@ export default function CreateEventPage() {
                   </>
                 ) : (
                   <>
-                    <span className="material-symbols-outlined text-[18px]">save</span>
+                    <Icon icon={Save} size={18} />
                     حفظ الفعالية
                   </>
                 )}

@@ -20,6 +20,7 @@
     "bcrypt": "^5.1.0",
     "cloudinary": "^1.38.0",
     "clsx": "^2.1.1",
+    "lucide-react": "^1.94.0",
     "next": "^16.4.5",
     "next-auth": "5.0.0-beta.32",
     "prisma": "5.22.0",

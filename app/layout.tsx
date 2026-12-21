@@ -1,5 +1,20 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
+import { Cairo, IBM_Plex_Sans_Arabic } from "next/font/google";
+
+const plexArabic = IBM_Plex_Sans_Arabic({
+  // Not a variable font in next/font; trimmed to the weights the code uses.
+  weight: ["400", "500", "600", "700"],
+  subsets: ["arabic", "latin"],
+  display: "swap",
+  variable: "--font-plex-arabic",
+});
+
+const cairo = Cairo({
+  subsets: ["arabic", "latin"],
+  display: "swap",
+  variable: "--font-cairo",
+});
 import NavigationProgress, {
   PageTransition,
 } from "@/features/loading/ui/NavigationProgress";
@@ -28,17 +43,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ar" dir="rtl">
-      <head>
-        <link
-          href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Cairo:wght@400;600;700;800&display=swap"
-          rel="stylesheet"
-        />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
-          rel="stylesheet"
-        />
-      </head>
+    <html lang="ar" dir="rtl" className={`${plexArabic.variable} ${cairo.variable}`}>
       <body className="font-body-md text-body-md min-h-screen bg-surface-page text-on-surface antialiased flex flex-col">
         <Suspense fallback={null}>
           <NavigationProgress />

@@ -9,6 +9,7 @@ import {
   orderFaculties,
   publishedCountForFaculty,
 } from "@/features/faculties/presentation";
+import Icon from '@/features/ui/Icon'
 
 
 export default function FacultiesPage({
@@ -100,9 +101,7 @@ async function FacultiesContent({
                   href={facultyEventsHref(faculty.slug)}
                   className="group rounded-2xl border border-border-default bg-white p-6 shadow-sm transition hover:border-primary/40 hover:shadow-lg"
                 >
-                  <span className="material-symbols-outlined mb-5 text-4xl text-primary">
-                    {facultyIcon(faculty.slug)}
-                  </span>
+                  <Icon icon={facultyIcon(faculty.slug)} size={36} className="mb-5 text-primary" />
                   <h2 className="text-lg font-bold text-on-surface group-hover:text-primary">
                     {faculty.name}
                   </h2>

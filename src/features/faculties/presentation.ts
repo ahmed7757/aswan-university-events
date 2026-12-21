@@ -1,4 +1,25 @@
 import type { Prisma } from '@prisma/client'
+import {
+  BookOpen,
+  BookOpenCheck,
+  BriefcaseMedical,
+  Cog,
+  FlaskConical,
+  Gavel,
+  GraduationCap,
+  Hotel,
+  Landmark,
+  Languages,
+  Monitor,
+  Palette,
+  Pill,
+  ShieldPlus,
+  Smile,
+  Tractor,
+  Users,
+  Volleyball,
+  type LucideIcon,
+} from 'lucide-react'
 
 export const seededFacultyOrder = [
   'medicine', 'dentistry', 'pharmacy', 'nursing', 'engineering',
@@ -7,29 +28,29 @@ export const seededFacultyOrder = [
   'specific-education', 'alsun', 'physical-education',
 ] as const
 
-const facultyIcons: Record<string, string> = {
-  medicine: 'medical_services',
-  dentistry: 'dentistry',
-  pharmacy: 'medication',
-  nursing: 'health_and_safety',
-  engineering: 'engineering',
-  'computers-and-information': 'computer',
-  education: 'school',
-  arts: 'palette',
-  commerce: 'account_balance',
-  law: 'gavel',
-  science: 'science',
-  agriculture: 'agriculture',
-  'tourism-and-hotels': 'hotel',
-  'social-work': 'groups',
-  'dar-al-uloom': 'menu_book',
-  'specific-education': 'auto_stories',
-  alsun: 'translate',
-  'physical-education': 'sports_soccer',
+const facultyIcons: Record<string, LucideIcon> = {
+  medicine: BriefcaseMedical,
+  dentistry: Smile,
+  pharmacy: Pill,
+  nursing: ShieldPlus,
+  engineering: Cog,
+  'computers-and-information': Monitor,
+  education: GraduationCap,
+  arts: Palette,
+  commerce: Landmark,
+  law: Gavel,
+  science: FlaskConical,
+  agriculture: Tractor,
+  'tourism-and-hotels': Hotel,
+  'social-work': Users,
+  'dar-al-uloom': BookOpen,
+  'specific-education': BookOpenCheck,
+  alsun: Languages,
+  'physical-education': Volleyball,
 }
 
 export function facultyIcon(slug: string) {
-  return facultyIcons[slug] || 'school'
+  return facultyIcons[slug] || GraduationCap
 }
 
 export function orderFaculties<T extends { slug: string }>(faculties: T[]) {
