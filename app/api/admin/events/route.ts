@@ -1,4 +1,3 @@
-import { revalidateTag } from "next/cache"
 import { NextRequest, NextResponse } from 'next/server'
 import { AuthError, facultyScope, requireActor } from '@/server/auth/actor'
 import { prisma } from '@/lib/prisma'
@@ -96,7 +95,6 @@ export async function POST(request: NextRequest) {
       },
     })
 
-    revalidateTag('events', { expire: 0 })
     return NextResponse.json(event, { status: 201 })
   } catch (error) {
     return handleAdminRouteError(error, {

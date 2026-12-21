@@ -1,4 +1,3 @@
-import { revalidateTag } from "next/cache"
 import { NextRequest, NextResponse } from 'next/server'
 import { AuthError, facultyScope, requireActor } from '@/server/auth/actor'
 import { prisma } from '@/lib/prisma'
@@ -222,7 +221,6 @@ export async function PATCH(
       include: { faculty: true, category: true, images: true },
     })
 
-    revalidateTag('events', { expire: 0 })
     return NextResponse.json(updatedEvent, { headers: privateHeaders })
   } catch (error) {
     return handleAdminRouteError(error, {
@@ -311,7 +309,6 @@ export async function DELETE(
       )
     }
 
-    revalidateTag('events', { expire: 0 })
     return new NextResponse(null, { status: 204, headers: privateHeaders })
   } catch (error) {
     return handleAdminRouteError(error, {
