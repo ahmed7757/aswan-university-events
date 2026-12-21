@@ -19,9 +19,14 @@ import NavigationProgress, {
   PageTransition,
 } from "@/features/loading/ui/NavigationProgress";
 import "./globals.css";
+import { siteName, siteUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Aswan University Events",
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: "فعاليات جامعة أسوان",
+    template: `%s | ${siteName}`,
+  },
   description: "بوابة فعاليات جامعة أسوان - المنصة الرسمية للفعاليات الأكاديمية والطلابية",
   keywords: ["جامعة أسوان", "فعاليات", "مؤتمرات", "ورش عمل", "أنشطة طلابية"],
   authors: [{ name: "Aswan University" }],
@@ -31,8 +36,9 @@ export const metadata: Metadata = {
     description: "المنصة الرسمية للفعاليات الأكاديمية والطلابية في جامعة أسوان",
     type: "website",
     locale: "ar_EG",
-    siteName: "Aswan University Events",
+    siteName,
   },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {

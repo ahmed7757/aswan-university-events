@@ -10,6 +10,13 @@ import {
   publishedCountForFaculty,
 } from "@/features/faculties/presentation";
 import Icon from '@/features/ui/Icon'
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "الكليات",
+  description: "دليل كليات جامعة أسوان وفعالياتها المنشورة.",
+  alternates: { canonical: "/faculties" },
+};
 
 
 export default function FacultiesPage({

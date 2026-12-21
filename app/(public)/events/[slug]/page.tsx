@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation'
 import { loadCachedPublishedEvent, loadCachedRelatedPublishedEvents, formatCairoDateRange, resolvePublicEventSlug } from '@/server/public-events/detail'
 import { Suspense } from 'react'
 import { EventDetailSkeleton } from '@/features/loading/ui/skeletons'
+import { siteName, siteUrl } from '@/lib/site'
 
 
 
@@ -15,7 +16,28 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   // Decide the 404 before the shell streams, so missing/unpublished slugs
   // answer a real HTTP 404 instead of 200 with the not-found UI.
   if (!event) notFound()
-  return { title: `${event.title} | Community Connect` }
+  const description = event.summary || event.description.slice(0, 160)
+  const url = `${siteUrl}/events/${event.slug}`
+  return {
+    // Title template in the root layout adds the brand.
+    title: event.title,
+    description,
+    alternates: { canonical: `/events/${event.slug}` },
+    openGraph: {
+      title: event.title,
+      description,
+      url,
+      siteName,
+      type: 'article',
+      images: [{ url: event.coverImageUrl }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: event.title,
+      description,
+      images: [event.coverImageUrl],
+    },
+  }
 }
 
 export default function PublicEventDetail({ params }: { params: Promise<{ slug: string }> }) {
@@ -36,6 +58,23 @@ async function EventDetailContent({ params }: { params: Promise<{ slug: string }
 
   const related = await loadCachedRelatedPublishedEvents(event.category.slug, event.id)
   const dateRange = formatCairoDateRange(event.startAt, event.endAt)
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Event',
+    name: event.title,
+    startDate: event.startAt.toISOString(),
+    endDate: event.endAt.toISOString(),
+    url: `${siteUrl}/events/${event.slug}`,
+    image: [event.coverImageUrl],
+    description: event.summary || event.description.slice(0, 160),
+    inLanguage: 'ar',
+    eventAttendanceMode:
+      event.format === 'ONLINE'
+        ? 'https://schema.org/OnlineEventAttendanceMode'
+        : 'https://schema.org/OfflineEventAttendanceMode',
+    location: { '@type': 'Place', name: event.venue || event.faculty.name },
+    organizer: { '@type': 'Organization', name: event.organizer || 'جامعة أسوان' },
+  }
 
   return (
     <main dir="rtl" className="min-h-screen bg-surface-page py-8">
@@ -45,6 +84,12 @@ async function EventDetailContent({ params }: { params: Promise<{ slug: string }
           <span>/</span><span>{event.title}</span>
         </div>
 
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(jsonLd).replace(/</g, '\u003c'),
+          }}
+        />
         <article className="overflow-hidden rounded-2xl border border-border-default bg-white shadow-sm">
           <div className="relative aspect-video w-full overflow-hidden">
             <Image src={event.coverImageUrl} alt={event.title} fill priority sizes="(min-width: 1024px) 960px, (min-width: 640px) calc(100vw - 48px), calc(100vw - 32px)" className="object-cover" />
