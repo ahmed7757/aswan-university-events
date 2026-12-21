@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server'
+import { NextResponse, connection } from 'next/server'
 import { AuthError, requireActor } from '@/server/auth/actor'
 import { prisma } from '@/lib/prisma'
 import { handleAdminRouteError } from '@/server/http/errors'
@@ -9,6 +9,7 @@ const privateHeaders = {
 }
 
 export async function GET() {
+  await connection()
   try {
     const actor = await requireActor(['FACULTY_OFFICER'])
 

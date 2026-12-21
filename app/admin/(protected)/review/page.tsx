@@ -3,7 +3,6 @@ import { prisma } from "@/lib/prisma";
 import ReviewQueue from "./review-queue";
 import { loadReviewQueue } from "@/server/events/query";
 
-export const instant = false
 
 
 export default async function ReviewPage() {

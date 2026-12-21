@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import PublicChrome from "@/features/public/ui/PublicChrome";
+import PublicChromeForRoute from "@/features/public/ui/PublicChromeForRoute";
 import { getActor } from "@/server/auth/actor";
 
 /**
@@ -20,7 +21,11 @@ import { getActor } from "@/server/auth/actor";
 async function RoleChrome({ children }: { children: React.ReactNode }) {
   const actor = await getActor();
 
-  return <PublicChrome role={actor?.role || null}>{children}</PublicChrome>;
+  return (
+    <PublicChromeForRoute role={actor?.role || null}>
+      {children}
+    </PublicChromeForRoute>
+  );
 }
 
 export default function PublicLayout({
@@ -29,7 +34,7 @@ export default function PublicLayout({
   children: React.ReactNode;
 }) {
   return (
-    <Suspense fallback={<PublicChrome role={null}>{children}</PublicChrome>}>
+    <Suspense fallback={<PublicChrome role={null} />}>
       <RoleChrome>{children}</RoleChrome>
     </Suspense>
   );

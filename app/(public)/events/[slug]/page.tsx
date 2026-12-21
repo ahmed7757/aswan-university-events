@@ -1,10 +1,10 @@
 import Image from 'next/image'
+import { connection } from "next/server";
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { prisma } from '@/lib/prisma'
 import { loadPublishedEvent, loadRelatedPublishedEvents, formatCairoDateRange, resolvePublicEventSlug } from '@/server/public-events/detail'
 
-export const instant = false
 
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
@@ -15,6 +15,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 export default async function PublicEventDetail({ params }: { params: Promise<{ slug: string }> }) {
+  await connection();
   const { slug } = await params
   const resolvedSlug = resolvePublicEventSlug(slug)
   const event = resolvedSlug ? await loadPublishedEvent(prisma, resolvedSlug) : null

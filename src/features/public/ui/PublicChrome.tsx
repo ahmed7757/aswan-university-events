@@ -3,11 +3,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
 import {
   isNavigationActive,
   isNavigationVisible,
-  publicActiveKey,
   publicNavigation,
   type PublicRole,
 } from "@/features/public/navigation";
@@ -17,7 +15,7 @@ export default function PublicChrome({
   active: activeProp,
   role,
 }: {
-  children: React.ReactNode;
+  children?: React.ReactNode;
   /**
    * Explicit active key, as error/not-found still pass. The
    * public route-group layout omits it and the key is derived from the
@@ -26,8 +24,7 @@ export default function PublicChrome({
   active?: string;
   role: PublicRole;
 }) {
-  const pathname = usePathname();
-  const active = activeProp ?? publicActiveKey(pathname);
+  const active = activeProp ?? "";
   const [open, setOpen] = useState(false);
   useEffect(() => {
     const close = (event: KeyboardEvent) => {

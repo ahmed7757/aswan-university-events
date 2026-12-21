@@ -1,10 +1,11 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { NextRequest, NextResponse, connection } from 'next/server'
 import { facultyScope, requireActor } from '@/server/auth/actor'
 import { handleAdminRouteError } from '@/server/http/errors'
 import { prisma } from '@/lib/prisma'
 import { getCairoDayRange } from '@/lib/dates'
 
 export async function GET(request: NextRequest) {
+  await connection()
   try {
     const actor = await requireActor()
     const scope = facultyScope(actor)

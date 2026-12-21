@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { loadCachedFacultyDirectory } from "@/server/events/query";
 import {
   facultyEventsHref,
@@ -27,6 +28,7 @@ async function FacultiesContent({
 }: {
   searchParams: Promise<{ q?: string | string[] }>;
 }) {
+  await connection();
   // Cached directory first: it prerenders into the static shell and does
   // not depend on the search query, which only filters it afterwards.
   let data: Awaited<ReturnType<typeof loadCachedFacultyDirectory>> | null = null;
