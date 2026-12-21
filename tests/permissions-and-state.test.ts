@@ -19,7 +19,7 @@ import {
   rejectEventSchema,
 } from '@/server/events/review-decision'
 import { getStaffDirectory, staffDirectorySelect } from '@/server/users/staff-directory'
-import { buildPublicEventWhere, parsePublicEventFilters } from '@/server/public-events/filters'
+import { buildPublicEventWhere, parsePublicEventFilters, resolvePublicEventFilters } from '@/server/public-events/filters'
 import { buildPublicDomainBreakdown, formatBeneficiaryTotal, publicHomeEventOrderBy, publicHomeEventWhere } from '@/server/public-home'
 import { formatCairoDateRange, loadPublishedEvent, loadRelatedPublishedEvents, resolvePublicEventSlug } from '@/server/public-events/detail'
 import { facultyEventsHref, matchesFacultySearch, orderFaculties, publishedCountForFaculty } from '@/features/faculties/presentation'
@@ -118,6 +118,22 @@ describe('public event filter parsing and scope', () => {
         { endAt: { lt: new Date('2030-01-02T00:00:00Z') } },
       ],
     })
+  })
+
+  it('falls back to latest published events when the default upcoming scope is empty', () => {
+    const filters = parsePublicEventFilters(new URLSearchParams('q=workshop&page=3'))
+    expect(resolvePublicEventFilters(filters, 0, false)).toEqual({
+      filters: { q: 'workshop', faculty: '', domain: '', scope: 'all', page: 1, sort: 'startAt_DESC' },
+      fellBackToAll: true,
+    })
+  })
+
+  it('does not fall back when upcoming events exist or scope was chosen explicitly', () => {
+    const filters = parsePublicEventFilters(new URLSearchParams())
+    expect(resolvePublicEventFilters(filters, 2, false)).toEqual({ filters, fellBackToAll: false })
+    expect(resolvePublicEventFilters(filters, 0, true)).toEqual({ filters, fellBackToAll: false })
+    const past = parsePublicEventFilters(new URLSearchParams('scope=past'))
+    expect(resolvePublicEventFilters(past, 0, false)).toEqual({ filters: past, fellBackToAll: false })
   })
 
   it('includes currently running events in upcoming scope', () => {

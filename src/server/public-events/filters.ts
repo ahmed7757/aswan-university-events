@@ -52,6 +52,33 @@ export function buildPublicEventWhere(filters: PublicEventFilters, now: Date): P
   return { AND: conditions }
 }
 
+/**
+ * The listing defaults to upcoming events, but when none are upcoming the
+ * page used to render empty even though published events exist (e.g. every
+ * event ended yesterday). In that case — and only when the visitor did not
+ * explicitly choose a scope — fall back to all published events, latest
+ * first, so the page (and homepage search) always shows real events.
+ * An explicit `scope=upcoming` choice is always respected.
+ */
+export function resolvePublicEventFilters(
+  filters: PublicEventFilters,
+  matchingCount: number,
+  scopeExplicit: boolean,
+): { filters: PublicEventFilters; fellBackToAll: boolean } {
+  if (filters.scope !== 'upcoming' || scopeExplicit || matchingCount > 0) {
+    return { filters, fellBackToAll: false }
+  }
+  return {
+    filters: {
+      ...filters,
+      scope: 'all',
+      page: 1,
+      sort: filters.sort === 'startAt_ASC' ? 'startAt_DESC' : filters.sort,
+    },
+    fellBackToAll: true,
+  }
+}
+
 export function buildPublicEventOrderBy(filters: PublicEventFilters): Prisma.EventOrderByWithRelationInput[] {
   switch (filters.sort) {
     case 'startAt_DESC': return [{ startAt: 'desc' }, { id: 'desc' }]

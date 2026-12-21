@@ -2,7 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { prisma } from '@/lib/prisma'
 import { publicEventSelect } from '@/features/events/lib/event-query'
-import { buildPublicEventOrderBy, buildPublicEventWhere, parsePublicEventFilters, PUBLIC_PAGE_SIZE } from '@/server/public-events/filters'
+import { buildPublicEventOrderBy, buildPublicEventWhere, parsePublicEventFilters, resolvePublicEventFilters, PUBLIC_PAGE_SIZE } from '@/server/public-events/filters'
 import PublicChrome from '@/features/public/ui/PublicChrome'
 import { getActor } from '@/server/auth/actor'
 import PublicEventFilterControls from '@/features/public/ui/PublicEventFilterControls'
@@ -30,15 +30,18 @@ function pageHref(filters: ReturnType<typeof parsePublicEventFilters>, page: num
 
 export default async function EventsListing({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const actor = await getActor()
-  const filters = parsePublicEventFilters(toParams(await searchParams))
-  const where = buildPublicEventWhere(filters, new Date())
+  const params = toParams(await searchParams)
+  const requestedFilters = parsePublicEventFilters(params)
+  const scopeExplicit = params.has('scope')
+  const now = new Date()
+  const where = buildPublicEventWhere(requestedFilters, now)
 
   const result = await (async () => {
     try {
       return {
         ok: true as const,
         data: await prisma.$transaction([
-          prisma.event.findMany({ where, skip: (filters.page - 1) * PUBLIC_PAGE_SIZE, take: PUBLIC_PAGE_SIZE, orderBy: buildPublicEventOrderBy(filters), select: publicEventSelect }),
+          prisma.event.findMany({ where, skip: (requestedFilters.page - 1) * PUBLIC_PAGE_SIZE, take: PUBLIC_PAGE_SIZE, orderBy: buildPublicEventOrderBy(requestedFilters), select: publicEventSelect }),
           prisma.event.count({ where }),
           prisma.faculty.findMany({ orderBy: { name: 'asc' }, select: { name: true, slug: true } }),
           prisma.category.findMany({ orderBy: { name: 'asc' }, select: { name: true, slug: true } }),
@@ -54,7 +57,21 @@ export default async function EventsListing({ searchParams }: { searchParams: Pr
     return <PublicChrome active="events" role={actor?.role || null}><main dir="rtl" className="p-8 text-center text-error">تعذر تحميل الفعاليات. يرجى المحاولة مرة أخرى.</main></PublicChrome>
   }
 
-  const [events, totalCount, faculties, categories] = result.data
+  let [events, totalCount] = result.data
+  const [, , faculties, categories] = result.data
+  const resolved = resolvePublicEventFilters(requestedFilters, totalCount, scopeExplicit)
+  const filters = resolved.filters
+  if (resolved.fellBackToAll) {
+    try {
+      const fallbackWhere = buildPublicEventWhere(filters, now)
+      ;[events, totalCount] = await prisma.$transaction([
+        prisma.event.findMany({ where: fallbackWhere, skip: 0, take: PUBLIC_PAGE_SIZE, orderBy: buildPublicEventOrderBy(filters), select: publicEventSelect }),
+        prisma.event.count({ where: fallbackWhere }),
+      ])
+    } catch (error) {
+      console.error('Failed to load fallback public events:', error instanceof Error ? error.name : 'Unknown error')
+    }
+  }
   const totalPages = Math.ceil(totalCount / PUBLIC_PAGE_SIZE)
 
   return (
@@ -66,6 +83,7 @@ export default async function EventsListing({ searchParams }: { searchParams: Pr
           <PublicEventFilterControls filters={filters} faculties={faculties} categories={categories} />
           <div className="mt-4 flex justify-end gap-2"><button type="submit" className="h-10 rounded-lg bg-primary-container px-5 font-semibold text-white">تطبيق</button><Link href="/events" className="inline-flex h-10 items-center rounded-lg border border-border-default px-4 text-text-secondary">مسح الكل</Link></div>
         </form>
+        {resolved.fellBackToAll && totalCount > 0 && <p className="mb-4 rounded-xl border border-border-default bg-surface-card px-4 py-3 text-sm text-text-secondary" role="status">لا توجد فعاليات قادمة مطابقة حاليًا، لذلك نعرض أحدث الفعاليات المنشورة.</p>}
         <p className="mb-4 text-sm text-text-secondary">{totalCount} فعالية مطابقة</p>
         {events.length === 0 ? <div className="rounded-xl border border-border-default bg-surface-card py-12 text-center text-text-secondary"><h2 className="font-bold">لا توجد فعاليات مطابقة</h2><p className="mt-2 text-sm">لم نعثر على فعالية بهذه الشروط. جرّب تغيير الفلاتر أو <Link className="text-primary underline" href="/events">مسحها وعرض الكل</Link>.</p></div> : <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">{events.map((event) => <Link key={event.id} href={`/events/${event.slug}`} className="group overflow-hidden rounded-xl border border-border-default bg-surface-card transition-all hover:border-primary/40 hover:shadow-lg"><Image src={event.coverImageUrl} alt={event.title} width={400} height={225} className="object-cover transition-transform duration-500 group-hover:scale-105" /><div className="p-5"><div className="mb-3 text-sm font-semibold text-primary">{formatCairoDate(event.startAt)}</div><h2 className="mb-2 line-clamp-2 font-bold text-on-surface group-hover:text-primary">{event.title}</h2><p className="mb-3 line-clamp-2 text-sm text-text-secondary">{event.summary}</p><div className="text-sm text-text-secondary">{event.faculty?.name || 'كلية'}</div></div></Link>)}</div>}
         {totalPages > 1 && <nav className="mt-8 flex justify-center gap-2" aria-label="صفحات الفعاليات">{filters.page > 1 && <Link className="rounded-lg border border-border-default px-4 py-2" href={pageHref(filters, filters.page - 1)}>السابق</Link>}<span className="px-4 py-2 text-sm text-text-secondary">صفحة {filters.page} من {totalPages}</span>{filters.page < totalPages && <Link className="rounded-lg border border-border-default px-4 py-2" href={pageHref(filters, filters.page + 1)}>التالي</Link>}</nav>}
