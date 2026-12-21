@@ -3,14 +3,14 @@ import { Suspense } from "react";
 import { Cairo, IBM_Plex_Sans_Arabic } from "next/font/google";
 
 const plexArabic = IBM_Plex_Sans_Arabic({
-  weight: ["300", "400", "500", "600", "700"],
+  // Not a variable font in next/font; trimmed to the weights the code uses.
+  weight: ["400", "500", "600", "700"],
   subsets: ["arabic", "latin"],
   display: "swap",
   variable: "--font-plex-arabic",
 });
 
 const cairo = Cairo({
-  weight: ["400", "600", "700", "800"],
   subsets: ["arabic", "latin"],
   display: "swap",
   variable: "--font-cairo",
