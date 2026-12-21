@@ -1,5 +1,6 @@
 import 'server-only'
 import { v2 as cloudinary } from 'cloudinary'
+import { parseServerEnv } from '@/lib/env'
 
 export const COVER_UPLOAD_FOLDER = 'aswan-university-events/covers'
 
@@ -10,13 +11,19 @@ type CloudinaryConfig = {
 }
 
 export function getCloudinaryConfig(): CloudinaryConfig | null {
-  const cloud_name = process.env.CLOUDINARY_CLOUD_NAME?.trim()
-  const api_key = process.env.CLOUDINARY_API_KEY?.trim()
-  const api_secret = process.env.CLOUDINARY_API_SECRET?.trim()
-
-  if (!cloud_name || !api_key || !api_secret) {
+  if (
+    !process.env.CLOUDINARY_CLOUD_NAME?.trim() &&
+    !process.env.CLOUDINARY_API_KEY?.trim() &&
+    !process.env.CLOUDINARY_API_SECRET?.trim()
+  ) {
     return null
   }
+
+  // Partial configuration fails here naming the missing keys, not values.
+  const env = parseServerEnv()
+  const cloud_name = env.CLOUDINARY_CLOUD_NAME!
+  const api_key = env.CLOUDINARY_API_KEY!
+  const api_secret = env.CLOUDINARY_API_SECRET!
 
   return { cloud_name, api_key, api_secret }
 }

@@ -1,5 +1,6 @@
 import 'server-only'
 import { createHmac, timingSafeEqual } from 'node:crypto'
+import { getServerEnv } from '@/lib/env'
 
 export const COVER_RECEIPT_PURPOSE = 'event-cover'
 export const COVER_RECEIPT_TTL_SECONDS = 10 * 60
@@ -14,8 +15,7 @@ type CoverReceiptPayload = {
 }
 
 function getReceiptSecret() {
-  const secret = process.env.COVER_RECEIPT_SECRET?.trim()
-  return secret || null
+  return getServerEnv().COVER_RECEIPT_SECRET ?? null
 }
 
 export function isCoverReceiptConfigured() {
