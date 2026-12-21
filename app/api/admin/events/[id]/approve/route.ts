@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { z } from 'zod'
-import { AuthError, requireActor } from '@/server/auth/actor'
+import { requireActor } from '@/server/auth/actor'
+import { handleAdminRouteError } from '@/server/http/errors'
 import { prisma } from '@/lib/prisma'
 import { applyReviewDecision, approveEventSchema } from '@/server/events/review-decision'
 
@@ -34,13 +34,11 @@ export async function POST(
 
     return NextResponse.json({ success: true }, { headers: privateHeaders })
   } catch (error) {
-    if (error instanceof AuthError) {
-      return NextResponse.json({ error: { code: error.status === 401 ? 'UNAUTHORIZED' : 'FORBIDDEN', message: error.message } }, { status: error.status, headers: privateHeaders })
-    }
-    if (error instanceof z.ZodError) {
-      return NextResponse.json({ error: { code: 'VALIDATION_ERROR', message: 'Invalid review data', fields: error.issues.reduce<Record<string, string>>((fields, issue) => { fields[issue.path.join('.') || 'reviewNote'] = issue.message; return fields }, {}) } }, { status: 400, headers: privateHeaders })
-    }
-    console.error('Error approving event:', error)
-    return NextResponse.json({ error: { code: 'INTERNAL_SERVER_ERROR', message: 'Failed to approve event' } }, { status: 500, headers: privateHeaders })
+    return handleAdminRouteError(error, {
+      headers: privateHeaders,
+      logMessage: 'Error approving event:',
+      validation: { message: 'Invalid review data', fallbackField: 'reviewNote' },
+      unexpected: { code: 'INTERNAL_SERVER_ERROR', message: 'Failed to approve event', status: 500 },
+    })
   }
 }

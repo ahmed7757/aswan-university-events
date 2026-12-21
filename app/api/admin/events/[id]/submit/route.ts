@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { AuthError, facultyScope, requireActor } from '@/server/auth/actor'
 import { prisma } from '@/lib/prisma'
+import { handleAdminRouteError } from '@/server/http/errors'
 
 export const dynamic = 'force-dynamic'
 
@@ -50,17 +51,10 @@ export async function POST(
       { status: 200, headers: privateHeaders },
     )
   } catch (error) {
-    if (error instanceof AuthError) {
-      return NextResponse.json(
-        { error: { code: error.status === 401 ? 'UNAUTHORIZED' : 'FORBIDDEN', message: error.message } },
-        { status: error.status, headers: privateHeaders },
-      )
-    }
-
-    console.error('Error submitting event:', error)
-    return NextResponse.json(
-      { error: { code: 'INTERNAL_SERVER_ERROR', message: 'Failed to submit event' } },
-      { status: 500, headers: privateHeaders },
-    )
+    return handleAdminRouteError(error, {
+      headers: privateHeaders,
+      logMessage: 'Error submitting event:',
+      unexpected: { code: 'INTERNAL_SERVER_ERROR', message: 'Failed to submit event', status: 500 },
+    })
   }
 }
