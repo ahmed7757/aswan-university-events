@@ -52,26 +52,24 @@ const validateEventDateFields = (data: z.infer<typeof eventCreateFields>, contex
 
 export const eventCreateSchema = eventCreateFields.superRefine(validateEventDateFields)
 
-const eventEditableFields = z.object({
-  title: z.string().min(1, 'العنوان مطلوب').optional(),
-  description: z.string().min(1, 'الوصف الكامل مطلوب').optional(),
-  summary: z.string().optional(),
-  categoryId: z.string().min(1, 'فئة مطلوبة').optional(),
-  organizer: z.string().optional(),
-  format: z.enum(['IN_PERSON', 'ONLINE']).optional(),
-  startAt: z.string().min(1, 'تاريخ ووقت البدء مطلوب').optional(),
-  endAt: z.string().min(1, 'تاريخ ووقت الانتهاء مطلوب').optional(),
-  venue: z.string().optional(),
-  onlineUrl: z.union([z.string().url(), z.literal('')]).optional(),
-  registrationUrl: z.union([z.string().url(), z.literal('')]).optional(),
-})
+// Edit payloads keep '' for clearable fields (the handler turns '' into a
+// cleared value), so those fields stay plain optional strings instead of the
+// create schema's '' -> undefined transforms. Everything else is derived
+// from the create fields so messages and rules cannot drift apart.
+export const eventEditSchema = eventCreateFields
+  .pick({ title: true, description: true, categoryId: true, format: true, startAt: true, endAt: true })
+  .partial()
+  .extend({
+    summary: z.string().optional(),
+    organizer: z.string().optional(),
+    venue: z.string().optional(),
+    onlineUrl: z.union([z.string().url(), z.literal('')]).optional(),
+    registrationUrl: z.union([z.string().url(), z.literal('')]).optional(),
+  })
 
-export const eventEditSchema = eventEditableFields
+export type EventEditData = z.infer<typeof eventEditSchema>
 
-export const eventUpdateSchema = eventCreateFields.partial().extend({
-  title: z.string().min(1, 'العنوان مطلوب').optional(),
-  status: z.enum(['DRAFT', 'PUBLISHED']).optional(),
-})
+export const eventUpdateSchema = eventCreateFields.partial()
 
 export const eventFilterSchema = z.object({
   title: z.string().optional(),

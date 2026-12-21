@@ -1,3 +1,5 @@
+import type { Prisma } from '@prisma/client'
+
 export const seededFacultyOrder = [
   'medicine', 'dentistry', 'pharmacy', 'nursing', 'engineering',
   'computers-and-information', 'education', 'arts', 'commerce', 'law',
@@ -43,7 +45,12 @@ export function facultyEventsHref(slug: string) {
   return `/events?faculty=${encodeURIComponent(slug)}&scope=all`
 }
 
-export type PublishedFacultyCount = { facultyId: string; _count: { facultyId: number } }
+// Derived from the groupBy selection used by the faculties loader, so the
+// shape cannot drift from what Prisma actually returns.
+export type PublishedFacultyCount = Prisma.GetEventGroupByPayload<{
+  by: ['facultyId']
+  _count: { facultyId: true }
+}>
 
 export function publishedCountForFaculty(facultyId: string, groupedCounts: PublishedFacultyCount[]) {
   return groupedCounts.find((item) => item.facultyId === facultyId)?._count.facultyId || 0

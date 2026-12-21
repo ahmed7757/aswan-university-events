@@ -12,7 +12,6 @@ import {
   publicHomeDomains,
 } from '@/server/public-home'
 import { getCairoDayRange } from '@/lib/dates'
-import type { PublishedFacultyCount } from '@/features/faculties/presentation'
 
 /**
  * Server-only event query layer.
@@ -240,12 +239,12 @@ export async function loadFacultyDirectory(prisma: PrismaClient) {
     const faculties = await transaction.faculty.findMany({
       select: { id: true, name: true, slug: true },
     })
-    const publishedCounts = (await transaction.event.groupBy({
+    const publishedCounts = await transaction.event.groupBy({
       by: ['facultyId'],
       where: publishedOnlyWhere,
       orderBy: { facultyId: 'asc' },
       _count: { facultyId: true },
-    })) as unknown as PublishedFacultyCount[]
+    })
     return [faculties, publishedCounts] as const
   })
 }
