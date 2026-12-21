@@ -3,8 +3,6 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { prisma } from '@/lib/prisma'
 import { loadPublishedEvent, loadRelatedPublishedEvents, formatCairoDateRange, resolvePublicEventSlug } from '@/server/public-events/detail'
-import PublicChrome from '@/features/public/ui/PublicChrome'
-import { getActor } from '@/server/auth/actor'
 
 export const dynamic = 'force-dynamic'
 
@@ -21,12 +19,11 @@ export default async function PublicEventDetail({ params }: { params: Promise<{ 
   const event = resolvedSlug ? await loadPublishedEvent(prisma, resolvedSlug) : null
   if (!event) notFound()
 
-  const actor = await getActor()
   const related = await loadRelatedPublishedEvents(prisma, event.category.slug, event.id)
   const dateRange = formatCairoDateRange(event.startAt, event.endAt)
 
   return (
-    <PublicChrome active="events" role={actor?.role || null}><main dir="rtl" className="min-h-screen bg-surface-page py-8">
+    <main dir="rtl" className="min-h-screen bg-surface-page py-8">
       <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
         <div className="mb-6 flex items-center gap-2 text-sm text-text-secondary">
           <Link href="/events" className="text-primary hover:underline">الفعاليات</Link>
@@ -65,6 +62,6 @@ export default async function PublicEventDetail({ params }: { params: Promise<{ 
 
         {related.length > 0 && <section className="mt-12"><h2 className="mb-6 text-2xl font-bold">فعاليات في المجال نفسه</h2><div className="grid grid-cols-1 gap-6 md:grid-cols-3">{related.map((relatedEvent) => <Link key={relatedEvent.id} href={`/events/${relatedEvent.slug}`} className="group overflow-hidden rounded-xl border border-border-default bg-white hover:shadow-lg"><Image src={relatedEvent.coverImageUrl} alt={relatedEvent.title} width={400} height={225} className="object-cover" /><div className="p-4"><h3 className="line-clamp-2 font-bold group-hover:text-primary">{relatedEvent.title}</h3><p className="mt-2 text-sm text-text-secondary">{relatedEvent.faculty?.name}</p></div></Link>)}</div></section>}
       </div>
-    </main></PublicChrome>
+    </main>
   )
 }

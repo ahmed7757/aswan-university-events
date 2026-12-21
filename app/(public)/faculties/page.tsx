@@ -8,8 +8,6 @@ import {
   publishedCountForFaculty,
   type PublishedFacultyCount,
 } from "@/features/faculties/presentation";
-import PublicChrome from "@/features/public/ui/PublicChrome";
-import { getActor } from "@/server/auth/actor";
 
 export const dynamic = "force-dynamic";
 
@@ -33,7 +31,6 @@ export default async function FacultiesPage({
 }: {
   searchParams: Promise<{ q?: string | string[] }>;
 }) {
-  const actor = await getActor();
   const rawQuery = (await searchParams).q;
   const query = (Array.isArray(rawQuery) ? rawQuery[0] : rawQuery || "")
     .trim()
@@ -49,11 +46,9 @@ export default async function FacultiesPage({
 
   if (!data) {
     return (
-      <PublicChrome active="faculties" role={actor?.role || null}>
-        <main dir="rtl" className="p-8 text-center text-error">
-          تعذر تحميل دليل الكليات. يرجى المحاولة مرة أخرى.
-        </main>
-      </PublicChrome>
+      <main dir="rtl" className="p-8 text-center text-error">
+        تعذر تحميل دليل الكليات. يرجى المحاولة مرة أخرى.
+      </main>
     );
   }
 
@@ -63,8 +58,7 @@ export default async function FacultiesPage({
   );
 
   return (
-    <PublicChrome active="faculties" role={actor?.role || null}>
-      <main dir="rtl" className="min-h-screen bg-surface-page py-10">
+    <main dir="rtl" className="min-h-screen bg-surface-page py-10">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
@@ -122,6 +116,5 @@ export default async function FacultiesPage({
           )}
         </div>
       </main>
-    </PublicChrome>
   );
 }

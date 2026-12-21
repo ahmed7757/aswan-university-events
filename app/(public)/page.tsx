@@ -1,9 +1,7 @@
 import Image from "next/image"
 import Link from "next/link"
-import PublicChrome from "@/features/public/ui/PublicChrome"
 import { prisma } from "@/lib/prisma"
 import { publicEventSelect } from "@/features/events/lib/event-query"
-import { getActor } from "@/server/auth/actor"
 import { buildPublicDomainBreakdown, publicHomeDomains, publicHomeEventOrderBy, publicHomeEventWhere } from "@/server/public-home"
 import { formatCairoDate, getCairoDayRange } from "@/lib/dates"
 import { facultyIcon } from "@/features/faculties/presentation"
@@ -25,13 +23,12 @@ async function getHomeData() {
 }
 
 export default async function HomePage() {
-  const actor = await getActor()
   let data: Awaited<ReturnType<typeof getHomeData>> | null = null
   try { data = await getHomeData() } catch (error) { console.error("Failed to load homepage data:", error) }
   const previewFaculties = (data?.faculties || []).slice(0, 6)
   const events = data?.events || []
 
-  return <PublicChrome active="home" role={actor?.role || null}>
+  return (
     <main dir="rtl" className="min-w-0 bg-surface-page">
       <section id="search-section" className="border-b border-border-subtle bg-gradient-to-b from-home-hero-start/70 via-home-hero-mid/40 to-surface-page py-12 lg:py-16"><div className="mx-auto w-full max-w-[1320px] px-4 sm:px-6 lg:px-8"><div className="max-w-3xl"><h1 className="text-3xl font-bold leading-tight text-on-surface sm:text-4xl lg:text-5xl">فعاليات جامعة أسوان</h1><p className="mt-4 text-base leading-7 text-text-secondary">تصفح الفعاليات المنشورة وابحث حسب العنوان أو الملخص.</p></div><form action="/events" method="get" className="mt-8 flex flex-col gap-3 rounded-2xl border border-border-default bg-surface-card p-4 shadow-sm sm:flex-row"><label htmlFor="homepage-search" className="sr-only">ابحث في الفعاليات</label><input id="homepage-search" name="q" type="search" placeholder="ابحث في العنوان أو الملخص" className="h-12 min-h-11 w-full min-w-0 flex-1 rounded-xl border border-border-default bg-surface-page px-4 py-3 text-sm text-on-surface outline-none placeholder:text-text-secondary focus:border-primary focus:ring-2 focus:ring-primary/20 sm:w-auto" /><button type="submit" className="h-12 rounded-xl bg-primary-container px-6 font-semibold text-white focus:outline-none focus:ring-2 focus:ring-primary">بحث</button><Link href="/events" className="inline-flex h-12 items-center justify-center rounded-xl border border-border-default px-5 text-sm font-semibold text-on-surface focus:outline-none focus:ring-2 focus:ring-primary">كل الفعاليات</Link></form></div></section>
 
@@ -43,5 +40,5 @@ export default async function HomePage() {
 
       <section className="py-12" aria-labelledby="domain-breakdown-title"><div className="mx-auto w-full max-w-[1320px] px-4 sm:px-6 lg:px-8"><h2 id="domain-breakdown-title" className="text-2xl font-bold text-on-surface">الفعاليات حسب المجال</h2><p className="mb-6 mt-2 text-sm text-text-secondary">توزيع الفعاليات المنشورة على المجالات</p>{data?.domainBreakdown.every((domain) => domain.count === 0) ? <div className="rounded-xl border border-border-default bg-surface-card p-8 text-center text-text-secondary">لا توجد فعاليات منشورة لعرض توزيعها حسب المجال.</div> : <div className="space-y-4 rounded-xl border border-border-default bg-surface-card p-5">{data?.domainBreakdown.map((domain) => <div key={domain.slug} className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-2 text-sm sm:grid-cols-[7rem_1fr_auto] sm:items-center sm:gap-3"><div dir="rtl" className="col-span-2 flex w-full flex-row items-center justify-between sm:contents"><span className="truncate font-semibold text-on-surface">{domain.name}</span><span className="min-w-20 text-left text-text-secondary sm:col-start-3">{domain.count} <span className="sr-only sm:not-sr-only">({domain.percentage}٪)</span></span></div><div className="col-span-2 row-start-2 h-2 w-full overflow-hidden rounded-full bg-surface-subtle sm:col-span-1 sm:col-start-2 sm:row-start-1 sm:h-3" aria-hidden="true"><div className="h-full rounded-full bg-primary-container" style={{ width: `${domain.percentage}%` }} /></div></div>)}</div>}</div></section>
     </main>
-  </PublicChrome>
+  )
 }

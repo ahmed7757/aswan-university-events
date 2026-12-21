@@ -3,8 +3,6 @@ import Link from 'next/link'
 import { prisma } from '@/lib/prisma'
 import { publicEventSelect } from '@/features/events/lib/event-query'
 import { buildPublicEventOrderBy, buildPublicEventWhere, parsePublicEventFilters, resolvePublicEventFilters, PUBLIC_PAGE_SIZE } from '@/server/public-events/filters'
-import PublicChrome from '@/features/public/ui/PublicChrome'
-import { getActor } from '@/server/auth/actor'
 import PublicEventFilterControls from '@/features/public/ui/PublicEventFilterControls'
 import { formatCairoDate } from '@/lib/dates'
 
@@ -29,7 +27,6 @@ function pageHref(filters: ReturnType<typeof parsePublicEventFilters>, page: num
 }
 
 export default async function EventsListing({ searchParams }: { searchParams: Promise<SearchParams> }) {
-  const actor = await getActor()
   const params = toParams(await searchParams)
   const requestedFilters = parsePublicEventFilters(params)
   const scopeExplicit = params.has('scope')
@@ -54,7 +51,7 @@ export default async function EventsListing({ searchParams }: { searchParams: Pr
   })()
 
   if (!result.ok) {
-    return <PublicChrome active="events" role={actor?.role || null}><main dir="rtl" className="p-8 text-center text-error">تعذر تحميل الفعاليات. يرجى المحاولة مرة أخرى.</main></PublicChrome>
+    return <main dir="rtl" className="p-8 text-center text-error">تعذر تحميل الفعاليات. يرجى المحاولة مرة أخرى.</main>
   }
 
   let [events, totalCount] = result.data
@@ -75,7 +72,7 @@ export default async function EventsListing({ searchParams }: { searchParams: Pr
   const totalPages = Math.ceil(totalCount / PUBLIC_PAGE_SIZE)
 
   return (
-    <PublicChrome active="events" role={actor?.role || null}><main dir="rtl" className="py-8">
+    <main dir="rtl" className="py-8">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-8 flex flex-col items-center justify-between gap-4 sm:flex-row"><div><h1 className="text-3xl font-bold text-on-surface">دليل الفعاليات</h1><p className="text-text-secondary text-sm">تصفح الفعاليات وابحث حسب الكلية أو المجال</p></div><Link href="/" className="rounded-lg border border-border-default px-3 py-1.5 text-sm text-text-secondary">الرئيسية</Link></div>
         <form method="get" className="mb-6 rounded-xl border border-border-default bg-surface-card p-5">
@@ -88,6 +85,6 @@ export default async function EventsListing({ searchParams }: { searchParams: Pr
         {events.length === 0 ? <div className="rounded-xl border border-border-default bg-surface-card py-12 text-center text-text-secondary"><h2 className="font-bold">لا توجد فعاليات مطابقة</h2><p className="mt-2 text-sm">لم نعثر على فعالية بهذه الشروط. جرّب تغيير الفلاتر أو <Link className="text-primary underline" href="/events">مسحها وعرض الكل</Link>.</p></div> : <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">{events.map((event) => <Link key={event.id} href={`/events/${event.slug}`} className="group overflow-hidden rounded-xl border border-border-default bg-surface-card transition-all hover:border-primary/40 hover:shadow-lg"><Image src={event.coverImageUrl} alt={event.title} width={400} height={225} className="object-cover transition-transform duration-500 group-hover:scale-105" /><div className="p-5"><div className="mb-3 text-sm font-semibold text-primary">{formatCairoDate(event.startAt)}</div><h2 className="mb-2 line-clamp-2 font-bold text-on-surface group-hover:text-primary">{event.title}</h2><p className="mb-3 line-clamp-2 text-sm text-text-secondary">{event.summary}</p><div className="text-sm text-text-secondary">{event.faculty?.name || 'كلية'}</div></div></Link>)}</div>}
         {totalPages > 1 && <nav className="mt-8 flex justify-center gap-2" aria-label="صفحات الفعاليات">{filters.page > 1 && <Link className="rounded-lg border border-border-default px-4 py-2" href={pageHref(filters, filters.page - 1)}>السابق</Link>}<span className="px-4 py-2 text-sm text-text-secondary">صفحة {filters.page} من {totalPages}</span>{filters.page < totalPages && <Link className="rounded-lg border border-border-default px-4 py-2" href={pageHref(filters, filters.page + 1)}>التالي</Link>}</nav>}
       </div>
-    </main></PublicChrome>
+    </main>
   )
 }
