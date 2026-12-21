@@ -7,6 +7,12 @@ declare const afterEach: any
 
 jest.mock('server-only', () => ({}))
 jest.mock('@/features/auth/lib/auth', () => ({ auth: jest.fn() }))
+jest.mock('@/server/uploads/cover-receipt', () => ({
+  createCoverReceipt: jest.fn(),
+  isCoverReceiptConfigured: jest.fn(() => true),
+  verifyCoverReceipt: jest.fn(),
+}))
+jest.mock('@/server/uploads/cloudinary', () => ({ uploadCover: jest.fn() }))
 jest.mock('@/lib/prisma', () => ({
   prisma: {
     user: { findUnique: jest.fn() },
@@ -33,10 +39,19 @@ import { GET as eventOptions } from '@/../app/api/admin/event-options/route'
 import { POST as approve } from '@/../app/api/admin/events/[id]/approve/route'
 import { POST as reject } from '@/../app/api/admin/events/[id]/reject/route'
 import { POST as submit } from '@/../app/api/admin/events/[id]/submit/route'
+import { POST as uploadCoverRoute } from '@/../app/api/admin/uploads/cover/route'
+import { GET as adminEvents, POST as createEvent } from '@/../app/api/admin/events/route'
+import {
+  GET as adminEvent,
+  PATCH as updateEvent,
+  DELETE as deleteEvent,
+} from '@/../app/api/admin/events/[id]/route'
+import { uploadCover } from '@/server/uploads/cloudinary'
 
 const mockedAuth = auth as any
 const mockedUser = prisma.user.findUnique as any
 const mockedPrisma = prisma as any
+const mockedUploadCover = uploadCover as any
 
 const accounts = {
   facultyA: { id: 'faculty-officer-a', email: 'a@example.test', name: 'Faculty A', role: 'FACULTY_OFFICER', facultyId: 'faculty-a', isActive: true },
@@ -228,5 +243,102 @@ describe('admin handlers keep identical responses and permission decisions', () 
     expect(response.status).toBe(403)
     expect(response.headers.get('cache-control')).toBe('private, no-store')
     expect(await response.json()).toEqual({ error: { code: 'FORBIDDEN', message: 'غير مسموح' } })
+  })
+})
+
+describe('remaining admin handler error paths', () => {
+  it('returns 502 UPLOAD_FAILED with the no-store header when the cover upload fails', async () => {
+    useAccount(accounts.facultyA)
+    mockedUploadCover.mockRejectedValue(new Error('storage unavailable'))
+    const png = new File(
+      [new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])],
+      'cover.png',
+      { type: 'image/png' },
+    )
+    const formData = new FormData()
+    formData.append('file', png)
+
+    const response = await uploadCoverRoute({ formData: async () => formData } as any)
+
+    expect(response.status).toBe(502)
+    expect(response.headers.get('cache-control')).toBe('no-store')
+    expect(await response.json()).toEqual({
+      error: { code: 'UPLOAD_FAILED', message: 'تعذر رفع الصورة' },
+    })
+    expect(consoleError).toHaveBeenCalledWith('Error uploading cover:', expect.any(Error))
+  })
+
+  it('rethrows a prerender interruption from admin events POST instead of responding', async () => {
+    useAccount(accounts.facultyA)
+    const interruption = Object.assign(new Error('bail out of prerendering'), {
+      digest: 'NEXT_PRERENDER_INTERRUPTED',
+    })
+
+    await expect(
+      createEvent({ json: async () => { throw interruption } } as any),
+    ).rejects.toThrow(interruption)
+  })
+
+  it('rethrows a prerender interruption from admin events GET instead of responding', async () => {
+    useAccount(accounts.platform)
+    const interruption = Object.assign(new Error('bail out of prerendering'), {
+      digest: 'NEXT_PRERENDER_INTERRUPTED',
+    })
+    mockedPrisma.event.findMany.mockRejectedValue(interruption)
+    mockedPrisma.event.count.mockResolvedValue(0)
+
+    await expect(
+      adminEvents({ nextUrl: new URL('http://localhost/api/admin/events') } as any),
+    ).rejects.toThrow(interruption)
+  })
+
+  it('returns 401 UNAUTHORIZED with private headers and no database call for admin event GET', async () => {
+    mockedAuth.mockResolvedValue(null)
+
+    const response = await adminEvent({} as any, params('event-a'))
+
+    expect(response.status).toBe(401)
+    expect(response.headers.get('cache-control')).toBe('private, no-store')
+    expect(await response.json()).toEqual({
+      error: { code: 'UNAUTHORIZED', message: 'غير مصرح' },
+    })
+    expect(mockedPrisma.event.findFirst).not.toHaveBeenCalled()
+  })
+
+  it('returns 400 VALIDATION_ERROR with the empty-string field path for admin event PATCH', async () => {
+    useAccount(accounts.facultyA)
+    mockedPrisma.event.findFirst.mockResolvedValue({
+      id: 'event-a',
+      facultyId: 'faculty-a',
+      categoryId: 'category-a',
+      status: 'DRAFT',
+    })
+
+    const response = await updateEvent(
+      { json: async () => 'not-an-object' } as any,
+      params('event-a'),
+    )
+
+    expect(response.status).toBe(400)
+    expect(response.headers.get('cache-control')).toBe('private, no-store')
+    const body = await response.json()
+    expect(body.error.code).toBe('VALIDATION_ERROR')
+    expect(body.error.message).toBe('Invalid event data')
+    expect(Object.keys(body.error.fields)).toEqual([''])
+    expect(mockedPrisma.event.updateMany).not.toHaveBeenCalled()
+  })
+
+  it('returns its own 500 body with private headers for an unexpected admin event DELETE failure', async () => {
+    useAccount(accounts.facultyA)
+    mockedPrisma.event.findFirst.mockRejectedValue(new Error('database unavailable'))
+
+    const response = await deleteEvent({} as any, params('event-a'))
+
+    expect(response.status).toBe(500)
+    expect(response.headers.get('cache-control')).toBe('private, no-store')
+    expect(await response.json()).toEqual({
+      error: { code: 'INTERNAL_SERVER_ERROR', message: 'Failed to delete event' },
+    })
+    expect(consoleError).toHaveBeenCalledWith('Error deleting event:', expect.any(Error))
   })
 })
