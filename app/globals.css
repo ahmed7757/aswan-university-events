@@ -53,7 +53,7 @@
 /* Custom base styles */
 @layer base {
   html {
-    font-family: 'IBM Plex Sans Arabic', 'Cairo', sans-serif;
+    font-family: var(--font-plex-arabic), var(--font-cairo), sans-serif;
     direction: rtl;
     text-align: right;
   }
@@ -61,13 +61,13 @@
   body {
     background-color: #FAF9F6;
     color: #253438;
-    font-family: 'IBM Plex Sans Arabic', sans-serif;
+    font-family: var(--font-plex-arabic), sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Cairo', 'IBM Plex Sans Arabic', sans-serif;
+    font-family: var(--font-cairo), var(--font-plex-arabic), sans-serif;
     font-weight: 700;
     color: #253438;
     line-height: 1.2;
@@ -79,7 +79,7 @@
 @layer components {
   .navbar-brand-title {
     @apply truncate text-sm font-bold leading-normal text-brand-deep-teal sm:text-xl;
-    font-family: 'IBM Plex Sans Arabic', 'Cairo', sans-serif;
+    font-family: var(--font-plex-arabic), var(--font-cairo), sans-serif;
   }
 
   .navbar-brand-title__secondary {
@@ -208,13 +208,6 @@
   }
 
   /* Material symbols */
-  .material-symbols-outlined {
-    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-    display: inline-block;
-    vertical-align: middle;
-    line-height: 1;
-  }
-
   /* Custom scrollbar */
   .scrollbar-none {
     -ms-overflow-style: none;

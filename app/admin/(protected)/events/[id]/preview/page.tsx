@@ -9,6 +9,8 @@ import { cn } from "@/lib/utils";
 import type { Event } from "@/features/events/types/event.types";
 import { getEventStatusLabel } from "@/features/events/lib/status-labels";
 import { EventDetailSkeleton } from "@/features/loading/ui/skeletons";
+import { ArrowLeft, ArrowRight, CalendarCheck, CalendarDays, ExternalLink, Landmark, MapPin, Pencil, Video } from 'lucide-react'
+import Icon from '@/features/ui/Icon'
 
 
 export default function EventPreviewPage() {
@@ -74,9 +76,7 @@ export default function EventPreviewPage() {
             href="/admin/events"
             className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-primary-container text-white font-semibold hover:bg-brand-primary-hover transition-colors"
           >
-            <span className="material-symbols-outlined text-[20px]">
-              arrow_back
-            </span>
+            <Icon icon={ArrowLeft} size={20} />
             العودة إلى القائمة
           </Link>
         </div>
@@ -101,9 +101,7 @@ export default function EventPreviewPage() {
           href="/admin/events"
           className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-text-secondary hover:text-primary"
         >
-          <span className="material-symbols-outlined text-[18px]">
-            arrow_forward
-          </span>
+          <Icon icon={ArrowRight} size={18} />
           العودة إلى الأحداث
         </Link>
       </div>
@@ -129,9 +127,7 @@ export default function EventPreviewPage() {
                 {status}
               </span>
               <div className="absolute bottom-4 right-4 flex items-center gap-2 text-white font-label-sm text-label-sm bg-black/40 backdrop-blur-md px-3 py-1.5 rounded-md">
-                <span className="material-symbols-outlined text-[16px] text-tertiary-fixed-dim">
-                  event
-                </span>
+                <Icon icon={CalendarDays} size={16} className="text-tertiary-fixed-dim" />
                 <span>
                   {formatDateForDisplay(event.startAt)} -{" "}
                   {formatDateForDisplay(event.endAt)}
@@ -141,9 +137,7 @@ export default function EventPreviewPage() {
             <div className="p-6 sm:p-8">
               <div className="flex flex-wrap items-center gap-2.5 mb-4">
                 <span className="inline-flex items-center gap-1.5 text-primary text-xs font-semibold bg-surface-subtle px-3 py-1.5 rounded-lg border border-border-default">
-                  <span className="material-symbols-outlined text-[17px]">
-                    account_balance
-                  </span>
+                  <Icon icon={Landmark} size={17} />
                   <span>{event.faculty?.name}</span>
                 </span>
               </div>
@@ -156,9 +150,7 @@ export default function EventPreviewPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 py-4 border-y border-border-subtle mb-6">
                 <div className="flex items-start gap-3">
                   <div className="w-10 h-10 rounded-xl bg-surface-subtle border border-border-default flex items-center justify-center text-primary shrink-0">
-                    <span className="material-symbols-outlined text-[20px]">
-                      calendar_month
-                    </span>
+                    <Icon icon={CalendarDays} size={20} />
                   </div>
                   <div>
                     <span className="font-label-sm text-xs text-text-secondary block">
@@ -175,11 +167,7 @@ export default function EventPreviewPage() {
                 </div>
                 <div className="flex items-start gap-3">
                   <div className="w-10 h-10 rounded-xl bg-surface-subtle border border-border-default flex items-center justify-center text-primary shrink-0">
-                    <span className="material-symbols-outlined text-[20px]">
-                      {event.format === "IN_PERSON"
-                        ? "location_on"
-                        : "video_call"}
-                    </span>
+                    <Icon icon={event.format === "IN_PERSON" ? MapPin : Video} size={20} />
                   </div>
                   <div>
                     <span className="font-label-sm text-xs text-text-secondary block">
@@ -205,9 +193,7 @@ export default function EventPreviewPage() {
                     rel="noopener noreferrer"
                     className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-primary-container hover:bg-brand-primary-hover text-white text-sm font-semibold shadow-sm transition-all duration-150 active:scale-98"
                   >
-                    <span className="material-symbols-outlined text-[20px]">
-                      event_available
-                    </span>
+                    <Icon icon={CalendarCheck} size={20} />
                     <span>التسجيل في الفعالية</span>
                   </a>
                 )}
@@ -218,9 +204,7 @@ export default function EventPreviewPage() {
                     rel="noopener noreferrer"
                     className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-surface-subtle border border-border-default text-text-secondary hover:bg-primary/10 hover:text-primary hover:border-primary/50 text-sm font-medium transition-all"
                   >
-                    <span className="material-symbols-outlined text-[20px]">
-                      video_call
-                    </span>
+                    <Icon icon={Video} size={20} />
                     <span>انضم للاجتماع</span>
                   </a>
                 )}
@@ -286,9 +270,7 @@ export default function EventPreviewPage() {
                 href={`/admin/events/${event.id}/edit`}
                 className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-primary-container hover:bg-brand-primary-hover text-white text-sm font-semibold shadow-sm transition-all duration-150 active:scale-95"
               >
-                <span className="material-symbols-outlined text-[20px]">
-                  edit
-                </span>
+                <Icon icon={Pencil} size={20} />
                 <span>تعديل الفعالية</span>
               </Link>
             )}
@@ -299,9 +281,7 @@ export default function EventPreviewPage() {
                 rel="noopener noreferrer"
                 className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-surface-subtle border border-border-default text-text-secondary hover:bg-primary/10 hover:text-primary hover:border-primary/50 text-sm font-medium transition-all"
               >
-                <span className="material-symbols-outlined text-[20px]">
-                  open_in_new
-                </span>
+                <Icon icon={ExternalLink} size={20} />
                 <span>عرض في الموقع العام</span>
               </Link>
             ) : (

@@ -11,6 +11,8 @@ import { cn } from "@/lib/utils"
 import { eventCreateSchema, type EventFormData } from "@/lib/validation/schemas"
 import { useUIStore } from "@/store/ui/ui.store"
 import { EventFormSkeleton } from "@/features/loading/ui/skeletons"
+import { CircleAlert, CloudUpload, Save, X } from 'lucide-react'
+import Icon from '@/features/ui/Icon'
 
 
 export default function EditEventPage() {
@@ -392,7 +394,7 @@ export default function EditEventPage() {
                     </>
                   ) : (
                     <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-center p-4">
-                      <span className="material-symbols-outlined text-4xl text-text-secondary">cloud_upload</span>
+                      <Icon icon={CloudUpload} size={36} className="text-text-secondary" />
                       <span className="text-sm text-text-secondary">لا يوجد غلاف متاح</span>
                     </div>
                   )}
@@ -434,7 +436,7 @@ export default function EditEventPage() {
             {(errors.startAt || errors.endAt) && (
               <div className="bg-error-container/50 border border-error/20 rounded-lg p-3">
                 <p className="text-sm text-error">
-                  <span className="material-symbols-outlined text-[16px] inline-block align-middle">error</span>
+                  <Icon icon={CircleAlert} size={16} className="inline-block align-middle" />
                   تأكد من أن تاريخ الانتهاء بعد تاريخ البدء
                 </p>
               </div>
@@ -446,7 +448,7 @@ export default function EditEventPage() {
                 href="/admin/events"
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-border-default text-text-secondary hover:bg-surface-subtle text-sm font-medium transition-colors"
               >
-                <span className="material-symbols-outlined text-[16px]">close</span>
+                <Icon icon={X} size={16} />
                 إلغاء
               </Link>
               <button
@@ -461,7 +463,7 @@ export default function EditEventPage() {
                   </>
                 ) : (
                   <>
-                    <span className="material-symbols-outlined text-[18px]">save</span>
+                    <Icon icon={Save} size={18} />
                     حفظ التغييرات
                   </>
                 )}

@@ -1,5 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { ArrowRight } from 'lucide-react'
+import Icon from '@/features/ui/Icon'
 
 type PageHeadingProps = {
   title: string;
@@ -17,7 +19,7 @@ export function PageHeading({ title, description, action, back = false }: PageHe
             href="/admin/events"
             className="mb-3 inline-flex items-center gap-1 text-sm font-medium text-text-secondary hover:text-primary"
           >
-            <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+            <Icon icon={ArrowRight} size={18} />
             العودة إلى الأحداث
           </Link>
         )}

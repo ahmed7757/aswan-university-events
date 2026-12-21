@@ -17,6 +17,8 @@ import {
   DataTableSkeleton,
   ADMIN_EVENT_TABLE_COLUMNS,
 } from "@/features/loading/ui/skeletons";
+import { Calendar, CalendarDays, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, Eye, Pencil, Trash2 } from 'lucide-react'
+import Icon from '@/features/ui/Icon'
 
 
 export default function AdminDashboard() {
@@ -130,9 +132,7 @@ export default function AdminDashboard() {
           <div className="bg-white rounded-xl border border-border-default p-6 shadow-sm hover:shadow-lg transition-all duration-200">
             <div className="flex items-start gap-3">
               <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                <span className="material-symbols-outlined text-[24px]">
-                  event
-                </span>
+                <Icon icon={CalendarDays} size={24} />
               </div>
               <div>
                 <p className="text-text-secondary text-sm">إجمالي الفعاليات</p>
@@ -147,9 +147,7 @@ export default function AdminDashboard() {
           <div className="bg-white rounded-xl border border-border-default p-6 shadow-sm hover:shadow-lg transition-all duration-200">
             <div className="flex items-start gap-3">
               <div className="w-10 h-10 rounded-lg bg-state-success/10 flex items-center justify-center">
-                <span className="material-symbols-outlined text-[24px]">
-                  check_circle
-                </span>
+                <Icon icon={CircleCheck} size={24} />
               </div>
               <div>
                 <p className="text-text-secondary text-sm">
@@ -166,9 +164,7 @@ export default function AdminDashboard() {
           <div className="bg-white rounded-xl border border-border-default p-6 shadow-sm hover:shadow-lg transition-all duration-200">
             <div className="flex items-start gap-3">
               <div className="w-10 h-10 rounded-lg bg-state-warning/10 flex items-center justify-center">
-                <span className="material-symbols-outlined text-[24px]">
-                  error
-                </span>
+                <Icon icon={CircleAlert} size={24} />
               </div>
               <div>
                 <p className="text-text-secondary text-sm">الفعاليات المسودة</p>
@@ -183,9 +179,7 @@ export default function AdminDashboard() {
           <div className="bg-white rounded-xl border border-border-default p-6 shadow-sm hover:shadow-lg transition-all duration-200">
             <div className="flex items-start gap-3">
               <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                <span className="material-symbols-outlined text-[24px]">
-                  calendar_today
-                </span>
+                <Icon icon={Calendar} size={24} />
               </div>
               <div>
                 <p className="text-text-secondary text-sm">الفعاليات اليوم</p>
@@ -269,9 +263,7 @@ export default function AdminDashboard() {
                             href={`/admin/events/${event.id}/preview`}
                             className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-border-default text-text-secondary hover:bg-surface-subtle text-sm font-medium transition-colors"
                           >
-                            <span className="material-symbols-outlined text-[16px]">
-                              visibility
-                            </span>
+                            <Icon icon={Eye} size={16} />
                             معاينة
                           </Link>
                           {event.status === "DRAFT" && (
@@ -279,9 +271,7 @@ export default function AdminDashboard() {
                               href={`/admin/events/${event.id}/edit`}
                               className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-primary-container text-white text-sm font-medium transition-colors hover:bg-brand-primary-hover"
                             >
-                              <span className="material-symbols-outlined text-[16px]">
-                                edit
-                              </span>
+                              <Icon icon={Pencil} size={16} />
                               تعديل
                             </Link>
                           )}
@@ -292,9 +282,7 @@ export default function AdminDashboard() {
                               onClick={() => void handleDeleteEvent(event)}
                               className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-error text-error hover:bg-error-container/10 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60"
                             >
-                            <span className="material-symbols-outlined text-[16px]">
-                              delete
-                            </span>
+                            <Icon icon={Trash2} size={16} />
                               {deletePendingId === event.id ? "جاري الحذف..." : "حذف"}
                             </button>
                           )}
@@ -314,11 +302,10 @@ export default function AdminDashboard() {
               {pagination.page > 1 && (
                 <button
                   onClick={() => fetchEvents(pagination.page - 1)}
+                  aria-label="الصفحة السابقة"
                   className="px-4 py-2 rounded-lg border border-border-default text-text-secondary hover:bg-surface-subtle transition-colors"
                 >
-                  <span className="material-symbols-outlined">
-                    chevron_right
-                  </span>
+                  <Icon icon={ChevronRight} size={16} />
                 </button>
               )}
               <span className="px-4 text-sm text-text-secondary">
@@ -327,11 +314,10 @@ export default function AdminDashboard() {
               {pagination.page < pagination.totalPages && (
                 <button
                   onClick={() => fetchEvents(pagination.page + 1)}
+                  aria-label="الصفحة التالية"
                   className="px-4 py-2 rounded-lg border border-border-default text-text-secondary hover:bg-surface-subtle transition-colors"
                 >
-                  <span className="material-symbols-outlined">
-                    chevron_left
-                  </span>
+                  <Icon icon={ChevronLeft} size={16} />
                 </button>
               )}
             </div>

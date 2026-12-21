@@ -9,6 +9,8 @@ import {
   publicNavigation,
   type PublicRole,
 } from "@/features/public/navigation";
+import { Menu, X } from 'lucide-react'
+import Icon from '@/features/ui/Icon'
 
 export default function PublicChrome({
   children,
@@ -87,9 +89,7 @@ export default function PublicChrome({
             aria-expanded={open}
             onClick={() => setOpen((value) => !value)}
           >
-            <span className="material-symbols-outlined">
-              {open ? "close" : "menu"}
-            </span>
+            <Icon icon={open ? X : Menu} size={16} />
           </button>
           <nav
             className="hidden items-center gap-6 md:flex"

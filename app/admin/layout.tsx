@@ -7,6 +7,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { useAuthStore } from "@/store/auth/auth.store";
 import { AdminShellSkeleton } from "@/features/loading/ui/skeletons";
+import { CalendarDays, ChevronDown, CircleUserRound, ClipboardCheck, Globe, LayoutDashboard, Menu, UserCog, X } from 'lucide-react'
+import Icon from '@/features/ui/Icon'
 
 
 function AdminLayoutContent({ children }: { children: ReactNode }) {
@@ -76,9 +78,7 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
                 aria-label="فتح القائمة"
                 aria-expanded={mobileMenuOpen}
               >
-                <span className="material-symbols-outlined text-[24px]">
-                  {mobileMenuOpen ? "close" : "menu"}
-                </span>
+                <Icon icon={mobileMenuOpen ? X : Menu} size={24} />
               </button>
               <Link
                 href="/"
@@ -146,9 +146,7 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
                   className="inline-flex items-center gap-2 rounded-lg border border-border-default bg-surface-card px-3 py-2 text-sm font-medium text-on-surface"
                   aria-expanded={accountMenuOpen}
                 >
-                  <span className="material-symbols-outlined text-[20px]">
-                    account_circle
-                  </span>
+                  <Icon icon={CircleUserRound} size={20} />
                   <span className="hidden sm:inline">
                     {{
                       PLATFORM_ADMIN: "مدير المنصة",
@@ -156,9 +154,7 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
                       FACULTY_OFFICER: "مسؤول كلية",
                     }[session.user?.role || ""] || "الحساب"}
                   </span>
-                  <span className="material-symbols-outlined text-[16px]">
-                    expand_more
-                  </span>
+                  <Icon icon={ChevronDown} size={16} />
                 </button>
                 {accountMenuOpen && (
                   <div
@@ -191,9 +187,7 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
                 className="flex items-center gap-2 px-4 py-3 text-text-secondary hover:text-on-surface hover:bg-surface-page rounded-lg text-sm font-medium transition-colors"
                 onClick={() => setMobileMenuOpen(false)}
               >
-                <span className="material-symbols-outlined text-[20px] leading-none">
-                  dashboard
-                </span>
+                <Icon icon={LayoutDashboard} size={20} className="leading-none" />
                 لوحة التحكم
               </Link>
               <Link
@@ -201,9 +195,7 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
                 className="flex items-center gap-2 px-4 py-3 text-text-secondary hover:text-on-surface hover:bg-surface-page rounded-lg text-sm font-medium transition-colors"
                 onClick={() => setMobileMenuOpen(false)}
               >
-                <span className="material-symbols-outlined text-[20px] leading-none">
-                  event
-                </span>
+                <Icon icon={CalendarDays} size={20} className="leading-none" />
                 الأحداث
               </Link>
               <Link
@@ -211,9 +203,7 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
                 className="flex items-center gap-2 px-4 py-3 text-text-secondary hover:text-on-surface hover:bg-surface-page rounded-lg text-sm font-medium transition-colors"
                 onClick={() => setMobileMenuOpen(false)}
               >
-                <span className="material-symbols-outlined text-[20px] leading-none">
-                  language
-                </span>
+                <Icon icon={Globe} size={20} className="leading-none" />
                 الموقع العام
               </Link>
               {session.user?.role === "SECTOR_OFFICER" && (
@@ -222,9 +212,7 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
                   className="flex items-center gap-2 px-4 py-3 text-text-secondary hover:text-on-surface hover:bg-surface-page rounded-lg text-sm font-medium transition-colors"
                   onClick={() => setMobileMenuOpen(false)}
                 >
-                  <span className="material-symbols-outlined text-[20px] leading-none">
-                    fact_check
-                  </span>
+                  <Icon icon={ClipboardCheck} size={20} className="leading-none" />
                   المراجعة
                 </Link>
               )}
@@ -234,9 +222,7 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
                   className="flex items-center gap-2 px-4 py-3 text-text-secondary hover:text-on-surface hover:bg-surface-page rounded-lg text-sm font-medium transition-colors"
                   onClick={() => setMobileMenuOpen(false)}
                 >
-                  <span className="material-symbols-outlined text-[20px] leading-none">
-                    manage_accounts
-                  </span>
+                  <Icon icon={UserCog} size={20} className="leading-none" />
                   إدارة المستخدمين
                 </Link>
               )}
