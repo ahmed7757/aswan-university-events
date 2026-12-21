@@ -222,7 +222,7 @@ export async function PATCH(
       include: { faculty: true, category: true, images: true },
     })
 
-    revalidateTag('events', 'max')
+    revalidateTag('events', { expire: 0 })
     return NextResponse.json(updatedEvent, { headers: privateHeaders })
   } catch (error) {
     return handleAdminRouteError(error, {
@@ -311,7 +311,7 @@ export async function DELETE(
       )
     }
 
-    revalidateTag('events', 'max')
+    revalidateTag('events', { expire: 0 })
     return new NextResponse(null, { status: 204, headers: privateHeaders })
   } catch (error) {
     return handleAdminRouteError(error, {

@@ -46,7 +46,7 @@ export async function POST(
       )
     }
 
-    revalidateTag('events', 'max')
+    revalidateTag('events', { expire: 0 })
     return NextResponse.json(
       { success: true },
       { status: 200, headers: privateHeaders },

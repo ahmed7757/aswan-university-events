@@ -32,7 +32,7 @@ export async function POST(
       )
     }
 
-    revalidateTag('events', 'max')
+    revalidateTag('events', { expire: 0 })
     return NextResponse.json({ success: true }, { headers: privateHeaders })
   } catch (error) {
     return handleAdminRouteError(error, {

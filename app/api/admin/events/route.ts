@@ -96,7 +96,7 @@ export async function POST(request: NextRequest) {
       },
     })
 
-    revalidateTag('events', 'max')
+    revalidateTag('events', { expire: 0 })
     return NextResponse.json(event, { status: 201 })
   } catch (error) {
     return handleAdminRouteError(error, {
