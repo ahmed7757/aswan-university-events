@@ -8,6 +8,7 @@ import { formatDateForDisplay } from "@/lib/utils";
 import { getEventStatusLabel } from "@/features/events/lib/status-labels";
 import { PageHeading } from "@/features/admin/ui/PageHeading";
 import { EventThumbnail } from "@/features/admin/ui/EventThumbnail";
+import { DataTableSkeleton, ADMIN_EVENT_TABLE_COLUMNS } from "@/features/loading/ui/skeletons";
 
 export default function AdminEventsPage() {
   const { events, pagination, isLoading, error, fetchEvents } = useEventsStore();
@@ -91,7 +92,7 @@ export default function AdminEventsPage() {
 
         <section className="overflow-hidden rounded-2xl border border-border-default bg-white shadow-sm">
           {isLoading ? (
-            <div className="p-12 text-center text-text-secondary">جارٍ تحميل الأحداث...</div>
+            <DataTableSkeleton columns={ADMIN_EVENT_TABLE_COLUMNS} label="جارٍ تحميل الأحداث…" />
           ) : error ? (
             <div className="p-12 text-center text-error" role="alert">
               تعذر تحميل الأحداث. يرجى المحاولة مرة أخرى.

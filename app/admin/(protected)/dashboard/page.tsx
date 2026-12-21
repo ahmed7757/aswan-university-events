@@ -12,12 +12,18 @@ import {
 import { PageHeading } from "@/features/admin/ui/PageHeading";
 import { getEventStatusLabel } from "@/features/events/lib/status-labels";
 import { EventThumbnail } from "@/features/admin/ui/EventThumbnail";
+import {
+  DashboardSkeleton,
+  DataTableSkeleton,
+  ADMIN_EVENT_TABLE_COLUMNS,
+} from "@/features/loading/ui/skeletons";
 
 export default function AdminDashboard() {
   const { isAuthenticated, isLoading: authLoading } = useAuthStore();
   const {
     events,
     pagination,
+    isLoading: eventsLoading,
     fetchEvents: storeFetchEvents,
   } = useEventsStore();
   const [stats, setStats] = useState({
@@ -26,6 +32,9 @@ export default function AdminDashboard() {
     draft: 0,
     today: 0,
   });
+  // Only the first stats load shows the full dashboard skeleton; later
+  // refreshes (e.g. after deleting an event) update the numbers in place.
+  const [isStatsLoading, setIsStatsLoading] = useState(true);
   const [deletePendingId, setDeletePendingId] = useState<string | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
@@ -38,6 +47,8 @@ export default function AdminDashboard() {
       }
     } catch (error) {
       console.error("Failed to fetch stats:", error);
+    } finally {
+      setIsStatsLoading(false);
     }
   }, []);
 
@@ -80,12 +91,8 @@ export default function AdminDashboard() {
     }
   }, [fetchEvents, fetchStats, isAuthenticated]);
 
-  if (authLoading) {
-    return (
-      <div className="min-h-screen bg-surface-page text-on-surface flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
-      </div>
-    );
+  if (authLoading || (isAuthenticated && isStatsLoading)) {
+    return <DashboardSkeleton />;
   }
 
   if (!isAuthenticated) {
@@ -202,6 +209,13 @@ export default function AdminDashboard() {
           </div>
 
           {/* Events Table */}
+          {eventsLoading ? (
+            <DataTableSkeleton
+              columns={ADMIN_EVENT_TABLE_COLUMNS}
+              rows={5}
+              label="جارٍ تحميل الأحداث…"
+            />
+          ) : (
           <div className="overflow-x-auto">
             <table className="min-w-full table-fixed bg-white rounded-lg shadow-sm">
               <thead>
@@ -291,6 +305,7 @@ export default function AdminDashboard() {
               </tbody>
             </table>
           </div>
+          )}
 
           {/* Pagination */}
           {pagination && pagination.totalPages > 1 && (

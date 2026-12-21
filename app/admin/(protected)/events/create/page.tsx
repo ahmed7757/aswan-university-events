@@ -10,6 +10,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { cn } from "@/lib/utils"
 import { eventCreateSchema, type EventFormData } from "@/lib/validation/schemas"
 import { useUIStore } from "@/store/ui/ui.store"
+import { Skeleton } from "@/features/loading/ui/skeletons"
 
 export default function CreateEventPage() {
   const router = useRouter()
@@ -314,7 +315,13 @@ export default function CreateEventPage() {
                 {errors.categoryId && <p className="mt-1 text-sm text-error">{errors.categoryId.message}</p>}
               </div>
             </div>
-            {isLoadingOptions && <p className="text-sm text-text-secondary">جارٍ تحميل الكلية والفئات...</p>}
+            {isLoadingOptions && (
+              <div aria-busy="true" className="space-y-2">
+                <span role="status" className="sr-only">جارٍ تحميل الكلية والفئات…</span>
+                <Skeleton className="h-10 w-full rounded-lg" />
+                <Skeleton className="h-10 w-2/3 rounded-lg" />
+              </div>
+            )}
             {optionsError && <p className="text-sm text-error">{optionsError}</p>}
             {!isLoadingOptions && categories.length === 0 && !optionsError && (
               <p className="text-sm text-error">لا توجد فئات متاحة. لا يمكن حفظ الفعالية حالياً.</p>

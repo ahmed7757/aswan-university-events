@@ -8,6 +8,7 @@ import { formatDateForDisplay, calculateEventDuration } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 import type { Event } from "@/features/events/types/event.types";
 import { getEventStatusLabel } from "@/features/events/lib/status-labels";
+import { EventDetailSkeleton } from "@/features/loading/ui/skeletons";
 
 export default function EventPreviewPage() {
   const params = useParams();
@@ -55,11 +56,7 @@ export default function EventPreviewPage() {
   }, [eventId]);
 
   if (isLoading) {
-    return (
-      <div className="min-h-screen bg-surface-page flex items-center justify-center">
-        <p className="text-text-secondary">جارٍ تحميل الفعالية...</p>
-      </div>
-    );
+    return <EventDetailSkeleton />;
   }
 
   if (isUnavailable || !event) {
