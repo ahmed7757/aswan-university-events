@@ -32,6 +32,15 @@ export async function POST(
       )
     }
 
+    // Approve is the only write that changes the published public result
+    // set (PENDING -> PUBLISHED); reject/submit/create/PATCH/DELETE only
+    // touch PENDING/DRAFT events, so they do not invalidate. Blocking
+    // expiry so the event appears on the very next public request.
+    // Note: 'use cache' is in-memory per serverless instance by default,
+    // so on Vercel a fresh instance starts cold and revalidation only
+    // reaches warm instances; cold instances simply render fresh data,
+    // which is correct for this app's low write volume, so no custom
+    // cache handler is needed.
     revalidateTag('events', { expire: 0 })
     return NextResponse.json({ success: true }, { headers: privateHeaders })
   } catch (error) {

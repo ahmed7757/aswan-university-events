@@ -318,7 +318,8 @@ describe('create, submit, approve, publish flow on local fixtures', () => {
       }),
     } as any)
     expect(created.status).toBe(201)
-    expect(revalidateTag as any).toHaveBeenCalledWith('events', { expire: 0 })
+    // Create/submit only produce DRAFT/PENDING events: no invalidation yet.
+    expect(revalidateTag as any).not.toHaveBeenCalled()
     const event = store.events[0]
     expect(event.status).toBe('DRAFT')
 
@@ -342,6 +343,7 @@ describe('create, submit, approve, publish flow on local fixtures', () => {
       { params: Promise.resolve({ id: event.id }) },
     )
     expect(approved.status).toBe(200)
+    expect(revalidateTag as any).toHaveBeenCalledWith('events', { expire: 0 })
     expect(event.status).toBe('PUBLISHED')
     expect(event.publishedAt).toBeInstanceOf(Date)
 

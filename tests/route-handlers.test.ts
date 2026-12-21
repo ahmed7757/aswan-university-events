@@ -87,7 +87,8 @@ describe('admin event route handlers', () => {
     mockedEvent.updateMany.mockResolvedValue({ count: 1 })
     const response = await PATCH(jsonRequest({ title: 'Updated draft' }), params('event-a'))
     expect(response.status).toBe(200)
-    expect(mockedRevalidateTag).toHaveBeenCalledWith('events', { expire: 0 })
+    // PATCH only edits DRAFT/REJECTED events: no public cache invalidation.
+    expect(mockedRevalidateTag).not.toHaveBeenCalled()
     expect(mockedEvent.updateMany).toHaveBeenCalledWith(expect.objectContaining({
       where: { id: 'event-a', facultyId: 'faculty-a', status: { in: ['DRAFT', 'REJECTED'] } },
     }))
@@ -143,7 +144,7 @@ describe('admin event route handlers', () => {
     mockedTransaction.mockImplementationOnce(async (callback: any) => callback(transactionClient))
     const response = await DELETE({} as any, params('event-a'))
     expect(response.status).toBe(204)
-    expect(mockedRevalidateTag).toHaveBeenCalledWith('events', { expire: 0 })
+    expect(mockedRevalidateTag).not.toHaveBeenCalled()
     expect(transactionDelete).toHaveBeenCalledWith({ where: { id: 'event-a', facultyId: 'faculty-a', status: 'DRAFT' } })
 
     jest.clearAllMocks()
@@ -163,7 +164,7 @@ describe('admin event route handlers', () => {
     mockedEvent.updateMany.mockResolvedValue({ count: 1 })
     const response = await submit({} as any, params('event-a'))
     expect(response.status).toBe(200)
-    expect(mockedRevalidateTag).toHaveBeenCalledWith('events', { expire: 0 })
+    expect(mockedRevalidateTag).not.toHaveBeenCalled()
     expect(mockedEvent.updateMany).toHaveBeenCalledWith({
       where: { id: 'event-a', facultyId: 'faculty-a', status: 'DRAFT' },
       data: { status: 'PENDING', submittedAt: expect.any(Date) },
@@ -219,7 +220,7 @@ describe('review decision route handlers', () => {
     mockedEvent.updateMany.mockResolvedValue({ count: 1 })
     const response = await reject(jsonRequest({ reviewNote: 'Needs correction' }), params('event-a'))
     expect(response.status).toBe(200)
-    expect(mockedRevalidateTag).toHaveBeenCalledWith('events', { expire: 0 })
+    expect(mockedRevalidateTag).not.toHaveBeenCalled()
     expect(mockedEvent.updateMany).toHaveBeenCalledWith(expect.objectContaining({
       where: { id: 'event-a', status: 'PENDING' },
       data: expect.objectContaining({ status: 'REJECTED', reviewedById: 'sector-officer', reviewedAt: expect.any(Date) }),
