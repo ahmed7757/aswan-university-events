@@ -47,10 +47,12 @@ export function facultyEventsHref(slug: string) {
 
 // Derived from the groupBy selection used by the faculties loader, so the
 // shape cannot drift from what Prisma actually returns.
-export type PublishedFacultyCount = Prisma.GetEventGroupByPayload<{
-  by: ['facultyId']
-  _count: { facultyId: true }
-}>
+export type PublishedFacultyCount = Awaited<
+  Prisma.GetEventGroupByPayload<{
+    by: ['facultyId']
+    _count: { facultyId: true }
+  }>
+>[number]
 
 export function publishedCountForFaculty(facultyId: string, groupedCounts: PublishedFacultyCount[]) {
   return groupedCounts.find((item) => item.facultyId === facultyId)?._count.facultyId || 0
