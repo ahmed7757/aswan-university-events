@@ -115,6 +115,7 @@ export default function EventPreviewPage() {
                 src={event.coverImageUrl}
                 alt={event.title}
                 fill
+                sizes="(min-width: 1024px) 896px, (min-width: 640px) calc(100vw - 48px), calc(100vw - 32px)"
                 className="object-cover"
                 priority
               />
