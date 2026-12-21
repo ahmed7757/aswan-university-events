@@ -1,10 +1,9 @@
 import { requireActor } from "@/server/auth/actor";
 import { prisma } from "@/lib/prisma";
 import ReviewQueue from "./review-queue";
+import { loadReviewQueue } from "@/server/events/query";
 
 export const dynamic = "force-dynamic";
-
-const PAGE_SIZE = 10;
 
 export default async function ReviewPage() {
   let totalCount = 0;
@@ -21,22 +20,7 @@ export default async function ReviewPage() {
   try {
     await requireActor(["SECTOR_OFFICER"]);
 
-    const pendingWhere = { status: "PENDING" as const };
-    [totalCount, events] = await prisma.$transaction([
-      prisma.event.count({ where: pendingWhere }),
-      prisma.event.findMany({
-        where: pendingWhere,
-        orderBy: [{ submittedAt: "asc" }, { createdAt: "asc" }],
-        take: PAGE_SIZE,
-        select: {
-          id: true,
-          title: true,
-          submittedAt: true,
-          faculty: { select: { name: true } },
-          category: { select: { name: true } },
-        },
-      }),
-    ]);
+    ({ totalCount, events } = await loadReviewQueue(prisma));
   } catch (error) {
     forbidden =
       error instanceof Error && (error as { status?: number }).status === 403;

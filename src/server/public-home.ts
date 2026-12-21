@@ -1,11 +1,3 @@
-import type { Prisma } from '@prisma/client'
-
-export const publicHomeEventWhere: Prisma.EventWhereInput = { status: 'PUBLISHED' }
-export const publicHomeEventOrderBy: Prisma.EventOrderByWithRelationInput[] = [
-  { publishedAt: 'desc' },
-  { id: 'desc' },
-]
-
 export const publicHomeDomains = [
   { slug: 'health', name: 'صحي' },
   { slug: 'education', name: 'تعليمي' },

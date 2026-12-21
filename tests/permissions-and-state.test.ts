@@ -6,21 +6,22 @@ declare const describe: any
 declare const it: any
 declare const expect: any
 
+jest.mock('server-only', () => ({}))
 jest.mock('@/features/auth/lib/auth', () => ({ auth: jest.fn() }))
 jest.mock('@/lib/prisma', () => ({ prisma: { user: { findUnique: jest.fn(), findMany: jest.fn() }, event: { updateMany: jest.fn() } } }))
 
 import { auth } from '@/features/auth/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { AuthError, getActor, requireActor, facultyScope } from '@/server/auth/actor'
-import { buildEventWhere } from '@/features/events/lib/event-query'
+import { buildEventWhere, buildPublicEventWhere, publicHomeEventOrderBy, publicHomeEventWhere } from '@/server/events/query'
 import {
   applyReviewDecision,
   approveEventSchema,
   rejectEventSchema,
 } from '@/server/events/review-decision'
 import { getStaffDirectory, staffDirectorySelect } from '@/server/users/staff-directory'
-import { buildPublicEventWhere, parsePublicEventFilters, resolvePublicEventFilters } from '@/server/public-events/filters'
-import { buildPublicDomainBreakdown, formatBeneficiaryTotal, publicHomeEventOrderBy, publicHomeEventWhere } from '@/server/public-home'
+import { parsePublicEventFilters, resolvePublicEventFilters } from '@/server/public-events/filters'
+import { buildPublicDomainBreakdown, formatBeneficiaryTotal } from '@/server/public-home'
 import { formatCairoDateRange, loadPublishedEvent, loadRelatedPublishedEvents, resolvePublicEventSlug } from '@/server/public-events/detail'
 import { facultyEventsHref, matchesFacultySearch, orderFaculties, publishedCountForFaculty } from '@/features/faculties/presentation'
 import { isNavigationActive, isNavigationVisible, publicActiveKey, publicNavigation } from '@/features/public/navigation'

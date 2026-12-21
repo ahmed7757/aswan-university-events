@@ -1,8 +1,8 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { prisma } from '@/lib/prisma'
-import { publicEventSelect } from '@/features/events/lib/event-query'
-import { buildPublicEventOrderBy, buildPublicEventWhere, parsePublicEventFilters, resolvePublicEventFilters, PUBLIC_PAGE_SIZE } from '@/server/public-events/filters'
+import { loadPublicEventsListing } from '@/server/events/query'
+import { parsePublicEventFilters, PUBLIC_PAGE_SIZE } from '@/server/public-events/filters'
 import PublicEventFilterControls from '@/features/public/ui/PublicEventFilterControls'
 import { formatCairoDate } from '@/lib/dates'
 
@@ -30,19 +30,12 @@ export default async function EventsListing({ searchParams }: { searchParams: Pr
   const params = toParams(await searchParams)
   const requestedFilters = parsePublicEventFilters(params)
   const scopeExplicit = params.has('scope')
-  const now = new Date()
-  const where = buildPublicEventWhere(requestedFilters, now)
 
   const result = await (async () => {
     try {
       return {
         ok: true as const,
-        data: await prisma.$transaction([
-          prisma.event.findMany({ where, skip: (requestedFilters.page - 1) * PUBLIC_PAGE_SIZE, take: PUBLIC_PAGE_SIZE, orderBy: buildPublicEventOrderBy(requestedFilters), select: publicEventSelect }),
-          prisma.event.count({ where }),
-          prisma.faculty.findMany({ orderBy: { name: 'asc' }, select: { name: true, slug: true } }),
-          prisma.category.findMany({ orderBy: { name: 'asc' }, select: { name: true, slug: true } }),
-        ]),
+        data: await loadPublicEventsListing(prisma, requestedFilters, scopeExplicit),
       }
     } catch (error) {
       console.error('Failed to load public events:', error instanceof Error ? error.name : 'Unknown error')
@@ -54,21 +47,8 @@ export default async function EventsListing({ searchParams }: { searchParams: Pr
     return <main dir="rtl" className="p-8 text-center text-error">تعذر تحميل الفعاليات. يرجى المحاولة مرة أخرى.</main>
   }
 
-  let [events, totalCount] = result.data
-  const [, , faculties, categories] = result.data
-  const resolved = resolvePublicEventFilters(requestedFilters, totalCount, scopeExplicit)
-  const filters = resolved.filters
-  if (resolved.fellBackToAll) {
-    try {
-      const fallbackWhere = buildPublicEventWhere(filters, now)
-      ;[events, totalCount] = await prisma.$transaction([
-        prisma.event.findMany({ where: fallbackWhere, skip: 0, take: PUBLIC_PAGE_SIZE, orderBy: buildPublicEventOrderBy(filters), select: publicEventSelect }),
-        prisma.event.count({ where: fallbackWhere }),
-      ])
-    } catch (error) {
-      console.error('Failed to load fallback public events:', error instanceof Error ? error.name : 'Unknown error')
-    }
-  }
+  const { events, totalCount, faculties, categories, filters } = result.data
+  const resolved = { fellBackToAll: result.data.fellBackToAll }
   const totalPages = Math.ceil(totalCount / PUBLIC_PAGE_SIZE)
 
   return (
