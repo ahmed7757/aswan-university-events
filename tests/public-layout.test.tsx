@@ -4,6 +4,11 @@ declare const it: any
 declare const expect: any
 declare const beforeEach: any
 
+jest.mock('next/server', () => {
+  const actual = jest.requireActual('next/server')
+  return { ...actual, connection: jest.fn(async () => {}) }
+})
+
 jest.mock('@/features/auth/lib/auth', () => ({ auth: jest.fn() }))
 jest.mock('@/lib/prisma', () => ({
   prisma: { user: { findUnique: jest.fn() } },
