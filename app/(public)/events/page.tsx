@@ -8,6 +8,14 @@ import PublicEventFilterControls from '@/features/public/ui/PublicEventFilterCon
 import { formatCairoDate } from '@/lib/dates'
 import { Suspense } from 'react'
 import { EventsListingSkeleton } from '@/features/loading/ui/skeletons'
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = {
+  title: 'الفعاليات',
+  description: 'تصفح الفعاليات المنشورة في جامعة أسوان وابحث حسب العنوان أو الملخص.',
+  // Filters live in searchParams; the canonical stays the bare path.
+  alternates: { canonical: '/events' },
+}
 
 
 type SearchParams = Record<string, string | string[] | undefined>

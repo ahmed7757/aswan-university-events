@@ -275,6 +275,23 @@ export async function loadCachedFacultyDirectory() {
   return loadFacultyDirectory(prisma)
 }
 
+/**
+ * Cached sitemap entries (Phase 8A). Published-only via publishedOnlyWhere,
+ * so DRAFT/PENDING/REJECTED can never appear; approve's existing
+ * revalidateTag('events', { expire: 0 }) refreshes it. Callers handle
+ * database failures outside this cached scope so a failure is not cached.
+ */
+export async function loadCachedPublishedEventSitemap() {
+  'use cache'
+  cacheLife('hours')
+  cacheTag('events')
+  return prisma.event.findMany({
+    where: publishedOnlyWhere,
+    select: { slug: true, publishedAt: true },
+    orderBy: { publishedAt: 'desc' },
+  })
+}
+
 export const REVIEW_QUEUE_PAGE_SIZE = 10
 
 export async function loadReviewQueue(prisma: PrismaClient) {
