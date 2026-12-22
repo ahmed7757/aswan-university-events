@@ -129,19 +129,19 @@ export default function PublicChrome({
           >
             <Link
               href="/events"
-              className="hover:text-on-primary focus:outline-none focus:ring-2 focus:ring-white/70"
+              className="hover:text-on-primary focus:outline-none focus:ring-2 focus:ring-on-primary/70"
             >
               الفعاليات
             </Link>
             <Link
               href="/faculties"
-              className="hover:text-on-primary focus:outline-none focus:ring-2 focus:ring-white/70"
+              className="hover:text-on-primary focus:outline-none focus:ring-2 focus:ring-on-primary/70"
             >
               الكليات
             </Link>
             <Link
               href="/admin/login"
-              className="hover:text-on-primary focus:outline-none focus:ring-2 focus:ring-white/70"
+              className="hover:text-on-primary focus:outline-none focus:ring-2 focus:ring-on-primary/70"
             >
               دخول الموظفين
             </Link>
