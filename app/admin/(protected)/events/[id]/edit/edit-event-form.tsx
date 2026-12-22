@@ -23,7 +23,7 @@ interface EditEventFormProps {
     facultyId: string
     categoryId: string
     organizer?: string | null
-    format: EventFormData["format"]
+    format: string
     startAt: Date
     endAt: Date
     venue?: string | null
@@ -58,7 +58,7 @@ export function EditEventForm({ event, categories }: EditEventFormProps) {
       facultyId: event.facultyId,
       categoryId: event.categoryId,
       organizer: event.organizer || "",
-      format: event.format,
+      format: event.format as EventFormData["format"],
       startAt: event.startAt.toISOString().slice(0, 16),
       endAt: event.endAt.toISOString().slice(0, 16),
       venue: event.venue || "",
