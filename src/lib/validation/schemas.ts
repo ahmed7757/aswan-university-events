@@ -6,11 +6,6 @@ const optionalText = z.string().optional().transform(value => value === '' ? und
 
 const optionalUrl = z.union([z.string().url(), z.literal('')]).optional().transform(value => value === '' ? undefined : value)
 
-export const adminLoginSchema = z.object({
-  email: z.string().email(),
-  password: z.string().min(1, 'كلمة المرور مطلوبة'),
-})
-
 const eventCreateFields = z.object({
   title: z.string().min(1, 'العنوان مطلوب'),
   description: z.string().min(1, 'الوصف الكامل مطلوب'),
@@ -69,8 +64,6 @@ export const eventEditSchema = eventCreateFields
     registrationUrl: z.union([z.string().url(), z.literal('')]).optional(),
   })
 
-export type EventEditData = z.infer<typeof eventEditSchema>
-
 export const eventUpdateSchema = eventCreateFields.partial()
 
 export const eventFilterSchema = z.object({
@@ -89,41 +82,4 @@ export const eventFilterSchema = z.object({
 // always enforce PUBLISHED themselves.
 export const publicEventFilterSchema = eventFilterSchema.omit({ status: true })
 
-export const slugSchema = z.object({
-  slug: z.string().min(1, 'slug مطلوب'),
-})
-
 export type EventFormData = z.infer<typeof eventCreateSchema>
-export type EventUpdateData = z.infer<typeof eventUpdateSchema>
-export type EventFilter = z.infer<typeof eventFilterSchema>
-export type PublicEventFilter = z.infer<typeof publicEventFilterSchema>
-
-export function parseEventFormData(formData: FormData): EventFormData {
-  const raw = Object.fromEntries(formData.entries())
-
-  const parsed = eventCreateSchema.parse(raw)
-
-  return {
-    ...parsed,
-    startAt: parseCairoDateTimeLocal(parsed.startAt).toISOString(),
-    endAt: parseCairoDateTimeLocal(parsed.endAt).toISOString(),
-  }
-}
-
-export function validateEventDates(startAt: Date, endAt: Date): string | null {
-  if (endAt <= startAt) {
-    return 'يجب أن يكون تاريخ الانتهاء بعد تاريخ البدء'
-  }
-
-  const now = new Date()
-  if (startAt < now) {
-    return 'لا يمكن أن يكون تاريخ البدء في الماضي'
-  }
-
-  return null
-}
-
-export function getValidationErrorMessage(error: z.ZodError): string {
-  const errors = error.issues.map(issue => issue.message).join(', ')
-  return `راجع البيانات المدخلة: ${errors}`
-}

@@ -94,17 +94,6 @@ export const ADMIN_EVENT_TABLE_COLUMNS = [
   "الإجراءات",
 ];
 
-export function AdminEventsTableSkeleton({ rows = 6 }: { rows?: number }) {
-  return (
-    <section
-      aria-busy="true"
-      className="overflow-hidden rounded-2xl border border-border-default bg-surface-card shadow-sm"
-    >
-      <DataTableSkeleton columns={ADMIN_EVENT_TABLE_COLUMNS} rows={rows} label="جارٍ تحميل الأحداث…" />
-    </section>
-  );
-}
-
 /** Four stat cards + events table, matching the admin dashboard layout. */
 export function DashboardSkeleton() {
   return (

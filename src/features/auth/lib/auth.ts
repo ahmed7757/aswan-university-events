@@ -59,8 +59,3 @@ export const authConfig: NextAuthConfig = {
 }
 
 export const { handlers, auth, signIn, signOut } = NextAuth(authConfig)
-
-export const getServerSession = auth
-
-// Alias authConfig as authOptions for compatibility
-export const authOptions = authConfig
