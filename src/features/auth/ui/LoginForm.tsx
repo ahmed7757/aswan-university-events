@@ -39,7 +39,7 @@ export default function LoginForm({ className }: LoginFormProps) {
       } else {
         router.push('/admin')
       }
-    } catch (error) {
+    } catch {
       setError('حدث خطأ أثناء تسجيل الدخول')
     } finally {
       setIsLoading(false)

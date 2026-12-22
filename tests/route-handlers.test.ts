@@ -186,7 +186,7 @@ describe('admin stats Cairo day boundaries', () => {
     mockedEvent.count.mockResolvedValue(0)
 
     try {
-      const response = await adminStats({} as never)
+      const response = await adminStats()
       expect(response.status).toBe(200)
       expect(mockedEvent.count).toHaveBeenCalledWith({
         where: { AND: [{}, { startAt: { gte: new Date(start), lt: new Date(end) } }] },

@@ -15,7 +15,7 @@ describe('server environment validation', () => {
   })
 
   it('accepts the AUTH_SECRET alias', () => {
-    const { NEXTAUTH_SECRET, ...rest } = runtimeEnv
+    const rest = { ...runtimeEnv, NEXTAUTH_SECRET: undefined }
     const env = parseServerEnv({ ...rest, AUTH_SECRET: 'alias-secret' })
     expect(env.authSecret).toBe('alias-secret')
     expect(getAuthSecret({ AUTH_SECRET: 'alias-secret' })).toBe('alias-secret')

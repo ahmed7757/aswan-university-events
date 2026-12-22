@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { PageHeading } from "@/features/admin/ui/PageHeading"
 import Image from "next/image"
-import { useForm } from "react-hook-form"
+import { useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { cn } from "@/lib/utils"
 import { eventCreateSchema, type EventFormData } from "@/lib/validation/schemas"
@@ -34,7 +34,7 @@ export function CreateEventForm({ faculty, categories, optionsError = null }: Cr
   const {
     register,
     handleSubmit,
-    watch,
+    control,
     formState: { errors },
   } = useForm<EventFormData>({
     resolver: zodResolver(eventCreateSchema),
@@ -45,9 +45,7 @@ export function CreateEventForm({ faculty, categories, optionsError = null }: Cr
     },
   })
 
-  const format = watch("format")
-  const startAt = watch("startAt")
-  const endAt = watch("endAt")
+  const format = useWatch({ control, name: "format" })
 
   const handleCoverFile = (file: File | undefined) => {
     if (!file) return
