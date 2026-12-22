@@ -1,68 +1,37 @@
-"use client";
-
-import { useParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { redirect } from "next/navigation";
 import { formatDateForDisplay, calculateEventDuration } from "@/lib/utils";
 import { cn } from "@/lib/utils";
-import type { Event } from "@/features/events/types/event.types";
 import { getEventStatusLabel } from "@/features/events/lib/status-labels";
-import { EventDetailSkeleton } from "@/features/loading/ui/skeletons";
+import { loadAdminEventForActor } from "@/server/admin/admin-event";
+import { AuthError, requireActor } from "@/server/auth/actor";
 import { ArrowLeft, ArrowRight, CalendarCheck, CalendarDays, ExternalLink, Landmark, MapPin, Pencil, Video } from 'lucide-react'
 import Icon from '@/features/ui/Icon'
 
 
-export default function EventPreviewPage() {
-  const params = useParams();
-  const [event, setEvent] = useState<Event | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isUnavailable, setIsUnavailable] = useState(false);
+export default async function EventPreviewPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  let event: Awaited<ReturnType<typeof loadAdminEventForActor>> = null;
 
-  const eventId = params.id as string;
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    async function fetchEvent() {
-      setIsLoading(true);
-      setIsUnavailable(false);
-      setEvent(null);
-
-      try {
-        const response = await fetch(`/api/admin/events/${eventId}`, {
-          cache: "no-store",
-          signal: controller.signal,
-        });
-
-        if (!response.ok) {
-          setIsUnavailable(true);
-          return;
-        }
-
-        const data = (await response.json()) as Event;
-        setEvent(data);
-      } catch (error) {
-        if (!(error instanceof DOMException && error.name === "AbortError")) {
-          setIsUnavailable(true);
-        }
-      } finally {
-        if (!controller.signal.aborted) {
-          setIsLoading(false);
-        }
-      }
+  try {
+    const actor = await requireActor();
+    event = await loadAdminEventForActor(actor, id);
+  } catch (error) {
+    if (error instanceof AuthError && error.status === 401) {
+      redirect("/admin/login");
     }
 
-    void fetchEvent();
-
-    return () => controller.abort();
-  }, [eventId]);
-
-  if (isLoading) {
-    return <EventDetailSkeleton />;
+    if (!(error instanceof AuthError && error.status === 403)) {
+      throw error;
+    }
   }
 
-  if (isUnavailable || !event) {
+  if (!event) {
     return (
       <div className="min-h-screen bg-surface-page">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 text-center">
