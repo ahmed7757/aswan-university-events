@@ -3,6 +3,7 @@ import { AuthError, facultyScope, requireActor } from '@/server/auth/actor'
 import { prisma } from '@/lib/prisma'
 import { eventCreateSchema, eventFilterSchema } from '@/lib/validation/schemas'
 import { generateSlug } from '@/lib/utils'
+import { parseCairoDateTimeLocal } from '@/lib/dates'
 import { buildEventOrderBy, buildEventWhere } from '@/server/events/query'
 import { verifyCoverReceipt } from '@/server/uploads/cover-receipt'
 import { handleAdminRouteError } from '@/server/http/errors'
@@ -75,8 +76,8 @@ export async function POST(request: NextRequest) {
         category: { connect: { id: validatedData.categoryId } },
         organizer: validatedData.organizer,
         format: validatedData.format,
-        startAt: new Date(validatedData.startAt),
-        endAt: new Date(validatedData.endAt),
+        startAt: parseCairoDateTimeLocal(validatedData.startAt),
+        endAt: parseCairoDateTimeLocal(validatedData.endAt),
         venue: validatedData.venue,
         onlineUrl: validatedData.onlineUrl,
         coverImageUrl: coverReceipt.url,

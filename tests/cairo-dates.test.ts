@@ -2,7 +2,7 @@ declare const describe: any
 declare const it: any
 declare const expect: any
 
-import { getCairoDayRange } from '@/lib/dates'
+import { getCairoDayRange, parseCairoDateTimeLocal, toCairoDateTimeLocal } from '@/lib/dates'
 
 function countEventsStartingToday(now: Date, eventStarts: Date[]) {
   const { gte, lt } = getCairoDayRange(now)
@@ -40,5 +40,41 @@ describe('Cairo day boundaries', () => {
       new Date(range.lt.getTime() - 1),
       range.lt,
     ])).toBe(2)
+  })
+})
+
+describe('Cairo datetime-local round trip', () => {
+  it('parses a winter wall-clock time as Africa/Cairo time', () => {
+    expect(parseCairoDateTimeLocal('2026-12-22T10:00')).toEqual(
+      new Date('2026-12-22T08:00:00.000Z'),
+    )
+  })
+
+  it('parses a summer wall-clock time as Africa/Cairo time', () => {
+    expect(parseCairoDateTimeLocal('2026-07-15T10:00')).toEqual(
+      new Date('2026-07-15T07:00:00.000Z'),
+    )
+  })
+
+  it('formats an instant as the Africa/Cairo wall-clock time', () => {
+    expect(toCairoDateTimeLocal(new Date('2026-12-22T08:00:00.000Z'))).toBe(
+      '2026-12-22T10:00',
+    )
+  })
+
+  it('leaves an ISO string with Z unchanged', () => {
+    expect(parseCairoDateTimeLocal('2026-12-22T08:00:00.000Z')).toEqual(
+      new Date('2026-12-22T08:00:00.000Z'),
+    )
+  })
+
+  it('round-trips wall-clock values', () => {
+    for (const value of [
+      '2026-01-15T00:30',
+      '2026-07-15T23:45',
+      '2026-12-22T10:00',
+    ]) {
+      expect(toCairoDateTimeLocal(parseCairoDateTimeLocal(value))).toBe(value)
+    }
   })
 })

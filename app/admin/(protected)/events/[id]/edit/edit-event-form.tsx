@@ -8,6 +8,7 @@ import Image from "next/image"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { cn } from "@/lib/utils"
+import { toCairoDateTimeLocal } from "@/lib/dates"
 import { eventCreateSchema, type EventFormData } from "@/lib/validation/schemas"
 import { useUIStore } from "@/store/ui/ui.store"
 import { CircleAlert, CloudUpload, Save, X } from 'lucide-react'
@@ -59,8 +60,8 @@ export function EditEventForm({ event, categories }: EditEventFormProps) {
       categoryId: event.categoryId,
       organizer: event.organizer || "",
       format: event.format as EventFormData["format"],
-      startAt: event.startAt.toISOString().slice(0, 16),
-      endAt: event.endAt.toISOString().slice(0, 16),
+      startAt: toCairoDateTimeLocal(event.startAt),
+      endAt: toCairoDateTimeLocal(event.endAt),
       venue: event.venue || "",
       onlineUrl: event.onlineUrl || "",
       registrationUrl: event.registrationUrl || "",

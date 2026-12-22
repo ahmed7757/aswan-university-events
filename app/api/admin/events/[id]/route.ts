@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma'
 import { eventCreateSchema, eventEditSchema } from '@/lib/validation/schemas'
 import { handleAdminRouteError } from '@/server/http/errors'
 import { loadAdminEventForActor } from '@/server/admin/admin-event'
+import { parseCairoDateTimeLocal } from '@/lib/dates'
 
 
 const privateHeaders = {
@@ -159,8 +160,8 @@ export async function PATCH(
         categoryId: validated.categoryId,
         organizer: validated.organizer,
         format: validated.format,
-        startAt: new Date(validated.startAt),
-        endAt: new Date(validated.endAt),
+        startAt: parseCairoDateTimeLocal(validated.startAt),
+        endAt: parseCairoDateTimeLocal(validated.endAt),
         venue: validated.venue,
         onlineUrl: validated.onlineUrl,
         registrationUrl: validated.registrationUrl,

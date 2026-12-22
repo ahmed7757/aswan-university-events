@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import { parseCairoDateTimeLocal } from '@/lib/dates'
+
 const optionalText = z.string().optional().transform(value => value === '' ? undefined : value)
 
 const optionalUrl = z.union([z.string().url(), z.literal('')]).optional().transform(value => value === '' ? undefined : value)
@@ -34,8 +36,8 @@ const eventCreateFields = z.object({
 })
 
 const validateEventDateFields = (data: z.infer<typeof eventCreateFields>, context: z.RefinementCtx) => {
-  const startAt = new Date(data.startAt)
-  const endAt = new Date(data.endAt)
+  const startAt = parseCairoDateTimeLocal(data.startAt)
+  const endAt = parseCairoDateTimeLocal(data.endAt)
 
   if (Number.isNaN(startAt.getTime())) {
     context.addIssue({ code: z.ZodIssueCode.custom, path: ['startAt'], message: 'تاريخ البدء غير صالح' })
@@ -103,8 +105,8 @@ export function parseEventFormData(formData: FormData): EventFormData {
 
   return {
     ...parsed,
-    startAt: new Date(parsed.startAt).toISOString(),
-    endAt: new Date(parsed.endAt).toISOString(),
+    startAt: parseCairoDateTimeLocal(parsed.startAt).toISOString(),
+    endAt: parseCairoDateTimeLocal(parsed.endAt).toISOString(),
   }
 }
 
