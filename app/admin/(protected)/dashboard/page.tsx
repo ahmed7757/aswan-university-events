@@ -1,15 +1,33 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { PageHeading } from "@/features/admin/ui/PageHeading";
 import { loadAdminStats } from "@/server/admin/stats";
-import { requireActor } from "@/server/auth/actor";
+import { AuthError, requireActor, type Actor } from "@/server/auth/actor";
 import { Calendar, CalendarDays, CircleAlert, CircleCheck } from 'lucide-react'
 import Icon from '@/features/ui/Icon'
 import { DashboardEventsTable } from "./dashboard-events-table";
 
 
 export default async function AdminDashboard() {
-  const actor = await requireActor();
-  const stats = await loadAdminStats(actor);
+  let actor: Actor;
+
+  try {
+    actor = await requireActor();
+  } catch (error) {
+    if (error instanceof AuthError && error.status === 401) {
+      redirect("/admin/login");
+    }
+
+    throw error;
+  }
+
+  let stats = { total: 0, published: 0, draft: 0, today: 0 };
+
+  try {
+    stats = await loadAdminStats(actor);
+  } catch (error) {
+    console.error("Failed to load admin dashboard stats", error);
+  }
 
   return (
       <div dir="rtl">

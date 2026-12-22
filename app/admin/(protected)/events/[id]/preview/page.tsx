@@ -26,7 +26,9 @@ export default async function EventPreviewPage({
       redirect("/admin/login");
     }
 
-    throw error;
+    if (!(error instanceof AuthError && error.status === 403)) {
+      throw error;
+    }
   }
 
   if (!event) {
