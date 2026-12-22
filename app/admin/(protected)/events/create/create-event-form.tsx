@@ -403,7 +403,7 @@ export function CreateEventForm({ faculty, categories, optionsError = null }: Cr
                       <button
                         type="button"
                         onClick={removeCover}
-                        className="absolute top-2 left-2 p-1.5 rounded-full bg-black/50 text-on-primary hover:bg-black/70 transition-colors"
+                        className="absolute top-2 left-2 p-1.5 rounded-full bg-scrim/50 text-on-primary hover:bg-scrim/70 transition-colors"
                         aria-label="إزالة الصورة"
                       >
                         <Icon icon={X} size={18} />
@@ -498,12 +498,12 @@ export function CreateEventForm({ faculty, categories, optionsError = null }: Cr
               >
                 {isUploading ? (
                   <>
-                    <span className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></span>
+                    <span className="animate-spin rounded-full h-4 w-4 border-b-2 border-on-primary"></span>
                     جاري رفع الصورة...
                   </>
                 ) : isSubmitting ? (
                   <>
-                    <span className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></span>
+                    <span className="animate-spin rounded-full h-4 w-4 border-b-2 border-on-primary"></span>
                     جاري الحفظ...
                   </>
                 ) : (

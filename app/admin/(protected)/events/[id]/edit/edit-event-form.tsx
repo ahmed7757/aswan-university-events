@@ -332,7 +332,7 @@ export function EditEventForm({ event, categories }: EditEventFormProps) {
                         className="object-cover"
                         sizes="256px"
                       />
-                      <span className="absolute bottom-2 right-2 rounded-lg bg-black/60 px-2 py-1 text-xs text-on-primary">الغلاف محفوظ ولا يتغير هنا</span>
+                      <span className="absolute bottom-2 right-2 rounded-lg bg-scrim/60 px-2 py-1 text-xs text-on-primary">الغلاف محفوظ ولا يتغير هنا</span>
                     </>
                   ) : (
                     <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-center p-4">
@@ -400,7 +400,7 @@ export function EditEventForm({ event, categories }: EditEventFormProps) {
               >
                 {isSubmitting ? (
                   <>
-                    <span className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></span>
+                    <span className="animate-spin rounded-full h-4 w-4 border-b-2 border-on-primary"></span>
                     جاري الحفظ...
                   </>
                 ) : (

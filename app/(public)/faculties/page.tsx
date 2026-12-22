@@ -88,7 +88,7 @@ async function FacultiesContent({
             />
             <button
               type="submit"
-              className="rounded-lg bg-primary-container px-5 font-semibold text-white"
+              className="rounded-lg bg-primary-container px-5 font-semibold text-on-primary"
             >
               بحث
             </button>

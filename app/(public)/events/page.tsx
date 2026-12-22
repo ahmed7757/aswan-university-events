@@ -79,7 +79,7 @@ async function EventsResults({ searchParams }: { searchParams: Promise<SearchPar
         <form method="get" className="mb-6 rounded-xl border border-border-default bg-surface-card p-5">
           <input name="q" defaultValue={filters.q} placeholder="ابحث في العنوان أو الملخص" className="mb-4 h-10 w-full rounded-lg border border-border-default bg-surface-page px-4" />
           <PublicEventFilterControls filters={filters} faculties={faculties} categories={categories} />
-          <div className="mt-4 flex justify-end gap-2"><button type="submit" className="h-10 rounded-lg bg-primary-container px-5 font-semibold text-white">تطبيق</button><Link href="/events" className="inline-flex h-10 items-center rounded-lg border border-border-default px-4 text-text-secondary">مسح الكل</Link></div>
+          <div className="mt-4 flex justify-end gap-2"><button type="submit" className="h-10 rounded-lg bg-primary-container px-5 font-semibold text-on-primary">تطبيق</button><Link href="/events" className="inline-flex h-10 items-center rounded-lg border border-border-default px-4 text-text-secondary">مسح الكل</Link></div>
         </form>
         {resolved.fellBackToAll && totalCount > 0 && <p className="mb-4 rounded-xl border border-border-default bg-surface-card px-4 py-3 text-sm text-text-secondary" role="status">لا توجد فعاليات قادمة مطابقة حاليًا، لذلك نعرض أحدث الفعاليات المنشورة.</p>}
         <p className="mb-4 text-sm text-text-secondary">{totalCount} فعالية مطابقة</p>

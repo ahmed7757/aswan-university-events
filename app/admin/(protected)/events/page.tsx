@@ -79,7 +79,7 @@ export default function AdminEventsPage() {
           description="إدارة الأحداث بحسب صلاحيات حسابك"
           action={<Link
             href="/admin/events/create"
-            className="inline-flex items-center justify-center rounded-lg bg-primary-container px-4 py-2 font-semibold text-white hover:bg-brand-primary-hover"
+            className="inline-flex items-center justify-center rounded-lg bg-primary-container px-4 py-2 font-semibold text-on-primary hover:bg-brand-primary-hover"
           >
             إنشاء حدث جديد
           </Link>}
@@ -141,7 +141,7 @@ export default function AdminEventsPage() {
                           {(event.status === "DRAFT" || event.status === "REJECTED") && (
                             <Link
                               href={`/admin/events/${event.id}/edit`}
-                              className="rounded-lg bg-primary-container px-3 py-1.5 text-sm text-white hover:bg-brand-primary-hover"
+                              className="rounded-lg bg-primary-container px-3 py-1.5 text-sm text-on-primary hover:bg-brand-primary-hover"
                             >
                               تعديل
                             </Link>

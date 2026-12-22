@@ -144,7 +144,7 @@ export function DashboardEventsTable() {
                           {event.status === "DRAFT" && (
                             <Link
                               href={`/admin/events/${event.id}/edit`}
-                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-primary-container text-white text-sm font-medium transition-colors hover:bg-brand-primary-hover"
+                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-primary-container text-on-primary text-sm font-medium transition-colors hover:bg-brand-primary-hover"
                             >
                               <Icon icon={Pencil} size={16} />
                               تعديل

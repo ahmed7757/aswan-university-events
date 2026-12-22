@@ -19,6 +19,8 @@
   --color-on-surface-variant: #3e4949;
   --color-inverse-surface: #243337;
   --color-inverse-on-surface: #e3f4f9;
+  --color-scrim: 0 0 0;
+  --color-on-scrim: #ffffff;
   --color-primary: #006467;
   --color-primary-container: #087f82;
   --color-brand-primary-hover: #066D70;
@@ -45,6 +47,7 @@
   --color-border-default: #E1E8E5;
   --color-border-subtle: #EEF2F0;
   --color-state-success: #247A55;
+  --color-on-state-success: #ffffff;
   --color-state-warning: #9A6400;
   --color-state-error: #B42318;
   --color-home-hero-start: #eaf4f7;
