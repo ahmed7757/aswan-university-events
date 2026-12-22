@@ -1,8 +1,3 @@
-declare const jest: any
-declare const describe: any
-declare const it: any
-declare const expect: any
-declare const beforeEach: any
 
 jest.mock('server-only', () => ({}))
 jest.mock('next/cache', () => ({ revalidateTag: jest.fn(), cacheLife: jest.fn(), cacheTag: jest.fn() }))
@@ -39,12 +34,12 @@ import { GET as publicDetail } from '@/../app/api/public/events/[slug]/route'
 import { GET as adminStats } from '@/../app/api/admin/stats/route'
 import { revalidateTag } from 'next/cache'
 
-const mockedAuth = auth as any
-const mockedUser = prisma.user.findUnique as any
-const mockedEvent = prisma.event as any
-const mockedCategory = prisma.category.findUnique as any
-const mockedTransaction = prisma.$transaction as any
-const mockedRevalidateTag = revalidateTag as any
+const mockedAuth = auth as jest.Mock
+const mockedUser = prisma.user.findUnique as jest.Mock
+const mockedEvent = prisma.event as unknown as Record<string, jest.Mock>
+const mockedCategory = prisma.category.findUnique as jest.Mock
+const mockedTransaction = prisma.$transaction as jest.Mock
+const mockedRevalidateTag = revalidateTag as jest.Mock
 
 const accounts = {
   facultyA: { id: 'faculty-officer-a', email: 'a@example.test', name: 'Faculty A', role: 'FACULTY_OFFICER', facultyId: 'faculty-a', isActive: true },
@@ -70,7 +65,7 @@ function params(id: string) {
 }
 
 function jsonRequest(body: unknown) {
-  return { json: async () => body } as any
+  return { json: async () => body } as never
 }
 
 beforeEach(() => {
@@ -141,8 +136,8 @@ describe('admin event route handlers', () => {
       event: { findFirst: jest.fn().mockResolvedValue(draft), deleteMany: transactionDelete },
       eventImage: { deleteMany: jest.fn().mockResolvedValue({ count: 1 }) },
     }
-    mockedTransaction.mockImplementationOnce(async (callback: any) => callback(transactionClient))
-    const response = await DELETE({} as any, params('event-a'))
+    mockedTransaction.mockImplementationOnce(async (callback: (tx: unknown) => Promise<unknown>) => callback(transactionClient))
+    const response = await DELETE({} as never, params('event-a'))
     expect(response.status).toBe(204)
     expect(mockedRevalidateTag).not.toHaveBeenCalled()
     expect(transactionDelete).toHaveBeenCalledWith({ where: { id: 'event-a', facultyId: 'faculty-a', status: 'DRAFT' } })
@@ -150,11 +145,11 @@ describe('admin event route handlers', () => {
     jest.clearAllMocks()
     useAccount(accounts.facultyA)
     mockedEvent.findFirst.mockResolvedValueOnce(draft).mockResolvedValueOnce({ status: 'DRAFT' })
-    mockedTransaction.mockImplementation(async (callback: any) => callback({
+    mockedTransaction.mockImplementation(async (callback: (tx: unknown) => Promise<unknown>) => callback({
       event: { findFirst: jest.fn().mockResolvedValue(draft), deleteMany: jest.fn().mockResolvedValue({ count: 0 }) },
       eventImage: { deleteMany: jest.fn().mockResolvedValue({ count: 1 }) },
     }))
-    const noMatch = await DELETE({} as any, params('event-a'))
+    const noMatch = await DELETE({} as never, params('event-a'))
     expect(noMatch.status).toBe(409)
     expect(mockedRevalidateTag).not.toHaveBeenCalled()
   })
@@ -162,7 +157,7 @@ describe('admin event route handlers', () => {
   it('submits only the authorized faculty draft with server submission time', async () => {
     useAccount(accounts.facultyA)
     mockedEvent.updateMany.mockResolvedValue({ count: 1 })
-    const response = await submit({} as any, params('event-a'))
+    const response = await submit({} as never, params('event-a'))
     expect(response.status).toBe(200)
     expect(mockedRevalidateTag).not.toHaveBeenCalled()
     expect(mockedEvent.updateMany).toHaveBeenCalledWith({
@@ -173,7 +168,7 @@ describe('admin event route handlers', () => {
 
   it('denies non-faculty submitters before any write', async () => {
     useAccount(accounts.platform)
-    const response = await submit({} as any, params('event-a'))
+    const response = await submit({} as never, params('event-a'))
     expect(response.status).toBe(403)
     expect(mockedEvent.updateMany).not.toHaveBeenCalled()
     expect(mockedRevalidateTag).not.toHaveBeenCalled()
@@ -191,7 +186,7 @@ describe('admin stats Cairo day boundaries', () => {
     mockedEvent.count.mockResolvedValue(0)
 
     try {
-      const response = await adminStats({} as any)
+      const response = await adminStats({} as never)
       expect(response.status).toBe(200)
       expect(mockedEvent.count).toHaveBeenCalledWith({
         where: { AND: [{}, { startAt: { gte: new Date(start), lt: new Date(end) } }] },
@@ -266,7 +261,7 @@ describe('events tag invalidation guards', () => {
     useAccount(accounts.facultyA)
     mockedEvent.updateMany.mockResolvedValue({ count: 0 })
     mockedEvent.findFirst.mockResolvedValue(null)
-    const submitted = await submit({} as any, params('event-a'))
+    const submitted = await submit({} as never, params('event-a'))
     expect(submitted.status).toBe(404)
     expect(mockedRevalidateTag).not.toHaveBeenCalled()
   })
@@ -276,13 +271,13 @@ describe('public event route handlers', () => {
   it('requires PUBLISHED in both list queries and returns normal detail 404', async () => {
     mockedEvent.findMany.mockResolvedValue([])
     mockedEvent.count.mockResolvedValue(0)
-    const listResponse = await publicList({ nextUrl: new URL('http://example.test/api/public/events') } as any)
+    const listResponse = await publicList({ nextUrl: new URL('http://example.test/api/public/events') } as never)
     expect(listResponse.status).toBe(200)
     expect(mockedEvent.findMany).toHaveBeenCalledWith(expect.objectContaining({ where: { AND: [{ status: 'PUBLISHED' }, {}] } }))
     expect(mockedEvent.count).toHaveBeenCalledWith(expect.objectContaining({ where: { AND: [{ status: 'PUBLISHED' }, {}] } }))
 
     mockedEvent.findFirst.mockResolvedValue(null)
-    const detailResponse = await publicDetail({} as any, { params: Promise.resolve({ slug: 'missing-event' }) })
+    const detailResponse = await publicDetail({} as never, { params: Promise.resolve({ slug: 'missing-event' }) })
     expect(detailResponse.status).toBe(404)
     expect(mockedEvent.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: { slug: 'missing-event', status: 'PUBLISHED' } }))
   })

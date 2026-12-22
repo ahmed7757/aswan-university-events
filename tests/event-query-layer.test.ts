@@ -1,8 +1,3 @@
-declare const jest: any
-declare const describe: any
-declare const it: any
-declare const expect: any
-declare const beforeEach: any
 
 jest.mock('server-only', () => ({}))
 jest.mock('next/cache', () => ({ revalidateTag: jest.fn(), cacheLife: jest.fn(), cacheTag: jest.fn() }))
@@ -23,15 +18,61 @@ jest.mock('@/server/uploads/cover-receipt', () => ({
 }))
 
 // In-memory fixture store standing in for Prisma. No live database.
-const store: { events: any[] } = { events: [] }
+interface FixtureEvent {
+  id: string
+  title: string
+  slug?: string
+  summary?: string | null
+  status: string
+  startAt: Date
+  endAt: Date
+  facultyId?: string
+  categoryId?: string
+  faculty?: { id?: string; name?: string; slug: string }
+  category?: { id?: string; name?: string; slug: string }
+  coverImageUrl?: string
+  publishedAt?: Date | null
+  submittedAt?: Date | null
+  createdAt?: Date
+  [key: string]: unknown
+}
 
-function matchesWhere(event: any, where: any): boolean {
+interface WhereClause {
+  AND?: WhereClause[]
+  OR?: WhereClause[]
+  status?: string | { in?: string[] }
+  id?: string | { not?: string }
+  facultyId?: string
+  faculty?: { slug?: string }
+  category?: { slug?: string }
+  title?: { contains?: string }
+  summary?: { contains?: string }
+  endAt?: { gte?: Date; lt?: Date }
+  startAt?: { gte?: Date }
+}
+
+type OrderBy = Record<string, string>
+
+interface CreateData {
+  title: string
+  slug: string
+  summary?: string | null
+  status: string
+  startAt: Date
+  endAt: Date
+  faculty: { connect: { id: string } }
+  category: { connect: { id: string } }
+  coverImageUrl: string
+}
+const store: { events: FixtureEvent[] } = { events: [] }
+
+function matchesWhere(event: FixtureEvent, where?: WhereClause): boolean {
   if (!where) return true
-  if (where.AND) return where.AND.every((condition: any) => matchesWhere(event, condition))
-  if (where.OR) return where.OR.some((condition: any) => matchesWhere(event, condition))
-  if (where.status && event.status !== where.status) return false
+  if (where.AND) return where.AND.every((condition) => matchesWhere(event, condition))
+  if (where.OR) return where.OR.some((condition) => matchesWhere(event, condition))
+  if (typeof where.status === 'string' && event.status !== where.status) return false
   if (where.id && typeof where.id === 'string' && event.id !== where.id) return false
-  if (where.id?.not && event.id === where.id.not) return false
+  if (typeof where.id === 'object' && where.id.not && event.id === where.id.not) return false
   if (where.facultyId && event.facultyId !== where.facultyId) return false
   if (where.faculty?.slug && event.faculty?.slug !== where.faculty.slug) return false
   if (where.category?.slug && event.category?.slug !== where.category.slug) return false
@@ -43,13 +84,15 @@ function matchesWhere(event: any, where: any): boolean {
   return true
 }
 
-function applyOrder(events: any[], orderBy: any) {
+function applyOrder(events: FixtureEvent[], orderBy: OrderBy | OrderBy[]) {
   const orders = Array.isArray(orderBy) ? orderBy : [orderBy]
   return [...events].sort((a, b) => {
     for (const order of orders) {
       const [field, direction] = Object.entries(order)[0] as [string, string]
-      const left = a[field] instanceof Date ? a[field].getTime() : a[field]
-      const right = b[field] instanceof Date ? b[field].getTime() : b[field]
+      const leftValue = a[field]
+      const left = (leftValue instanceof Date ? leftValue.getTime() : leftValue) as string | number
+      const rightValue = b[field]
+      const right = (rightValue instanceof Date ? rightValue.getTime() : rightValue) as string | number
       if (left < right) return direction === 'desc' ? 1 : -1
       if (left > right) return direction === 'desc' ? -1 : 1
     }
@@ -57,17 +100,25 @@ function applyOrder(events: any[], orderBy: any) {
   })
 }
 
-const fixturePrisma: any = {
+interface FixturePrisma {
+  user: Record<string, jest.Mock>
+  category: Record<string, jest.Mock>
+  faculty: Record<string, jest.Mock>
+  event: Record<string, jest.Mock>
+  $transaction: jest.Mock
+}
+
+const fixturePrisma: FixturePrisma = {
   user: { findUnique: jest.fn() },
   category: {
-    findUnique: jest.fn(async ({ where }: any) => (where.id === 'category-a' ? { id: 'category-a' } : null)),
+    findUnique: jest.fn(async ({ where }: { where: { id: string } }) => (where.id === 'category-a' ? { id: 'category-a' } : null)),
     findMany: jest.fn(async () => [{ name: 'Health', slug: 'health' }]),
   },
   faculty: {
     findMany: jest.fn(async () => [{ id: 'faculty-a', name: 'Education', slug: 'education' }]),
   },
   event: {
-    create: jest.fn(async ({ data }: any) => {
+    create: jest.fn(async ({ data }: { data: CreateData }) => {
       const event = {
         id: `event-${store.events.length + 1}`,
         title: data.title,
@@ -87,10 +138,10 @@ const fixturePrisma: any = {
       store.events.push(event)
       return event
     }),
-    updateMany: jest.fn(async ({ where, data }: any) => {
+    updateMany: jest.fn(async ({ where, data }: { where: WhereClause; data: Partial<FixtureEvent> }) => {
       let count = 0
       for (const event of store.events) {
-        const statusMatches = Array.isArray(where.status?.in)
+        const statusMatches = typeof where.status === 'object' && Array.isArray(where.status.in)
           ? where.status.in.includes(event.status)
           : !where.status || event.status === where.status
         if (event.id === where.id && statusMatches && (!where.facultyId || event.facultyId === where.facultyId)) {
@@ -100,24 +151,24 @@ const fixturePrisma: any = {
       }
       return { count }
     }),
-    findFirst: jest.fn(async ({ where }: any) => store.events.find((event) => matchesWhere(event, where)) || null),
-    findUnique: jest.fn(async ({ where }: any) => store.events.find((event) => event.id === where.id) || null),
-    findMany: jest.fn(async ({ where, orderBy, skip = 0, take }: any = {}) => {
+    findFirst: jest.fn(async ({ where }: { where?: WhereClause }) => store.events.find((event) => matchesWhere(event, where)) || null),
+    findUnique: jest.fn(async ({ where }: { where: { id: string } }) => store.events.find((event) => event.id === where.id) || null),
+    findMany: jest.fn(async ({ where, orderBy, skip = 0, take }: { where?: WhereClause; orderBy?: OrderBy | OrderBy[]; skip?: number; take?: number } = {}) => {
       const rows = applyOrder(store.events.filter((event) => matchesWhere(event, where)), orderBy || [{ startAt: 'asc' }])
       return take ? rows.slice(skip, skip + take) : rows.slice(skip)
     }),
-    count: jest.fn(async ({ where }: any = {}) => store.events.filter((event) => matchesWhere(event, where)).length),
-    groupBy: jest.fn(async ({ by, where }: any) => {
+    count: jest.fn(async ({ where }: { where?: WhereClause } = {}) => store.events.filter((event) => matchesWhere(event, where)).length),
+    groupBy: jest.fn(async ({ by, where }: { by: string[]; where?: WhereClause }) => {
       const groups = new Map<string, number>()
       for (const event of store.events.filter((row) => matchesWhere(row, where))) {
-        const key = event[by[0]]
+        const key = String(event[by[0]])
         groups.set(key, (groups.get(key) || 0) + 1)
       }
       return [...groups.entries()].map(([key, count]) => ({ [by[0]]: key, _count: { _all: count, [by[0]]: count } }))
     }),
   },
-  $transaction: jest.fn(async (input: any) =>
-    Array.isArray(input) ? Promise.all(input) : input(fixturePrisma),
+  $transaction: jest.fn(async (input: unknown) =>
+    Array.isArray(input) ? Promise.all(input) : (input as (tx: typeof fixturePrisma) => Promise<unknown>)(fixturePrisma),
   ),
 }
 
@@ -141,8 +192,8 @@ import { POST as createEvent } from '@/../app/api/admin/events/route'
 import { POST as submitEvent } from '@/../app/api/admin/events/[id]/submit/route'
 import { POST as approveEvent } from '@/../app/api/admin/events/[id]/approve/route'
 
-const mockedAuth = auth as any
-const mockedUser = fixturePrisma.user.findUnique as any
+const mockedAuth = auth as jest.Mock
+const mockedUser = fixturePrisma.user.findUnique as jest.Mock
 
 const accounts = {
   faculty: { id: 'faculty-officer-a', email: 'a@example.test', name: 'Faculty A', role: 'FACULTY_OFFICER', facultyId: 'faculty-a', isActive: true },
@@ -157,7 +208,7 @@ function useAccount(account: typeof accounts[keyof typeof accounts]) {
 beforeEach(() => {
   store.events = []
   jest.clearAllMocks()
-  fixturePrisma.category.findUnique.mockImplementation(async ({ where }: any) =>
+  fixturePrisma.category.findUnique.mockImplementation(async ({ where }: { where: { id: string } }) =>
     where.id === 'category-a' ? { id: 'category-a' } : null,
   )
   fixturePrisma.category.findMany.mockResolvedValue([{ name: 'Health', slug: 'health' }])
@@ -166,12 +217,12 @@ beforeEach(() => {
 
 describe('event filter and order parity', () => {
   it('shares faculty/category slug conditions between generic and public filters', () => {
-    const generic = buildEventWhere({ faculty: 'education', category: 'health' }) as any
+    const generic = buildEventWhere({ faculty: 'education', category: 'health' }) as unknown as { AND: unknown[] }
     const now = new Date('2030-01-01T00:00:00Z')
     const publicWhere = buildPublicEventWhere(
       parsePublicEventFilters(new URLSearchParams('faculty=education&domain=health&scope=all')),
       now,
-    ) as any
+    ) as unknown as { AND: unknown[] }
 
     expect(generic.AND).toContainEqual({ faculty: { slug: 'education' } })
     expect(generic.AND).toContainEqual({ category: { slug: 'health' } })
@@ -184,7 +235,7 @@ describe('event filter and order parity', () => {
     const upcoming = buildPublicEventWhere(
       parsePublicEventFilters(new URLSearchParams('q=workshop')),
       now,
-    ) as any
+    ) as unknown as { AND: unknown[] }
     expect(upcoming.AND[0]).toEqual(publishedOnlyWhere)
     expect(upcoming.AND).toContainEqual({
       OR: [
@@ -232,7 +283,7 @@ describe('event filter and order parity', () => {
 describe('page data loaders on local fixtures', () => {
   const now = new Date('2030-01-10T00:00:00Z')
 
-  function seed(status: string, overrides: any = {}) {
+  function seed(status: string, overrides: Partial<FixtureEvent> = {}): FixtureEvent {
     const event = {
       id: `seed-${store.events.length + 1}`,
       title: `Event ${store.events.length + 1}`,
@@ -260,12 +311,12 @@ describe('page data loaders on local fixtures', () => {
     seed('DRAFT')
     seed('PENDING')
 
-    const home = await loadPublicHomeData(fixturePrisma)
+    const home = await loadPublicHomeData(fixturePrisma as never)
     expect(home.events).toHaveLength(1)
     expect(home.publishedCount).toBe(1)
 
     const listing = await loadPublicEventsListing(
-      fixturePrisma,
+      fixturePrisma as never,
       parsePublicEventFilters(new URLSearchParams()),
       false,
       now,
@@ -274,7 +325,7 @@ describe('page data loaders on local fixtures', () => {
     expect(listing.events).toHaveLength(1)
     expect(listing.fellBackToAll).toBe(false)
 
-    const [, publishedCounts] = await loadFacultyDirectory(fixturePrisma)
+    const [, publishedCounts] = await loadFacultyDirectory(fixturePrisma as never)
     expect(publishedCounts).toEqual([
       expect.objectContaining({ facultyId: 'faculty-a' }),
     ])
@@ -291,7 +342,7 @@ describe('page data loaders on local fixtures', () => {
     })
 
     const listing = await loadPublicEventsListing(
-      fixturePrisma,
+      fixturePrisma as never,
       parsePublicEventFilters(new URLSearchParams()),
       false,
       now,
@@ -304,7 +355,7 @@ describe('page data loaders on local fixtures', () => {
   it('loads only pending events for the review queue', async () => {
     seed('PENDING')
     seed('PUBLISHED')
-    const queue = await loadReviewQueue(fixturePrisma)
+    const queue = await loadReviewQueue(fixturePrisma as never)
     expect(queue.totalCount).toBe(1)
     expect(queue.events).toHaveLength(1)
   })
@@ -328,39 +379,39 @@ describe('create, submit, approve, publish flow on local fixtures', () => {
         coverReceipt: 'fixture-receipt',
         status: 'DRAFT',
       }),
-    } as any)
+    } as never)
     expect(created.status).toBe(201)
     // Create/submit only produce DRAFT/PENDING events: no invalidation yet.
-    expect(revalidateTag as any).not.toHaveBeenCalled()
+    expect(revalidateTag as jest.Mock).not.toHaveBeenCalled()
     const event = store.events[0]
     expect(event.status).toBe('DRAFT')
 
     // Drafts stay out of the public listing.
     let listing = await loadPublicEventsListing(
-      fixturePrisma,
+      fixturePrisma as never,
       parsePublicEventFilters(new URLSearchParams('scope=all')),
       true,
       new Date('2030-01-10T00:00:00Z'),
     )
     expect(listing.totalCount).toBe(0)
 
-    const submitted = await submitEvent({} as any, { params: Promise.resolve({ id: event.id }) })
+    const submitted = await submitEvent({} as never, { params: Promise.resolve({ id: event.id }) })
     expect(submitted.status).toBe(200)
     expect(event.status).toBe('PENDING')
     expect(event.submittedAt).toBeInstanceOf(Date)
 
     useAccount(accounts.sector)
     const approved = await approveEvent(
-      { json: async () => ({ reviewNote: 'Approved' }) } as any,
+      { json: async () => ({ reviewNote: 'Approved' }) } as never,
       { params: Promise.resolve({ id: event.id }) },
     )
     expect(approved.status).toBe(200)
-    expect(revalidateTag as any).toHaveBeenCalledWith('events', { expire: 0 })
+    expect(revalidateTag as jest.Mock).toHaveBeenCalledWith('events', { expire: 0 })
     expect(event.status).toBe('PUBLISHED')
     expect(event.publishedAt).toBeInstanceOf(Date)
 
     listing = await loadPublicEventsListing(
-      fixturePrisma,
+      fixturePrisma as never,
       parsePublicEventFilters(new URLSearchParams()),
       false,
       new Date('2030-01-10T00:00:00Z'),

@@ -25,14 +25,10 @@ import { POST as submitEvent } from '../app/api/admin/events/[id]/submit/route'
 import { POST as approveEvent } from '../app/api/admin/events/[id]/approve/route'
 import { POST as rejectEvent } from '../app/api/admin/events/[id]/reject/route'
 
-declare const jest: any
-declare const beforeEach: any
-declare const it: any
-declare const expect: any
 
-const mockedAuth = auth as any
-const mockedUser = prisma.user.findUnique as any
-const mockedEvent = prisma.event as any
+const mockedAuth = auth as jest.Mock
+const mockedUser = prisma.user.findUnique as jest.Mock
+const mockedEvent = prisma.event as unknown as Record<string, jest.Mock>
 
 function setActor(role: string, facultyId: string | null = null, isActive = true) {
   mockedAuth.mockResolvedValue({ user: { id: 'actor-1' } })
@@ -42,11 +38,11 @@ function setActor(role: string, facultyId: string | null = null, isActive = true
 }
 
 function routeContext(id = 'event-1') {
-  return { params: Promise.resolve({ id }) } as any
+  return { params: Promise.resolve({ id }) } as never
 }
 
 function request(body: unknown = {}) {
-  return { json: async () => body } as any
+  return { json: async () => body } as never
 }
 
 beforeEach(() => {
@@ -72,7 +68,7 @@ it('requires an active faculty officer to create, and rejects a different facult
 it('denies edits and deletes outside the actor faculty or outside allowed statuses', async () => {
   setActor('FACULTY_OFFICER', 'faculty-a')
   mockedEvent.findFirst.mockResolvedValueOnce(null)
-  let response: any = await editEvent(request({ title: 'Changed' }), routeContext())
+  let response = await editEvent(request({ title: 'Changed' }), routeContext())
   expect(response.status).toBe(404)
   expect(mockedEvent.updateMany).not.toHaveBeenCalled()
 

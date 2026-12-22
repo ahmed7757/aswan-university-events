@@ -1,9 +1,3 @@
-declare const jest: any
-declare const describe: any
-declare const it: any
-declare const expect: any
-declare const beforeEach: any
-declare const afterEach: any
 
 jest.mock('server-only', () => ({}))
 jest.mock('next/cache', () => ({ revalidateTag: jest.fn(), cacheLife: jest.fn(), cacheTag: jest.fn() }))
@@ -53,10 +47,10 @@ import {
 } from '@/../app/api/admin/events/[id]/route'
 import { uploadCover } from '@/server/uploads/cloudinary'
 
-const mockedAuth = auth as any
-const mockedUser = prisma.user.findUnique as any
-const mockedPrisma = prisma as any
-const mockedUploadCover = uploadCover as any
+const mockedAuth = auth as jest.Mock
+const mockedUser = prisma.user.findUnique as jest.Mock
+const mockedPrisma = prisma as unknown as Record<string, Record<string, jest.Mock>>
+const mockedUploadCover = uploadCover as jest.Mock
 
 const accounts = {
   facultyA: { id: 'faculty-officer-a', email: 'a@example.test', name: 'Faculty A', role: 'FACULTY_OFFICER', facultyId: 'faculty-a', isActive: true },
@@ -75,7 +69,7 @@ function params(id: string) {
   return { params: Promise.resolve({ id }) }
 }
 
-let consoleError: any
+let consoleError: jest.SpyInstance
 
 beforeEach(() => {
   jest.clearAllMocks()
@@ -181,7 +175,7 @@ describe('handleAdminRouteError', () => {
 describe('admin handlers keep identical responses and permission decisions', () => {
   it('returns 401 for anonymous and inactive actors on stats, with no cache header', async () => {
     mockedAuth.mockResolvedValue(null)
-    const anonymous = await adminStats({} as any)
+    const anonymous = await adminStats({} as never)
     expect(anonymous.status).toBe(401)
     expect(anonymous.headers.get('cache-control')).toBeNull()
     expect(await anonymous.json()).toEqual({ error: { code: 'UNAUTHORIZED', message: 'غير مصرح' } })
@@ -189,7 +183,7 @@ describe('admin handlers keep identical responses and permission decisions', () 
 
     jest.clearAllMocks()
     useAccount(accounts.inactive)
-    const inactive = await adminStats({} as any)
+    const inactive = await adminStats({} as never)
     expect(inactive.status).toBe(401)
     expect(mockedPrisma.event.count).not.toHaveBeenCalled()
   })
@@ -197,7 +191,7 @@ describe('admin handlers keep identical responses and permission decisions', () 
   it('maps an unexpected stats failure to the same 500 body and log line', async () => {
     useAccount(accounts.platform)
     mockedPrisma.event.count.mockRejectedValue(new Error('database unavailable'))
-    const response = await adminStats({} as any)
+    const response = await adminStats({} as never)
     expect(response.status).toBe(500)
     expect(await response.json()).toEqual({
       error: { code: 'INTERNAL_SERVER_ERROR', message: 'Failed to fetch stats' },
@@ -207,7 +201,7 @@ describe('admin handlers keep identical responses and permission decisions', () 
 
   it('denies platform approval and faculty submission by the wrong role before any write', async () => {
     useAccount(accounts.platform)
-    const approval = await approve({ json: async () => ({}) } as any, params('event-a'))
+    const approval = await approve({ json: async () => ({}) } as never, params('event-a'))
     expect(approval.status).toBe(403)
     expect(approval.headers.get('cache-control')).toBe('private, no-store')
     expect(await approval.json()).toEqual({ error: { code: 'FORBIDDEN', message: 'غير مسموح' } })
@@ -215,14 +209,14 @@ describe('admin handlers keep identical responses and permission decisions', () 
 
     jest.clearAllMocks()
     useAccount(accounts.sector)
-    const submission = await submit({} as any, params('event-a'))
+    const submission = await submit({} as never, params('event-a'))
     expect(submission.status).toBe(403)
     expect(mockedPrisma.event.updateMany).not.toHaveBeenCalled()
   })
 
   it('denies a faculty officer without a faculty before any write', async () => {
     useAccount(accounts.facultyNoFaculty)
-    const submission = await submit({} as any, params('event-a'))
+    const submission = await submit({} as never, params('event-a'))
     expect(submission.status).toBe(403)
     expect(await submission.json()).toEqual({ error: { code: 'FORBIDDEN', message: 'غير مسموح' } })
     expect(mockedPrisma.event.updateMany).not.toHaveBeenCalled()
@@ -230,7 +224,7 @@ describe('admin handlers keep identical responses and permission decisions', () 
 
   it('keeps the review validation response for a missing rejection note', async () => {
     useAccount(accounts.sector)
-    const response = await reject({ json: async () => ({}) } as any, params('event-a'))
+    const response = await reject({ json: async () => ({}) } as never, params('event-a'))
     expect(response.status).toBe(400)
     expect(response.headers.get('cache-control')).toBe('private, no-store')
     const body = await response.json()
@@ -263,7 +257,7 @@ describe('remaining admin handler error paths', () => {
     const formData = new FormData()
     formData.append('file', png)
 
-    const response = await uploadCoverRoute({ formData: async () => formData } as any)
+    const response = await uploadCoverRoute({ formData: async () => formData } as never)
 
     expect(response.status).toBe(502)
     expect(response.headers.get('cache-control')).toBe('no-store')
@@ -280,7 +274,7 @@ describe('remaining admin handler error paths', () => {
     })
 
     await expect(
-      createEvent({ json: async () => { throw interruption } } as any),
+      createEvent({ json: async () => { throw interruption } } as never),
     ).rejects.toThrow(interruption)
   })
 
@@ -293,14 +287,14 @@ describe('remaining admin handler error paths', () => {
     mockedPrisma.event.count.mockResolvedValue(0)
 
     await expect(
-      adminEvents({ nextUrl: new URL('http://localhost/api/admin/events') } as any),
+      adminEvents({ nextUrl: new URL('http://localhost/api/admin/events') } as never),
     ).rejects.toThrow(interruption)
   })
 
   it('returns 401 UNAUTHORIZED with private headers and no database call for admin event GET', async () => {
     mockedAuth.mockResolvedValue(null)
 
-    const response = await adminEvent({} as any, params('event-a'))
+    const response = await adminEvent({} as never, params('event-a'))
 
     expect(response.status).toBe(401)
     expect(response.headers.get('cache-control')).toBe('private, no-store')
@@ -320,7 +314,7 @@ describe('remaining admin handler error paths', () => {
     })
 
     const response = await updateEvent(
-      { json: async () => 'not-an-object' } as any,
+      { json: async () => 'not-an-object' } as never,
       params('event-a'),
     )
 
@@ -337,7 +331,7 @@ describe('remaining admin handler error paths', () => {
     useAccount(accounts.facultyA)
     mockedPrisma.event.findFirst.mockRejectedValue(new Error('database unavailable'))
 
-    const response = await deleteEvent({} as any, params('event-a'))
+    const response = await deleteEvent({} as never, params('event-a'))
 
     expect(response.status).toBe(500)
     expect(response.headers.get('cache-control')).toBe('private, no-store')
