@@ -1,9 +1,9 @@
-import { NextRequest, NextResponse, connection } from 'next/server'
+import { NextResponse, connection } from 'next/server'
 import { loadAdminStats } from '@/server/admin/stats'
 import { requireActor } from '@/server/auth/actor'
 import { handleAdminRouteError } from '@/server/http/errors'
 
-export async function GET(request: NextRequest) {
+export async function GET() {
   await connection()
   try {
     const actor = await requireActor()

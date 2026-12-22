@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { PageHeading } from "@/features/admin/ui/PageHeading"
 import Image from "next/image"
-import { useForm } from "react-hook-form"
+import { useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { cn } from "@/lib/utils"
 import { toCairoDateTimeLocal } from "@/lib/dates"
@@ -48,7 +48,7 @@ export function EditEventForm({ event, categories }: EditEventFormProps) {
   const {
     register,
     handleSubmit,
-    watch,
+    control,
     formState: { errors },
   } = useForm<EventFormData>({
     resolver: zodResolver(eventCreateSchema),
@@ -69,9 +69,7 @@ export function EditEventForm({ event, categories }: EditEventFormProps) {
     },
   })
 
-  const format = watch("format")
-  const startAt = watch("startAt")
-  const endAt = watch("endAt")
+  const format = useWatch({ control, name: "format" })
 
   const onSubmit = async (data: EventFormData) => {
     setIsSubmitting(true)

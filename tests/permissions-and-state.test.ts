@@ -11,7 +11,7 @@ jest.mock('@/lib/prisma', () => ({ prisma: { user: { findUnique: jest.fn(), find
 
 import { auth } from '@/features/auth/lib/auth'
 import { prisma } from '@/lib/prisma'
-import { AuthError, getActor, requireActor, facultyScope } from '@/server/auth/actor'
+import { getActor, requireActor, facultyScope } from '@/server/auth/actor'
 import { buildEventWhere, buildPublicEventWhere, publicHomeEventOrderBy, publicHomeEventWhere } from '@/server/events/query'
 import {
   applyReviewDecision,
