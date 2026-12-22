@@ -20,8 +20,6 @@ export const assistantReplies = {
   fallback: 'أستطيع مساعدتك في موضوعات الكليات، وإضافة الفعاليات ومراجعتها. الأرشيف السحابي والتقارير والإحصائيات غير متاحة في هذا العرض التجريبي. جرّب اختيار أحد الأسئلة المقترحة لمعرفة المزيد.',
 } as const
 
-export type AssistantTopic = keyof typeof assistantReplies
-
 export function replyForQuickQuestion(key: string) {
   const topic = assistantQuickQuestions.find((question) => question.key === key)?.key
   return assistantReplies[topic as keyof typeof assistantReplies] || assistantReplies.fallback
