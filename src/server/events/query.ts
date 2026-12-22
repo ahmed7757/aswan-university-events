@@ -11,7 +11,7 @@ import {
   buildPublicDomainBreakdown,
   publicHomeDomains,
 } from '@/server/public-home'
-import { getCairoDayRange } from '@/lib/dates'
+import { endOfCairoDate, getCairoDayRange, startOfCairoDate } from '@/lib/dates'
 import { cacheLife, cacheTag } from 'next/cache'
 import { prisma } from '@/lib/prisma'
 
@@ -113,8 +113,8 @@ export function buildEventWhere(filter: EventFilter): Prisma.EventWhereInput {
   if (filter.faculty) conditions.push(facultySlugCondition(filter.faculty))
   if (filter.category) conditions.push(categorySlugCondition(filter.category))
   if (filter.status) conditions.push({ status: filter.status })
-  if (filter.startDate) conditions.push({ startAt: { gte: new Date(filter.startDate) } })
-  if (filter.endDate) conditions.push({ endAt: { lte: new Date(filter.endDate) } })
+  if (filter.startDate) conditions.push({ startAt: { gte: startOfCairoDate(filter.startDate) } })
+  if (filter.endDate) conditions.push({ endAt: { lte: endOfCairoDate(filter.endDate) } })
 
   return conditions.length > 0 ? { AND: conditions } : {}
 }
