@@ -175,7 +175,7 @@ describe('handleAdminRouteError', () => {
 describe('admin handlers keep identical responses and permission decisions', () => {
   it('returns 401 for anonymous and inactive actors on stats, with no cache header', async () => {
     mockedAuth.mockResolvedValue(null)
-    const anonymous = await adminStats({} as never)
+    const anonymous = await adminStats()
     expect(anonymous.status).toBe(401)
     expect(anonymous.headers.get('cache-control')).toBeNull()
     expect(await anonymous.json()).toEqual({ error: { code: 'UNAUTHORIZED', message: 'غير مصرح' } })
@@ -183,7 +183,7 @@ describe('admin handlers keep identical responses and permission decisions', () 
 
     jest.clearAllMocks()
     useAccount(accounts.inactive)
-    const inactive = await adminStats({} as never)
+    const inactive = await adminStats()
     expect(inactive.status).toBe(401)
     expect(mockedPrisma.event.count).not.toHaveBeenCalled()
   })
@@ -191,7 +191,7 @@ describe('admin handlers keep identical responses and permission decisions', () 
   it('maps an unexpected stats failure to the same 500 body and log line', async () => {
     useAccount(accounts.platform)
     mockedPrisma.event.count.mockRejectedValue(new Error('database unavailable'))
-    const response = await adminStats({} as never)
+    const response = await adminStats()
     expect(response.status).toBe(500)
     expect(await response.json()).toEqual({
       error: { code: 'INTERNAL_SERVER_ERROR', message: 'Failed to fetch stats' },
