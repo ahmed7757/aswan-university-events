@@ -50,6 +50,5 @@ jobs:
       - name: Run tests
         run: pnpm exec jest --runInBand
 
-      - name: Lint (non-blocking until Phase 11)
+      - name: Lint
         run: pnpm lint
-        continue-on-error: true
