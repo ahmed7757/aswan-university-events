@@ -85,6 +85,60 @@ export function getCairoDayRange(now: Date = new Date()) {
   }
 }
 
+export function toCairoDateTimeLocal(value: Date | string): string {
+  const parts = CAIRO_DATE_TIME_PARTS_FORMATTER.formatToParts(new Date(value))
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]))
+
+  return `${values.year}-${values.month}-${values.day}T${values.hour}:${values.minute}`
+}
+
+export function parseCairoDateTimeLocal(value: string): Date {
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,3}))?)?$/.exec(value)
+
+  // Anything that is not a bare wall-clock string (including values with an
+  // explicit offset or trailing Z) keeps its existing meaning.
+  if (!match) {
+    return new Date(value)
+  }
+
+  const [, year, month, day, hour, minute, second = '0', fraction = '0'] = match
+  const wallClockAsUtc = Date.UTC(
+    Number(year),
+    Number(month) - 1,
+    Number(day),
+    Number(hour),
+    Number(minute),
+    Number(second),
+    Number(fraction.padEnd(3, '0')),
+  )
+  const wallClock = new Date(wallClockAsUtc)
+
+  if (
+    wallClock.getUTCFullYear() !== Number(year) ||
+    wallClock.getUTCMonth() !== Number(month) - 1 ||
+    wallClock.getUTCDate() !== Number(day) ||
+    wallClock.getUTCHours() !== Number(hour) ||
+    wallClock.getUTCMinutes() !== Number(minute) ||
+    wallClock.getUTCSeconds() !== Number(second)
+  ) {
+    return new Date(Number.NaN)
+  }
+
+  const firstGuess = wallClockAsUtc - getCairoUtcOffset(wallClockAsUtc)
+  const adjusted = wallClockAsUtc - getCairoUtcOffset(firstGuess)
+  // A repeated wall-clock time also matches the instant before the clock
+  // change, so probe the offset from a few hours earlier as well. When a
+  // DST change skips or repeats this wall-clock time, take the earlier
+  // instant.
+  const earlierGuess = wallClockAsUtc - getCairoUtcOffset(adjusted - 3 * 60 * 60 * 1000)
+  const candidates = [firstGuess, adjusted, earlierGuess]
+  const matching = candidates.filter(
+    (candidate) => candidate + getCairoUtcOffset(candidate) === wallClockAsUtc,
+  )
+
+  return new Date(Math.min(...(matching.length > 0 ? matching : candidates)))
+}
+
 export function formatCairoDate(value: Date | string) {
   return new Date(value).toLocaleDateString('ar-EG', {
     timeZone: CAIRO_TIME_ZONE,
