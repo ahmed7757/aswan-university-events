@@ -6,6 +6,7 @@ import { AuthError, requireActor, type Actor } from "@/server/auth/actor";
 import { Calendar, CalendarDays, CircleAlert, CircleCheck } from 'lucide-react'
 import Icon from '@/features/ui/Icon'
 import { DashboardEventsTable } from "./dashboard-events-table";
+import { logger } from '@/lib/logger'
 
 
 export default async function AdminDashboard() {
@@ -26,7 +27,7 @@ export default async function AdminDashboard() {
   try {
     stats = await loadAdminStats(actor);
   } catch (error) {
-    console.error("Failed to load admin dashboard stats", error);
+    logger.error("admin-dashboard", "Failed to load admin dashboard stats", error);
   }
 
   return (

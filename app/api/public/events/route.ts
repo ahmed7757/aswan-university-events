@@ -5,6 +5,7 @@ import { isNextPrerenderInterruption } from '@/lib/next-utils'
 import { buildEventOrderBy, buildEventWhere, publicEventSelect, publishedOnlyWhere } from '@/server/events/query'
 import type { Prisma } from '@prisma/client'
 import { z } from 'zod'
+import { logger } from '@/lib/logger'
 
 export async function GET(request: NextRequest) {
   try {
@@ -83,7 +84,7 @@ export async function GET(request: NextRequest) {
       )
     }
 
-    console.error('Error fetching events:', error)
+    logger.error('public-events-api', 'Error fetching events', error)
     return NextResponse.json(
       {
         error: {

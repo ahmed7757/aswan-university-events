@@ -1,4 +1,5 @@
 import 'server-only'
+import { logger } from '@/lib/logger'
 
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { EventFilter } from '@/features/events/types/event.types'
@@ -229,7 +230,7 @@ export async function loadPublicEventsListing(
         prisma.event.count({ where: fallbackWhere }),
       ])
     } catch (error) {
-      console.error('Failed to load fallback public events:', error instanceof Error ? error.name : 'Unknown error')
+      logger.error('public-events-query', 'Failed to load fallback public events', error)
     }
   }
 

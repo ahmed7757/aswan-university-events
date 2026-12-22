@@ -1,5 +1,6 @@
 import { PrismaClient } from '@prisma/client'
 import { assertRuntimeEnv } from '@/lib/env'
+import { logger } from './logger'
 
 assertRuntimeEnv()
 
@@ -16,7 +17,7 @@ export async function connectToDatabase() {
     await prisma.$connect()
     console.log('Connected to PostgreSQL database')
   } catch (error) {
-    console.error('Database connection error:', error)
+    logger.error('prisma', 'Database connection error', error)
     throw error
   }
 }
@@ -26,7 +27,7 @@ export async function disconnectFromDatabase() {
     await prisma.$disconnect()
     console.log('Disconnected from PostgreSQL database')
   } catch (error) {
-    console.error('Database disconnection error:', error)
+    logger.error('prisma', 'Database disconnection error', error)
     throw error
   }
 }
