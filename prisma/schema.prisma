@@ -112,6 +112,8 @@ model Event {
   @@index([facultyId, startAt])
   @@index([categoryId, startAt])
   @@index([updatedAt])
+  @@index([status, publishedAt])
+  @@index([status, endAt])
 }
 
 model EventImage {
