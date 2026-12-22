@@ -44,7 +44,7 @@ export default async function EventPreviewPage({
           </p>
           <Link
             href="/admin/events"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-primary-container text-white font-semibold hover:bg-brand-primary-hover transition-colors"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-primary-container text-on-primary font-semibold hover:bg-brand-primary-hover transition-colors"
           >
             <Icon icon={ArrowLeft} size={20} />
             العودة إلى القائمة
@@ -97,7 +97,7 @@ export default async function EventPreviewPage({
               >
                 {status}
               </span>
-              <div className="absolute bottom-4 right-4 flex items-center gap-2 text-white font-label-sm text-label-sm bg-black/40 backdrop-blur-md px-3 py-1.5 rounded-md">
+              <div className="absolute bottom-4 right-4 flex items-center gap-2 text-on-scrim font-label-sm text-label-sm bg-scrim/40 backdrop-blur-md px-3 py-1.5 rounded-md">
                 <Icon icon={CalendarDays} size={16} className="text-tertiary-fixed-dim" />
                 <span>
                   {formatCairoDate(event.startAt)} -{" "}
@@ -162,7 +162,7 @@ export default async function EventPreviewPage({
                     href={event.registrationUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-primary-container hover:bg-brand-primary-hover text-white text-sm font-semibold shadow-sm transition-all duration-150 active:scale-98"
+                    className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-primary-container hover:bg-brand-primary-hover text-on-primary text-sm font-semibold shadow-sm transition-all duration-150 active:scale-98"
                   >
                     <Icon icon={CalendarCheck} size={20} />
                     <span>التسجيل في الفعالية</span>
@@ -239,7 +239,7 @@ export default async function EventPreviewPage({
             {(event.status === "DRAFT" || event.status === "REJECTED") && (
               <Link
                 href={`/admin/events/${event.id}/edit`}
-                className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-primary-container hover:bg-brand-primary-hover text-white text-sm font-semibold shadow-sm transition-all duration-150 active:scale-95"
+                className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-primary-container hover:bg-brand-primary-hover text-on-primary text-sm font-semibold shadow-sm transition-all duration-150 active:scale-95"
               >
                 <Icon icon={Pencil} size={20} />
                 <span>تعديل الفعالية</span>

@@ -112,7 +112,7 @@ async function EventDetailContent({ params }: { params: Promise<{ slug: string }
             <div className="mb-6 whitespace-pre-wrap leading-relaxed text-text-secondary">{event.description}</div>
 
             {(event.registrationUrl || (event.onlineUrl && event.format === 'ONLINE')) && <div className="flex flex-wrap gap-3">
-              {event.registrationUrl && <a href={event.registrationUrl} target="_blank" rel="noopener noreferrer" className="rounded-xl bg-primary-container px-5 py-3 font-semibold text-white hover:bg-brand-primary-hover">التسجيل في الفعالية</a>}
+              {event.registrationUrl && <a href={event.registrationUrl} target="_blank" rel="noopener noreferrer" className="rounded-xl bg-primary-container px-5 py-3 font-semibold text-on-primary hover:bg-brand-primary-hover">التسجيل في الفعالية</a>}
               {event.onlineUrl && event.format === 'ONLINE' && <a href={event.onlineUrl} target="_blank" rel="noopener noreferrer" className="rounded-xl border border-border-default px-5 py-3 text-text-secondary hover:border-primary hover:text-primary">الانضمام للاجتماع</a>}
             </div>}
           </div>
