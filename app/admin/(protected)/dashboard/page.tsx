@@ -39,7 +39,7 @@ export default async function AdminDashboard() {
         {/* Stats Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
           {/* Total Events Card */}
-          <div className="bg-white rounded-xl border border-border-default p-6 shadow-sm hover:shadow-lg transition-all duration-200">
+          <div className="bg-surface-card rounded-xl border border-border-default p-6 shadow-sm hover:shadow-lg transition-all duration-200">
             <div className="flex items-start gap-3">
               <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
                 <Icon icon={CalendarDays} size={24} />
@@ -54,7 +54,7 @@ export default async function AdminDashboard() {
           </div>
 
           {/* Published Events Card */}
-          <div className="bg-white rounded-xl border border-border-default p-6 shadow-sm hover:shadow-lg transition-all duration-200">
+          <div className="bg-surface-card rounded-xl border border-border-default p-6 shadow-sm hover:shadow-lg transition-all duration-200">
             <div className="flex items-start gap-3">
               <div className="w-10 h-10 rounded-lg bg-state-success/10 flex items-center justify-center">
                 <Icon icon={CircleCheck} size={24} />
@@ -71,7 +71,7 @@ export default async function AdminDashboard() {
           </div>
 
           {/* Draft Events Card */}
-          <div className="bg-white rounded-xl border border-border-default p-6 shadow-sm hover:shadow-lg transition-all duration-200">
+          <div className="bg-surface-card rounded-xl border border-border-default p-6 shadow-sm hover:shadow-lg transition-all duration-200">
             <div className="flex items-start gap-3">
               <div className="w-10 h-10 rounded-lg bg-state-warning/10 flex items-center justify-center">
                 <Icon icon={CircleAlert} size={24} />
@@ -86,7 +86,7 @@ export default async function AdminDashboard() {
           </div>
 
           {/* Today's Events Card */}
-          <div className="bg-white rounded-xl border border-border-default p-6 shadow-sm hover:shadow-lg transition-all duration-200">
+          <div className="bg-surface-card rounded-xl border border-border-default p-6 shadow-sm hover:shadow-lg transition-all duration-200">
             <div className="flex items-start gap-3">
               <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
                 <Icon icon={Calendar} size={24} />

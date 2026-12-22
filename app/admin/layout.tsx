@@ -67,7 +67,7 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen bg-surface-page">
-      <header className="bg-white shadow-sm drop-shadow-md border-b border-border-default sticky top-0 z-50">
+      <header className="bg-surface-card shadow-sm drop-shadow-md border-b border-border-default sticky top-0 z-50">
         <div className="mx-auto w-full max-w-[1320px] px-4 sm:px-6 lg:px-8">
           <div className="flex h-20 items-center justify-between">
             <div className="flex items-center gap-3">
@@ -158,7 +158,7 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
                 </button>
                 {accountMenuOpen && (
                   <div
-                    className="absolute left-0 mt-2 w-44 rounded-lg border border-border-default bg-white p-2 shadow-lg"
+                    className="absolute left-0 mt-2 w-44 rounded-lg border border-border-default bg-surface-card p-2 shadow-lg"
                     dir="rtl"
                   >
                     <p className="px-3 py-2 text-xs text-text-secondary">

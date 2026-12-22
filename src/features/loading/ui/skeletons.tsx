@@ -98,7 +98,7 @@ export function AdminEventsTableSkeleton({ rows = 6 }: { rows?: number }) {
   return (
     <section
       aria-busy="true"
-      className="overflow-hidden rounded-2xl border border-border-default bg-white shadow-sm"
+      className="overflow-hidden rounded-2xl border border-border-default bg-surface-card shadow-sm"
     >
       <DataTableSkeleton columns={ADMIN_EVENT_TABLE_COLUMNS} rows={rows} label="جارٍ تحميل الأحداث…" />
     </section>
@@ -113,7 +113,7 @@ export function DashboardSkeleton() {
       <PageHeadingSkeleton />
       <div aria-hidden="true" className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {Array.from({ length: 4 }, (_, index) => (
-          <div key={index} className="rounded-xl border border-border-default bg-white p-6 shadow-sm">
+          <div key={index} className="rounded-xl border border-border-default bg-surface-card p-6 shadow-sm">
             <div className="flex items-start gap-3">
               <Skeleton className="h-10 w-10 shrink-0 rounded-lg" />
               <div className="flex-1 space-y-3 pt-1">
@@ -124,7 +124,7 @@ export function DashboardSkeleton() {
           </div>
         ))}
       </div>
-      <div className="rounded-2xl border border-border-default bg-white p-6 shadow-sm">
+      <div className="rounded-2xl border border-border-default bg-surface-card p-6 shadow-sm">
         <Skeleton className="mb-6 h-10 w-36 rounded-lg" />
         <DataTableSkeleton columns={ADMIN_EVENT_TABLE_COLUMNS} rows={5} label="جارٍ تحميل الأحداث…" />
       </div>
@@ -144,7 +144,7 @@ export function AdminTablePageSkeleton({
     <div dir="rtl" aria-busy="true">
       <LoadingStatus />
       <PageHeadingSkeleton />
-      <section className="overflow-hidden rounded-2xl border border-border-default bg-white shadow-sm">
+      <section className="overflow-hidden rounded-2xl border border-border-default bg-surface-card shadow-sm">
         <DataTableSkeleton columns={columns} rows={rows} />
       </section>
     </div>
@@ -184,7 +184,7 @@ export function EventDetailSkeleton() {
         <Skeleton className="h-4 w-20 rounded" />
         <Skeleton className="h-4 w-48 max-w-[50vw] rounded" />
       </div>
-      <article className="overflow-hidden rounded-2xl border border-border-default bg-white shadow-sm">
+      <article className="overflow-hidden rounded-2xl border border-border-default bg-surface-card shadow-sm">
         <Skeleton className="aspect-video w-full rounded-none" />
         <div aria-hidden="true" className="space-y-5 p-6 sm:p-8">
           <div className="flex gap-2">
@@ -345,7 +345,7 @@ export function AdminShellSkeleton() {
   return (
     <div dir="rtl" aria-busy="true" className="min-h-screen bg-surface-page">
       <LoadingStatus label="جارٍ تحميل لوحة الإدارة…" />
-      <header aria-hidden="true" className="sticky top-0 z-50 border-b border-border-default bg-white shadow-sm">
+      <header aria-hidden="true" className="sticky top-0 z-50 border-b border-border-default bg-surface-card shadow-sm">
         <div className="mx-auto flex h-20 w-full max-w-[1320px] items-center justify-between px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <Skeleton className="h-14 w-14 rounded-xl" />
