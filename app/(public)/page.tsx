@@ -5,13 +5,14 @@ import { loadCachedPublicHomeData } from "@/server/events/query"
 import { formatCairoDate } from "@/lib/dates"
 import { facultyIcon } from "@/features/faculties/presentation"
 import Icon from '@/features/ui/Icon'
+import { logger } from '@/lib/logger'
 
 
 
 export default async function HomePage() {
   await connection();
   let data: Awaited<ReturnType<typeof loadCachedPublicHomeData>> | null = null
-  try { data = await loadCachedPublicHomeData() } catch (error) { console.error("Failed to load homepage data:", error) }
+  try { data = await loadCachedPublicHomeData() } catch (error) { logger.error("public-home", "Failed to load homepage data", error) }
   const previewFaculties = (data?.faculties || []).slice(0, 6)
   const events = data?.events || []
 

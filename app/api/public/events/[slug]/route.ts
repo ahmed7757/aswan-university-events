@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { publicEventSelect, publishedOnlyWhere } from '@/server/events/query'
+import { logger } from '@/lib/logger'
 
 export async function GET(
   request: NextRequest,
@@ -31,7 +32,7 @@ export async function GET(
 
     return NextResponse.json(event)
   } catch (error) {
-    console.error('Error fetching event:', error)
+    logger.error('public-event-api', 'Error fetching event', error)
     return NextResponse.json(
       {
         error: {

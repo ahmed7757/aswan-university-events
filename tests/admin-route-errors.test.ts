@@ -146,7 +146,7 @@ describe('handleAdminRouteError', () => {
     expect(response.status).toBe(502)
     expect(response.headers.get('cache-control')).toBe('no-store')
     expect(await response.json()).toEqual({ error: { code: 'UPLOAD_FAILED', message: 'تعذر رفع الصورة' } })
-    expect(consoleError).toHaveBeenCalledWith('Error uploading cover:', rootResult.error)
+    expect(consoleError).toHaveBeenCalledWith('[admin-route] Error uploading cover:', expect.objectContaining({ message: rootResult.error.message }))
   })
 
   it('logs and maps unexpected errors with the handler code, message and status', async () => {
@@ -156,7 +156,7 @@ describe('handleAdminRouteError', () => {
     expect(await response.json()).toEqual({
       error: { code: 'INTERNAL_SERVER_ERROR', message: 'Failed to do thing' },
     })
-    expect(consoleError).toHaveBeenCalledWith('Error doing thing:', failure)
+    expect(consoleError).toHaveBeenCalledWith('[admin-route] Error doing thing:', expect.objectContaining({ message: failure.message }))
   })
 
   it('rethrows prerender interruptions only when the handler opted in, after AuthError', () => {
@@ -196,7 +196,7 @@ describe('admin handlers keep identical responses and permission decisions', () 
     expect(await response.json()).toEqual({
       error: { code: 'INTERNAL_SERVER_ERROR', message: 'Failed to fetch stats' },
     })
-    expect(consoleError).toHaveBeenCalledWith('Error fetching stats:', expect.any(Error))
+    expect(consoleError).toHaveBeenCalledWith('[admin-route] Error fetching stats:', expect.objectContaining({ name: 'Error' }))
   })
 
   it('denies platform approval and faculty submission by the wrong role before any write', async () => {
@@ -264,7 +264,7 @@ describe('remaining admin handler error paths', () => {
     expect(await response.json()).toEqual({
       error: { code: 'UPLOAD_FAILED', message: 'تعذر رفع الصورة' },
     })
-    expect(consoleError).toHaveBeenCalledWith('Error uploading cover:', expect.any(Error))
+    expect(consoleError).toHaveBeenCalledWith('[admin-route] Error uploading cover:', expect.objectContaining({ name: 'Error' }))
   })
 
   it('rethrows a prerender interruption from admin events POST instead of responding', async () => {
@@ -338,6 +338,6 @@ describe('remaining admin handler error paths', () => {
     expect(await response.json()).toEqual({
       error: { code: 'INTERNAL_SERVER_ERROR', message: 'Failed to delete event' },
     })
-    expect(consoleError).toHaveBeenCalledWith('Error deleting event:', expect.any(Error))
+    expect(consoleError).toHaveBeenCalledWith('[admin-route] Error deleting event:', expect.objectContaining({ name: 'Error' }))
   })
 })

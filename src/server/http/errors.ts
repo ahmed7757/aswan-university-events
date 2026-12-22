@@ -1,4 +1,5 @@
 import 'server-only'
+import { logger } from '@/lib/logger'
 
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
@@ -23,7 +24,7 @@ import { isNextPrerenderInterruption } from '@/lib/next-utils'
 export interface AdminRouteErrorOptions {
   /** Headers sent with every error response, if the handler used any. */
   headers?: Record<string, string>
-  /** `console.error` prefix for unexpected errors, e.g. 'Error fetching stats:'. */
+  /** logger message for unexpected errors, e.g. 'Error fetching stats:'. */
   logMessage: string
   /** Response for errors that are neither AuthError nor ZodError. */
   unexpected: {
@@ -93,7 +94,7 @@ export function handleAdminRouteError(
     )
   }
 
-  console.error(options.logMessage, error)
+  logger.error('admin-route', options.logMessage, error)
   return adminErrorResponse(
     options.unexpected.code,
     options.unexpected.message,

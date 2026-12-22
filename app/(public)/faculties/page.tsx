@@ -10,6 +10,7 @@ import {
   publishedCountForFaculty,
 } from "@/features/faculties/presentation";
 import Icon from '@/features/ui/Icon'
+import { logger } from '@/lib/logger'
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -43,7 +44,7 @@ async function FacultiesContent({
   try {
     data = await loadCachedFacultyDirectory();
   } catch (error) {
-    console.error("Failed to load faculty directory:", error instanceof Error ? error.name : "Unknown error");
+    logger.error("public-faculties", "Failed to load faculty directory", error);
     // Render the fallback below when loading fails.
   }
 

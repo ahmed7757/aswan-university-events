@@ -9,6 +9,7 @@ import { formatCairoDate } from '@/lib/dates'
 import { Suspense } from 'react'
 import { EventsListingSkeleton } from '@/features/loading/ui/skeletons'
 import type { Metadata } from 'next'
+import { logger } from '@/lib/logger'
 
 export const metadata: Metadata = {
   title: 'الفعاليات',
@@ -59,7 +60,7 @@ async function EventsResults({ searchParams }: { searchParams: Promise<SearchPar
         data: await loadPublicEventsListing(prisma, requestedFilters, scopeExplicit),
       }
     } catch (error) {
-      console.error('Failed to load public events:', error instanceof Error ? error.name : 'Unknown error')
+      logger.error('public-events', 'Failed to load public events', error)
       return { ok: false as const }
     }
   })()
