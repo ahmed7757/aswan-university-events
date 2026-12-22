@@ -1,6 +1,3 @@
-declare const describe: any
-declare const it: any
-declare const expect: any
 
 import { endOfCairoDate, getCairoDayRange, parseCairoDateTimeLocal, startOfCairoDate, toCairoDateTimeLocal } from '@/lib/dates'
 

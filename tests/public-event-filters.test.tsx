@@ -1,6 +1,3 @@
-declare const describe: any
-declare const it: any
-declare const expect: any
 
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'

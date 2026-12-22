@@ -1,10 +1,5 @@
 import { z } from 'zod'
 
-declare const jest: any
-declare const beforeEach: any
-declare const describe: any
-declare const it: any
-declare const expect: any
 
 jest.mock('server-only', () => ({}))
 jest.mock('next/server', () => {
@@ -31,10 +26,10 @@ import { facultyEventsHref, matchesFacultySearch, orderFaculties, publishedCount
 import { isNavigationActive, isNavigationVisible, publicActiveKey, publicNavigation } from '@/features/public/navigation'
 import { assistantQuickQuestions, assistantReplies, matchAssistantReply, replyForQuickQuestion } from '@/features/assistant/assistant-data'
 
-const mockedAuth = auth as any
-const mockedFindUser = prisma.user.findUnique as any
-const mockedFindUsers = prisma.user.findMany as any
-const mockedUpdateMany = prisma.event.updateMany as any
+const mockedAuth = auth as jest.Mock
+const mockedFindUser = prisma.user.findUnique as jest.Mock
+const mockedFindUsers = prisma.user.findMany as jest.Mock
+const mockedUpdateMany = prisma.event.updateMany as jest.Mock
 
 beforeEach(() => {
   jest.clearAllMocks()
@@ -154,22 +149,22 @@ describe('public event detail loader', () => {
   })
 
   it('requires PUBLISHED for detail and related-event queries', () => {
-    const fakePrisma = { event: { findFirst: jest.fn(), findMany: jest.fn() } } as never
-    void loadPublishedEvent(fakePrisma, 'published-slug')
-    void loadRelatedPublishedEvents(fakePrisma, 'health', 'current-event')
-    expect((fakePrisma as any).event.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: { slug: 'published-slug', status: 'PUBLISHED' } }))
-    expect((fakePrisma as any).event.findMany).toHaveBeenCalledWith(expect.objectContaining({ where: { status: 'PUBLISHED', id: { not: 'current-event' }, category: { slug: 'health' } }, take: 3 }))
+    const fakePrisma = { event: { findFirst: jest.fn(), findMany: jest.fn() } }
+    void loadPublishedEvent(fakePrisma as never, 'published-slug')
+    void loadRelatedPublishedEvents(fakePrisma as never, 'health', 'current-event')
+    expect(fakePrisma.event.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: { slug: 'published-slug', status: 'PUBLISHED' } }))
+    expect(fakePrisma.event.findMany).toHaveBeenCalledWith(expect.objectContaining({ where: { status: 'PUBLISHED', id: { not: 'current-event' }, category: { slug: 'health' } }, take: 3 }))
   })
 
   it('keeps Arabic and ASCII slugs exact between the card target and detail lookup', () => {
-    const fakePrisma = { event: { findFirst: jest.fn().mockResolvedValue(null) } } as never
+    const fakePrisma = { event: { findFirst: jest.fn().mockResolvedValue(null) } }
     const arabicSlug = 'ورشة-الابتكار-2025'
-    void loadPublishedEvent(fakePrisma, arabicSlug)
-    expect((fakePrisma as any).event.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: { slug: arabicSlug, status: 'PUBLISHED' } }))
+    void loadPublishedEvent(fakePrisma as never, arabicSlug)
+    expect(fakePrisma.event.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: { slug: arabicSlug, status: 'PUBLISHED' } }))
 
     const asciiSlug = 'innovation-workshop-2025'
-    void loadPublishedEvent(fakePrisma, asciiSlug)
-    expect((fakePrisma as any).event.findFirst).toHaveBeenLastCalledWith(expect.objectContaining({ where: { slug: asciiSlug, status: 'PUBLISHED' } }))
+    void loadPublishedEvent(fakePrisma as never, asciiSlug)
+    expect(fakePrisma.event.findFirst).toHaveBeenLastCalledWith(expect.objectContaining({ where: { slug: asciiSlug, status: 'PUBLISHED' } }))
   })
 
   it('decodes encoded slugs once and rejects malformed encoding', () => {

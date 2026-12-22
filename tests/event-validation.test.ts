@@ -1,6 +1,3 @@
-declare const describe: any
-declare const it: any
-declare const expect: any
 
 import { eventCreateSchema, eventEditSchema, eventUpdateSchema } from '@/lib/validation/schemas'
 

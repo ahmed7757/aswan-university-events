@@ -1,8 +1,3 @@
-declare const jest: any
-declare const describe: any
-declare const it: any
-declare const expect: any
-declare const beforeEach: any
 
 jest.mock('next/server', () => {
   const actual = jest.requireActual('next/server')
@@ -15,16 +10,16 @@ jest.mock('@/lib/prisma', () => ({
 }))
 jest.mock('next/navigation', () => ({ usePathname: jest.fn() }))
 
-import { createElement } from 'react'
+import { createElement, type ReactElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { usePathname } from 'next/navigation'
 import { auth } from '@/features/auth/lib/auth'
 import { prisma } from '@/lib/prisma'
 import PublicLayout from '@/../app/(public)/layout'
 
-const mockedAuth = auth as any
-const mockedUser = prisma.user.findUnique as any
-const mockedPathname = usePathname as any
+const mockedAuth = auth as jest.Mock
+const mockedUser = prisma.user.findUnique as jest.Mock
+const mockedPathname = usePathname as jest.Mock
 
 const accounts = {
   faculty: { id: 'faculty-officer-a', email: 'a@example.test', name: 'Faculty A', role: 'FACULTY_OFFICER', facultyId: 'faculty-a', isActive: true },
@@ -34,7 +29,9 @@ const accounts = {
 
 async function renderLayout(pathname: string) {
   mockedPathname.mockReturnValue(pathname)
-  const element: any = await PublicLayout({ children: createElement('main', null, 'page-body') })
+  const element = (await PublicLayout({ children: createElement('main', null, 'page-body') })) as unknown as {
+    props: { children: { type: (props: unknown) => Promise<ReactElement>; props: unknown } }
+  }
   // The role chrome is an async server component inside Suspense (Cache
   // Components); stock ReactDOMServer cannot render nested async
   // components, so resolve it directly and render its output.
