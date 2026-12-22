@@ -202,6 +202,18 @@ describe('event filter and order parity', () => {
     expect(buildEventWhere({})).toEqual({})
   })
 
+  it('reads bare date filters as whole Cairo calendar days', () => {
+    expect(buildEventWhere({ startDate: '2026-12-22', endDate: '2026-12-22' })).toEqual({
+      AND: [
+        { startAt: { gte: new Date('2026-12-21T22:00:00.000Z') } },
+        { endAt: { lte: new Date('2026-12-22T21:59:59.999Z') } },
+      ],
+    })
+    expect(buildEventWhere({ startDate: '2026-12-22T10:00:00+02:00' })).toEqual({
+      AND: [{ startAt: { gte: new Date('2026-12-22T08:00:00.000Z') } }],
+    })
+  })
+
   it('keeps public sorting primary fields identical to API sorting, plus id tiebreak', () => {
     for (const sort of ['startAt_ASC', 'startAt_DESC', 'title_ASC', 'title_DESC'] as const) {
       const filters = parsePublicEventFilters(new URLSearchParams(`sort=${sort}`))

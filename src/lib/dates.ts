@@ -85,6 +85,47 @@ export function getCairoDayRange(now: Date = new Date()) {
   }
 }
 
+function parseBareCairoDate(value: string) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
+  if (!match) return null
+
+  const year = Number(match[1])
+  const month = Number(match[2])
+  const day = Number(match[3])
+  const check = new Date(Date.UTC(year, month - 1, day))
+
+  if (
+    check.getUTCFullYear() !== year ||
+    check.getUTCMonth() !== month - 1 ||
+    check.getUTCDate() !== day
+  ) {
+    return null
+  }
+
+  return { year, month, day }
+}
+
+export function startOfCairoDate(value: string): Date {
+  const date = parseBareCairoDate(value)
+  if (!date) return new Date(value)
+
+  return firstInstantOfCairoDate(date.year, date.month, date.day)
+}
+
+export function endOfCairoDate(value: string): Date {
+  const date = parseBareCairoDate(value)
+  if (!date) return new Date(value)
+
+  const nextDate = new Date(Date.UTC(date.year, date.month - 1, date.day + 1))
+  const nextStart = firstInstantOfCairoDate(
+    nextDate.getUTCFullYear(),
+    nextDate.getUTCMonth() + 1,
+    nextDate.getUTCDate(),
+  )
+
+  return new Date(nextStart.getTime() - 1)
+}
+
 export function toCairoDateTimeLocal(value: Date | string): string {
   const parts = CAIRO_DATE_TIME_PARTS_FORMATTER.formatToParts(new Date(value))
   const values = Object.fromEntries(parts.map((part) => [part.type, part.value]))

@@ -2,7 +2,7 @@ declare const describe: any
 declare const it: any
 declare const expect: any
 
-import { getCairoDayRange, parseCairoDateTimeLocal, toCairoDateTimeLocal } from '@/lib/dates'
+import { endOfCairoDate, getCairoDayRange, parseCairoDateTimeLocal, startOfCairoDate, toCairoDateTimeLocal } from '@/lib/dates'
 
 function countEventsStartingToday(now: Date, eventStarts: Date[]) {
   const { gte, lt } = getCairoDayRange(now)
@@ -76,5 +76,28 @@ describe('Cairo datetime-local round trip', () => {
     ]) {
       expect(toCairoDateTimeLocal(parseCairoDateTimeLocal(value))).toBe(value)
     }
+  })
+})
+
+describe('Cairo calendar-day filter bounds', () => {
+  it('covers the whole winter day in Cairo', () => {
+    const start = startOfCairoDate('2026-12-22')
+    const end = endOfCairoDate('2026-12-22')
+
+    expect(start).toEqual(new Date('2026-12-21T22:00:00.000Z'))
+    expect(end).toEqual(new Date('2026-12-22T21:59:59.999Z'))
+    expect(new Date('2026-12-21T22:30:00.000Z') >= start).toBe(true)
+    expect(new Date('2026-12-21T21:59:00.000Z') >= start).toBe(false)
+    expect(new Date('2026-12-22T21:45:00.000Z') <= end).toBe(true)
+  })
+
+  it('covers the whole summer day in Cairo', () => {
+    const start = startOfCairoDate('2026-07-15')
+    const end = endOfCairoDate('2026-07-15')
+
+    expect(start).toEqual(new Date('2026-07-14T21:00:00.000Z'))
+    expect(end).toEqual(new Date('2026-07-15T20:59:59.999Z'))
+    expect(new Date('2026-07-14T21:30:00.000Z') >= start).toBe(true)
+    expect(new Date('2026-07-15T20:45:00.000Z') <= end).toBe(true)
   })
 })
