@@ -67,7 +67,7 @@ export function DashboardEventsTable() {
   }, [fetchEvents]);
 
   return (
-        <div className="bg-white rounded-2xl border border-border-default p-6 shadow-sm">
+        <div className="bg-surface-card rounded-2xl border border-border-default p-6 shadow-sm">
           {deleteError && (
             <p className="mb-4 rounded-lg bg-error-container/10 p-3 text-sm text-error" role="alert">
               {deleteError}
@@ -87,7 +87,7 @@ export function DashboardEventsTable() {
             />
           ) : (
           <div className="overflow-x-auto">
-            <table className="min-w-full table-fixed bg-white rounded-lg shadow-sm">
+            <table className="min-w-full table-fixed bg-surface-card rounded-lg shadow-sm">
               <thead>
                 <tr className="border-b border-border-default text-start text-sm text-text-secondary">
                   <th className="w-20 p-4 text-start">الصورة</th><th className="w-1/4 p-4 text-start">العنوان</th><th className="w-1/6 p-4 text-start">الكلية</th><th className="w-1/6 p-4 text-start">الفئة</th><th className="w-1/6 px-4 py-4 text-center">الحالة</th><th className="w-1/6 p-4 text-start">التاريخ</th><th className="w-48 p-4 text-start">الإجراءات</th>

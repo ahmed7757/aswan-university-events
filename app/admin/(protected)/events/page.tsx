@@ -91,7 +91,7 @@ export default function AdminEventsPage() {
           </p>
         )}
 
-        <section className="overflow-hidden rounded-2xl border border-border-default bg-white shadow-sm">
+        <section className="overflow-hidden rounded-2xl border border-border-default bg-surface-card shadow-sm">
           {isLoading ? (
             <DataTableSkeleton columns={ADMIN_EVENT_TABLE_COLUMNS} label="جارٍ تحميل الأحداث…" />
           ) : error ? (

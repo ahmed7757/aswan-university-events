@@ -41,7 +41,7 @@ export default async function UsersPage() {
         description="دليل حسابات فريق العمل"
       />
 
-      <section className="overflow-hidden rounded-2xl border border-border-default bg-white shadow-sm">
+      <section className="overflow-hidden rounded-2xl border border-border-default bg-surface-card shadow-sm">
         {users.length === 0 ? (
           <div className="p-12 text-center text-text-secondary">
             لا يوجد مستخدمون لعرضهم

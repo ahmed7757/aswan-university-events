@@ -84,7 +84,7 @@ export default function ReviewQueue({
         </p>
       )}
 
-      <section className="overflow-hidden rounded-2xl border border-border-default bg-white shadow-sm">
+      <section className="overflow-hidden rounded-2xl border border-border-default bg-surface-card shadow-sm">
         {events.length === 0 ? (
           <div className="p-12 text-center text-text-secondary">
             لا توجد فعاليات قيد المراجعة

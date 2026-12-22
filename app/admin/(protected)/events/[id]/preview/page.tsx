@@ -79,7 +79,7 @@ export default async function EventPreviewPage({
       <div>
         <div className="max-w-4xl mx-auto">
           {/* Event Card - Preview as it appears on public site */}
-          <div className="bg-white rounded-2xl border border-border-default shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden mb-8">
+          <div className="bg-surface-card rounded-2xl border border-border-default shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden mb-8">
             <div className="relative aspect-video w-full overflow-hidden">
               <Image
                 src={event.coverImageUrl}
@@ -184,7 +184,7 @@ export default async function EventPreviewPage({
           </div>
 
           {/* Full Description */}
-          <div className="bg-white rounded-2xl border border-border-default p-6 sm:p-8 shadow-sm">
+          <div className="bg-surface-card rounded-2xl border border-border-default p-6 sm:p-8 shadow-sm">
             <h2 className="text-xl sm:text-2xl font-bold text-on-surface mb-6">
               الوصف الكامل
             </h2>
@@ -194,7 +194,7 @@ export default async function EventPreviewPage({
           </div>
 
           {/* Meta Info */}
-          <div className="mt-8 bg-white rounded-2xl border border-border-default p-6 sm:p-8 shadow-sm">
+          <div className="mt-8 bg-surface-card rounded-2xl border border-border-default p-6 sm:p-8 shadow-sm">
             <h3 className="text-lg sm:text-xl font-bold text-on-surface mb-4">
               معلومات إضافية
             </h3>

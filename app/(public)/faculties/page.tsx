@@ -84,7 +84,7 @@ async function FacultiesContent({
               name="q"
               defaultValue={query}
               placeholder="ابحث باسم الكلية"
-              className="h-11 min-w-0 flex-1 rounded-lg border border-border-default bg-white px-4"
+              className="h-11 min-w-0 flex-1 rounded-lg border border-border-default bg-surface-card px-4"
             />
             <button
               type="submit"
@@ -94,7 +94,7 @@ async function FacultiesContent({
             </button>
           </form>
           {visibleFaculties.length === 0 ? (
-            <div className="rounded-xl border border-border-default bg-white p-12 text-center text-text-secondary">
+            <div className="rounded-xl border border-border-default bg-surface-card p-12 text-center text-text-secondary">
               <p>لم نعثر على كلية بهذا الاسم.</p>
               <Link href="/faculties" className="mt-3 inline-block text-primary underline">
                 عرض جميع الكليات
@@ -106,7 +106,7 @@ async function FacultiesContent({
                 <Link
                   key={faculty.slug}
                   href={facultyEventsHref(faculty.slug)}
-                  className="group rounded-2xl border border-border-default bg-white p-6 shadow-sm transition hover:border-primary/40 hover:shadow-lg"
+                  className="group rounded-2xl border border-border-default bg-surface-card p-6 shadow-sm transition hover:border-primary/40 hover:shadow-lg"
                 >
                   <Icon icon={facultyIcon(faculty.slug)} size={36} className="mb-5 text-primary" />
                   <h2 className="text-lg font-bold text-on-surface group-hover:text-primary">
