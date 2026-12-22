@@ -45,6 +45,7 @@ module.exports = {
         'outline-variant': 'var(--color-outline-variant)',
         'surface-tint': 'var(--color-surface-tint)',
         'text-secondary': 'var(--color-text-secondary)',
+        'text-primary': 'var(--color-text-primary)',
         'border-default': 'var(--color-border-default)',
         'border-subtle': 'var(--color-border-subtle)',
         'state-success': 'var(--color-state-success)',
