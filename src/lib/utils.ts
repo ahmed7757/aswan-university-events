@@ -1,21 +1,8 @@
 import { clsx, type ClassValue } from 'clsx'
 import { twMerge } from 'tailwind-merge'
-import { formatCairoDate } from '@/lib/dates'
 
 export function cn(...inputs: ClassValue[]): string {
   return twMerge(clsx(inputs))
-}
-
-export function formatDate(date: Date, locale: string = 'ar'): string {
-  return new Date(date).toLocaleDateString(locale, {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  })
-}
-
-export function formatDateForDisplay(date: Date | string): string {
-  return formatCairoDate(date)
 }
 
 export function getEventStatus(startAt: Date, endAt: Date): 'upcoming' | 'ongoing' | 'past' {

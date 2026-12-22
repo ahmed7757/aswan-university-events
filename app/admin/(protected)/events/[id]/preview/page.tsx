@@ -1,7 +1,8 @@
 import Link from "next/link";
 import Image from "next/image";
 import { redirect } from "next/navigation";
-import { formatDateForDisplay, calculateEventDuration } from "@/lib/utils";
+import { calculateEventDuration } from "@/lib/utils";
+import { formatCairoDate } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { getEventStatusLabel } from "@/features/events/lib/status-labels";
 import { loadAdminEventForActor } from "@/server/admin/admin-event";
@@ -99,8 +100,8 @@ export default async function EventPreviewPage({
               <div className="absolute bottom-4 right-4 flex items-center gap-2 text-white font-label-sm text-label-sm bg-black/40 backdrop-blur-md px-3 py-1.5 rounded-md">
                 <Icon icon={CalendarDays} size={16} className="text-tertiary-fixed-dim" />
                 <span>
-                  {formatDateForDisplay(event.startAt)} -{" "}
-                  {formatDateForDisplay(event.endAt)}
+                  {formatCairoDate(event.startAt)} -{" "}
+                  {formatCairoDate(event.endAt)}
                 </span>
               </div>
             </div>
@@ -127,8 +128,8 @@ export default async function EventPreviewPage({
                       التاريخ
                     </span>
                     <span className="font-headline-sm text-sm text-on-surface font-bold block">
-                      {formatDateForDisplay(event.startAt)} -{" "}
-                      {formatDateForDisplay(event.endAt)}
+                      {formatCairoDate(event.startAt)} -{" "}
+                      {formatCairoDate(event.endAt)}
                     </span>
                     <span className="font-body-sm text-xs text-text-secondary block mt-0.5">
                       {calculateEventDuration(event.startAt, event.endAt)}

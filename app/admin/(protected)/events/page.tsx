@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useEventsStore } from "@/store/events/events.store";
 import type { Event } from "@/features/events/types/event.types";
-import { formatDateForDisplay } from "@/lib/utils";
+import { formatCairoDate } from "@/lib/dates";
 import { getEventStatusLabel } from "@/features/events/lib/status-labels";
 import { PageHeading } from "@/features/admin/ui/PageHeading";
 import { EventThumbnail } from "@/features/admin/ui/EventThumbnail";
@@ -125,7 +125,7 @@ export default function AdminEventsPage() {
                         </span>
                       </td>
                       <td className="p-4 text-start">
-                        <div className="text-xs text-text-secondary">{formatDateForDisplay(event.startAt)}</div>
+                        <div className="text-xs text-text-secondary">{formatCairoDate(event.startAt)}</div>
                         {event.status === "REJECTED" && event.reviewNote && (
                           <div className="mt-1 text-xs text-error">سبب الرفض: {event.reviewNote}</div>
                         )}

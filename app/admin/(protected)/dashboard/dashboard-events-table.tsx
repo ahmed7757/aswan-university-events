@@ -7,8 +7,8 @@ import { useEventsStore } from "@/store/events/events.store";
 import type { Event } from "@/features/events/types/event.types";
 import {
   cn,
-  formatDateForDisplay,
 } from "@/lib/utils";
+import { formatCairoDate } from "@/lib/dates";
 import { getEventStatusLabel } from "@/features/events/lib/status-labels";
 import { EventThumbnail } from "@/features/admin/ui/EventThumbnail";
 import {
@@ -129,7 +129,7 @@ export function DashboardEventsTable() {
                       </td>
                       <td className="p-4 text-start">
                         <span className="text-sm">
-                          {formatDateForDisplay(event.startAt)}
+                          {formatCairoDate(event.startAt)}
                         </span>
                       </td>
                       <td className="p-4 text-start">
