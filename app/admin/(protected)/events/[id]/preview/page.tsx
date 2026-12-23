@@ -91,7 +91,7 @@ export default async function EventPreviewPage({
               />
               <span
                 className={cn(
-                  "absolute top-4 start-4 status-badge",
+                  "absolute top-4 start-4 status-badge bg-surface-card",
                   statusClass,
                 )}
               >

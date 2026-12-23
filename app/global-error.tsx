@@ -14,7 +14,7 @@ export default function GlobalError({ reset }: { error: Error & { digest?: strin
               <button type="button" onClick={() => reset()} style={{ border: 0, borderRadius: 8, backgroundColor: "#087A55", color: "#ffffff", padding: "12px 20px", fontWeight: 600, cursor: "pointer" }}>
                 المحاولة مرة أخرى
               </button>
-              <Link href="/" style={{ border: "1px solid #D6E2D3", borderRadius: 8, color: "#173D32", padding: "12px 20px", fontWeight: 600, textDecoration: "none" }}>
+              <Link href="/" style={{ border: "1px solid #A8BFA2", borderRadius: 8, color: "#173D32", padding: "12px 20px", fontWeight: 600, textDecoration: "none" }}>
                 الرئيسية
               </Link>
             </div>
