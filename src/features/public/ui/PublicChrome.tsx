@@ -131,7 +131,7 @@ export default function PublicChrome({
           </nav>
         )}
       </header>
-      <div id="main-content" tabIndex={-1} className="min-w-0 flex-1 outline-none">
+      <div id="main-content" tabIndex={-1} className="flex min-h-0 min-w-0 flex-1 flex-col outline-none">
         <Suspense fallback={children}><PageTransition>{children}</PageTransition></Suspense>
         {active !== "assistant" && (
           <div className="pointer-events-none sticky bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 mb-4 flex w-full justify-end px-4">
