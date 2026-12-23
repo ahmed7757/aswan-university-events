@@ -21,8 +21,13 @@ export default function AssistantPanel() {
   const logRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const log = logRef.current;
-    if (log) log.scrollTop = log.scrollHeight;
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    logRef.current?.scrollTo({
+      top: logRef.current.scrollHeight,
+      behavior: reduceMotion ? "auto" : "smooth",
+    });
   }, [messages]);
 
   function send(text: string) {
@@ -45,7 +50,7 @@ export default function AssistantPanel() {
   }
 
   return (
-    <main dir="rtl" className="bg-surface-page py-section [overflow-anchor:none]">
+    <main dir="rtl" className="bg-surface-page py-section">
       <div className="mx-auto min-w-0 max-w-5xl page-gutter">
         <div className="mb-8 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
           <div>
@@ -70,7 +75,7 @@ export default function AssistantPanel() {
             </div>
             <div
               ref={logRef}
-              className="h-[14rem] max-h-[50dvh] min-h-0 shrink-0 space-y-3 overflow-y-auto overscroll-contain p-2 [overflow-anchor:none] sm:h-[20rem] sm:max-h-[28rem]"
+              className="relative h-[14rem] max-h-[50dvh] min-h-0 shrink-0 space-y-3 overflow-y-auto p-2 sm:h-[20rem] sm:max-h-[28rem]"
               role="log"
               aria-label="سجل المحادثة"
             >
@@ -86,6 +91,11 @@ export default function AssistantPanel() {
                 </div>
               ))}
             </div>
+            <p role="status" aria-live="polite" className="sr-only">
+              {messages.length > 1
+                ? `المساعد: ${messages[messages.length - 1].who === "bot" ? messages[messages.length - 1].text : ""}`
+                : ""}
+            </p>
             <form onSubmit={submit} className="mt-4 flex min-w-0 gap-2">
               <label htmlFor="assistant-input" className="sr-only">
                 اكتب سؤالك

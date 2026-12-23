@@ -38,7 +38,6 @@
     font-family: var(--font-plex-arabic), var(--font-cairo), sans-serif;
     direction: rtl;
     text-align: right;
-    overflow-anchor: none;
   }
 
   body {
