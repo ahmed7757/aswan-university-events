@@ -71,8 +71,8 @@ export default function PublicChrome({
             <Image
               src="/aswan%20header%20logo.png"
               alt="شعار جامعة أسوان الرسمي"
-              width={56}
-              height={56}
+              width={274}
+              height={342}
               className="h-16 w-auto shrink-0 object-contain"
             />
             <span className="navbar-brand-title">

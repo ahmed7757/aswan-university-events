@@ -112,9 +112,9 @@ async function FacultiesContent({
                 <Link
                   key={faculty.slug}
                   href={facultyEventsHref(faculty.slug)}
-                  className="group rounded-xl border border-border-default bg-surface-card p-6 transition hover:border-primary/40 hover:shadow-md"
+                  className="group rounded-xl border border-border-default bg-surface-card px-6 py-5 transition hover:border-primary/40 hover:shadow-md"
                 >
-                  <span className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-lg bg-surface-subtle text-primary"><Icon icon={facultyIcon(faculty.slug)} size={36} /></span>
+                  <span className="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-lg bg-surface-subtle text-primary"><Icon icon={facultyIcon(faculty.slug)} size={36} /></span>
                   <h2 className="text-lg font-bold text-on-surface group-hover:text-primary text-balance">
                     {faculty.name}
                   </h2>

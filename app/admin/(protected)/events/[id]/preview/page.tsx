@@ -72,7 +72,7 @@ export default async function EventPreviewPage({
           className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-text-secondary hover:text-primary"
         >
           <Icon icon={ArrowRight} size={18} />
-          العودة إلى الأحداث
+          العودة إلى الفعاليات
         </Link>
       </div>
       {/* Event content */}

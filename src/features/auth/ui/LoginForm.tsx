@@ -52,7 +52,7 @@ export default function LoginForm({ className }: LoginFormProps) {
       <div className="bg-surface-card border border-border-default rounded-2xl shadow-sm p-8">
         <div className="text-center mb-8">
           <h1 className="text-headline-md font-bold text-on-surface text-balance">تسجيل الدخول للوحة التحكم</h1>
-          <p className="text-text-secondary mt-2">الرجاء تسجيل الدخول للوصول إلى لوحة إدارة الأحداث</p>
+          <p className="text-text-secondary mt-2">الرجاء تسجيل الدخول للوصول إلى لوحة إدارة الفعاليات</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-6">

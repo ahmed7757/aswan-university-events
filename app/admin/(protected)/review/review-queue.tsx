@@ -87,19 +87,19 @@ export default function ReviewQueue({
         </p>
       )}
 
-      <section className="overflow-hidden rounded-2xl border border-border-default bg-surface-card shadow-sm">
+      <section className="overflow-hidden rounded-2xl border border-border-default bg-surface-card">
         {events.length === 0 ? (
-<EmptyState icon={ClipboardCheck} message="لا توجد فعاليات قيد المراجعة" action={<Link href="/admin/events" className="inline-flex items-center rounded-lg border border-border-default px-4 py-2 text-sm font-semibold text-primary">عرض كل الأحداث</Link>} />
+<EmptyState icon={ClipboardCheck} message="لا توجد فعاليات قيد المراجعة" action={<Link href="/admin/events" className="inline-flex items-center rounded-lg border border-border-default px-4 py-2 text-sm font-semibold text-primary">عرض كل الفعاليات</Link>} />
         ) : (
           <div className="overflow-x-auto">
             <table className="min-w-full text-start">
               <thead className="border-b border-border-default text-sm text-text-secondary">
                 <tr>
-                  <th className="p-4">العنوان</th>
-                  <th className="p-4">الكلية</th>
-                  <th className="p-4">الفئة</th>
-                  <th className="p-4">وقت الإرسال</th>
-                  <th className="p-4">الإجراءات</th>
+                  <th scope="col" className="p-4">العنوان</th>
+                  <th scope="col" className="p-4">الكلية</th>
+                  <th scope="col" className="p-4">الفئة</th>
+                  <th scope="col" className="p-4">وقت الإرسال</th>
+                  <th scope="col" className="p-4">الإجراءات</th>
                 </tr>
               </thead>
               <tbody>

@@ -20,7 +20,7 @@ export function PageHeading({ title, description, action, back = false }: PageHe
             className="mb-3 inline-flex items-center gap-1 text-sm font-medium text-text-secondary hover:text-primary"
           >
             <Icon icon={ArrowRight} size={18} />
-            العودة إلى الأحداث
+            العودة إلى الفعاليات
           </Link>
         )}
         <div className="flex flex-wrap items-center gap-3">

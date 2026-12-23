@@ -113,7 +113,7 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
                   href="/admin/events"
                   className="text-text-secondary hover:text-on-surface pb-1.5 text-sm font-medium"
                 >
-                  الأحداث
+                  الفعاليات
                 </Link>
                 {session.user?.role === "SECTOR_OFFICER" && (
                   <Link
@@ -196,7 +196,7 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
                 onClick={() => setMobileMenuOpen(false)}
               >
                 <Icon icon={CalendarDays} size={20} className="leading-none" />
-                الأحداث
+                الفعاليات
               </Link>
               <Link
                 href="/"

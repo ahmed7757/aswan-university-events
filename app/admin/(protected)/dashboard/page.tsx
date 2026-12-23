@@ -34,7 +34,7 @@ export default async function AdminDashboard() {
       <div dir="rtl">
         <PageHeading
           title="نظرة عامة"
-          description="إدارة الأحداث بحسب صلاحيات حسابك"
+          description="إدارة الفعاليات بحسب صلاحيات حسابك"
           action={<Link href="/admin/events/create" className="inline-flex items-center gap-2 rounded-lg bg-primary-container px-4 py-2 font-semibold text-on-primary [-webkit-tap-highlight-color:transparent] transition-transform duration-150 ease-out active:scale-96">إنشاء حدث جديد</Link>}
         />
         {/* Stats Cards */}

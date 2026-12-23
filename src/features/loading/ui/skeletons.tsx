@@ -115,7 +115,7 @@ export function DashboardSkeleton() {
       </div>
       <div className="rounded-2xl border border-border-default bg-surface-card p-6 shadow-sm">
         <Skeleton className="mb-6 h-10 w-36 rounded-lg" />
-        <DataTableSkeleton columns={ADMIN_EVENT_TABLE_COLUMNS} rows={5} label="جارٍ تحميل الأحداث…" />
+        <DataTableSkeleton columns={ADMIN_EVENT_TABLE_COLUMNS} rows={5} label="جارٍ تحميل الفعاليات…" />
       </div>
     </div>
   );

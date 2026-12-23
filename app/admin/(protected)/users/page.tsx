@@ -46,7 +46,7 @@ export default async function UsersPage() {
         description="دليل حسابات فريق العمل"
       />
 
-      <section className="overflow-hidden rounded-2xl border border-border-default bg-surface-card shadow-sm">
+      <section className="overflow-hidden rounded-2xl border border-border-default bg-surface-card">
         {users.length === 0 ? (
 <EmptyState icon={UserCog} message="لا يوجد مستخدمون لعرضهم" />
         ) : (
@@ -54,12 +54,12 @@ export default async function UsersPage() {
             <table className="min-w-full table-fixed text-start">
               <thead className="border-b border-border-default text-sm text-text-secondary">
                 <tr className="text-start">
-                  <th className="w-1/6 p-4 text-start">الاسم</th>
-                  <th className="w-1/4 p-4 text-start">البريد الإلكتروني</th>
-                  <th className="w-1/6 p-4 text-start">الدور</th>
-                  <th className="w-1/6 p-4 text-start">الكلية</th>
-                  <th className="w-1/6 p-4 text-start">الحالة</th>
-                  <th className="w-1/5 p-4 text-start">آخر تسجيل دخول</th>
+                  <th scope="col" className="w-1/6 p-4 text-start">الاسم</th>
+                  <th scope="col" className="w-1/4 p-4 text-start">البريد الإلكتروني</th>
+                  <th scope="col" className="w-1/6 p-4 text-start">الدور</th>
+                  <th scope="col" className="w-1/6 p-4 text-start">الكلية</th>
+                  <th scope="col" className="w-1/6 p-4 text-start">الحالة</th>
+                  <th scope="col" className="w-1/5 p-4 text-start">آخر تسجيل دخول</th>
                 </tr>
               </thead>
               <tbody>

@@ -69,7 +69,7 @@ export function DashboardEventsTable() {
   }, [fetchEvents]);
 
   return (
-        <div className="bg-surface-card rounded-2xl border border-border-default p-6 shadow-sm">
+        <div className="bg-surface-card rounded-2xl border border-border-default p-6">
           {deleteError && (
             <p className="mb-4 rounded-lg bg-error-container/10 p-3 text-sm text-error" role="alert">
               {deleteError}
@@ -77,7 +77,7 @@ export function DashboardEventsTable() {
           )}
           {/* Toolbar */}
           <div className="flex flex-col sm:flex-row gap-4 mb-6">
-            <Link href="/admin/events" className="inline-flex items-center rounded-lg border border-border-default px-4 py-2 text-sm font-semibold text-primary">عرض كل الأحداث</Link>
+            <Link href="/admin/events" className="inline-flex items-center rounded-lg border border-border-default px-4 py-2 text-sm font-semibold text-primary">عرض كل الفعاليات</Link>
           </div>
 
           {/* Events Table */}
@@ -85,14 +85,14 @@ export function DashboardEventsTable() {
             <DataTableSkeleton
               columns={ADMIN_EVENT_TABLE_COLUMNS}
               rows={5}
-              label="جارٍ تحميل الأحداث…"
+              label="جارٍ تحميل الفعاليات…"
             />
           ) : (
           <div className="overflow-x-auto">
-            <table className="min-w-full table-fixed bg-surface-card rounded-lg shadow-sm">
+            <table className="min-w-full table-fixed bg-surface-card rounded-lg">
               <thead>
                 <tr className="border-b border-border-default text-start text-sm text-text-secondary">
-                  <th className="w-20 p-4 text-start">الصورة</th><th className="w-1/4 p-4 text-start">العنوان</th><th className="w-1/6 p-4 text-start">الكلية</th><th className="w-1/6 p-4 text-start">الفئة</th><th className="w-1/6 px-4 py-4 text-center">الحالة</th><th className="w-1/6 p-4 text-start">التاريخ</th><th className="w-48 p-4 text-start">الإجراءات</th>
+                  <th scope="col" className="w-20 p-4 text-start">الصورة</th><th scope="col" className="w-1/4 p-4 text-start">العنوان</th><th scope="col" className="w-1/6 p-4 text-start">الكلية</th><th scope="col" className="w-1/6 p-4 text-start">الفئة</th><th scope="col" className="w-1/6 px-4 py-4 text-center">الحالة</th><th scope="col" className="w-1/6 p-4 text-start">التاريخ</th><th scope="col" className="w-48 p-4 text-start">الإجراءات</th>
                 </tr>
               </thead>
               <tbody>

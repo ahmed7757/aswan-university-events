@@ -116,8 +116,8 @@ export default function AdminEventsPage() {
     <div dir="rtl" className="min-h-screen bg-surface-page p-6 text-on-surface sm:p-8">
       <div className="mx-auto max-w-container-page">
         <PageHeading
-          title="الأحداث"
-          description="إدارة الأحداث بحسب صلاحيات حسابك"
+          title="الفعاليات"
+          description="إدارة الفعاليات بحسب صلاحيات حسابك"
           action={<Link
             href="/admin/events/create"
             className="inline-flex items-center justify-center rounded-lg bg-primary-container px-4 py-2 font-semibold text-on-primary hover:bg-brand-primary-hover"
@@ -132,12 +132,12 @@ export default function AdminEventsPage() {
           </p>
         )}
 
-        <section className="overflow-hidden rounded-2xl border border-border-default bg-surface-card shadow-sm">
+        <section className="overflow-hidden rounded-2xl border border-border-default bg-surface-card">
           {isLoading ? (
-            <DataTableSkeleton columns={ADMIN_EVENT_TABLE_COLUMNS} label="جارٍ تحميل الأحداث…" />
+            <DataTableSkeleton columns={ADMIN_EVENT_TABLE_COLUMNS} label="جارٍ تحميل الفعاليات…" />
           ) : error ? (
             <div className="flex flex-col items-center gap-3 p-12 text-center text-error" role="alert">
-              <p>تعذر تحميل الأحداث. يرجى المحاولة مرة أخرى.</p>
+              <p>تعذر تحميل الفعاليات. يرجى المحاولة مرة أخرى.</p>
               <button type="button" onClick={() => void loadEvents(1)} className="rounded-lg border border-border-default px-4 py-2 text-sm font-semibold text-text-secondary">المحاولة مرة أخرى</button>
             </div>
           ) : events.length === 0 ? (
@@ -169,7 +169,7 @@ export default function AdminEventsPage() {
               <table className="min-w-full table-fixed text-start">
                 <thead className="border-b border-border-default text-sm text-text-secondary">
                     <tr className="text-start">
-                      <th className="w-20 p-4 text-start">الصورة</th><th className="w-1/4 p-4 text-start">العنوان</th><th className="w-1/6 p-4 text-start">الكلية</th><th className="w-1/6 p-4 text-start">الفئة</th><th className="w-1/6 px-4 py-4 text-center">حالة النشر</th><th className="w-1/6 p-4 text-start">التوقيت</th><th className="w-48 p-4 text-start">الإجراءات</th>
+                      <th scope="col" className="w-20 p-4 text-start">الصورة</th><th scope="col" className="w-1/4 p-4 text-start">العنوان</th><th scope="col" className="w-1/6 p-4 text-start">الكلية</th><th scope="col" className="w-1/6 p-4 text-start">الفئة</th><th scope="col" className="w-1/6 px-4 py-4 text-center">حالة النشر</th><th scope="col" className="w-1/6 p-4 text-start">التوقيت</th><th scope="col" className="w-48 p-4 text-start">الإجراءات</th>
                   </tr>
                 </thead>
                 <tbody>

@@ -57,8 +57,8 @@ export default function AssistantPanel() {
             </p>
           </div>
         </div>
-        <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
-          <section className="min-w-0 rounded-2xl border border-border-default bg-surface-card p-4">
+        <div className="grid min-w-0 grid-cols-1 items-stretch gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
+          <section className="flex min-w-0 flex-col rounded-2xl border border-border-default bg-surface-card p-4">
             <div className="mb-4 rounded-lg bg-brand-deep-teal p-5 text-on-primary">
               <h2 className="text-headline-sm font-bold text-on-primary text-balance">
                 أهلًا بك! كيف يمكنني مساعدتك؟
@@ -103,7 +103,7 @@ export default function AssistantPanel() {
               </button>
             </form>
           </section>
-          <aside className="min-w-0 rounded-2xl border border-border-default bg-surface-card p-4">
+          <aside className="h-full min-w-0 rounded-2xl border border-border-default bg-surface-card p-4">
             <h2 className="font-bold text-on-surface text-balance">أسئلة سريعة</h2>
             <p className="mt-1 text-xs text-text-secondary">
               اختر سؤالًا لبدء المحادثة
