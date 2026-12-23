@@ -43,11 +43,11 @@ export default function PublicChrome({
     mobile = false,
   ) => {
     const disabled = "disabled" in item && item.disabled;
-    const className = `${isNavigationActive(item.key, active) ? "font-bold text-primary border-b-2 border-accent" : "text-text-secondary"} ${disabled ? "cursor-not-allowed opacity-55" : "hover:text-primary"} ${mobile ? "block px-4 py-3" : "pb-1.5"} text-sm transition-colors`;
+    const className = `${isNavigationActive(item.key, active) ? `font-bold text-primary${mobile ? "" : " border-b-2 border-accent"}` : "text-text-secondary"} ${disabled ? "cursor-not-allowed opacity-55" : "hover:text-primary"} ${mobile ? "block px-4 py-3" : "pb-1.5"} text-sm transition-colors`;
     if (disabled || !item.href)
       return (
         <span key={item.key} aria-disabled="true" className={className}>
-          {item.label}
+          <span className={mobile && isNavigationActive(item.key, active) ? "border-b-2 border-accent pb-0.5" : undefined}>{item.label}</span>
           {mobile && <span className="ms-2 text-xs">(قريبًا)</span>}
         </span>
       );
@@ -59,7 +59,7 @@ export default function PublicChrome({
         className={className}
         onClick={() => setOpen(false)}
       >
-        {item.label}
+        <span className={mobile && isNavigationActive(item.key, active) ? "border-b-2 border-accent pb-0.5" : undefined}>{item.label}</span>
       </Link>
     );
   };
@@ -84,7 +84,7 @@ export default function PublicChrome({
           </Link>
           <button
             type="button"
-            className="rounded-lg p-2 text-text-secondary md:hidden"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg p-2 text-text-secondary md:hidden"
             aria-label="فتح القائمة"
             aria-expanded={open}
             onClick={() => setOpen((value) => !value)}
@@ -107,8 +107,21 @@ export default function PublicChrome({
           </nav>
         )}
       </header>
-      <div className="min-w-0 flex-1">{children}</div>
-      <footer data-surface="dark" className="mt-auto bg-brand-deep-teal py-section-half pb-20 text-on-primary">
+      <div className="min-w-0 flex-1">
+        {children}
+        {active !== "assistant" && (
+          <div className="pointer-events-none sticky bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 mb-4 flex w-full justify-end px-4">
+            <Link
+              href="/assistant"
+              aria-label="افتح المساعد الذكي"
+              className="pointer-events-auto inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-primary-container px-4 text-sm font-semibold text-on-primary shadow-lg transition hover:bg-brand-primary-hover"
+            >
+              المساعد
+            </Link>
+          </div>
+        )}
+      </div>
+      <footer data-surface="dark" className="mt-auto bg-brand-deep-teal py-section-half text-on-primary">
         <div className="mx-auto flex w-full max-w-container-page flex-wrap items-center justify-between gap-5 page-gutter">
           <Link
             href="/"
@@ -148,15 +161,6 @@ export default function PublicChrome({
           </nav>
         </div>
       </footer>
-      {active !== "assistant" && (
-        <Link
-          href="/assistant"
-          aria-label="افتح المساعد الذكي"
-          className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] end-4 z-40 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-primary-container px-4 text-sm font-semibold text-on-primary shadow-lg transition hover:bg-brand-primary-hover"
-        >
-          المساعد
-        </Link>
-      )}
     </div>
   );
 }

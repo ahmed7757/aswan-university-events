@@ -11,6 +11,7 @@ import {
 import { formatCairoDate } from "@/lib/dates";
 import { getEventStatusLabel } from "@/features/events/lib/status-labels";
 import { EventThumbnail } from "@/features/admin/ui/EventThumbnail";
+import { AdminCardRow } from "@/features/admin/ui/AdminCardRow";
 import {
   DataTableSkeleton,
   ADMIN_EVENT_TABLE_COLUMNS,
@@ -68,6 +69,38 @@ export function DashboardEventsTable() {
     void fetchEvents(1);
   }, [fetchEvents]);
 
+  const renderActions = (event: Event) => (
+    <div className="flex flex-wrap items-center gap-2">
+      <Link
+        href={`/admin/events/${event.id}/preview`}
+        className="inline-flex min-h-11 items-center gap-1 px-3 py-1.5 rounded-lg border border-border-default text-text-secondary hover:bg-surface-subtle text-sm font-medium transition-colors"
+      >
+        <Icon icon={Eye} size={16} />
+        معاينة
+      </Link>
+      {event.status === "DRAFT" && (
+        <Link
+          href={`/admin/events/${event.id}/edit`}
+          className="inline-flex min-h-11 items-center gap-1 px-3 py-1.5 rounded-lg bg-primary-container text-on-primary text-sm font-medium transition-colors hover:bg-brand-primary-hover"
+        >
+          <Icon icon={Pencil} size={16} />
+          تعديل
+        </Link>
+      )}
+      {event.status === "DRAFT" && (
+        <button
+          type="button"
+          disabled={deletePendingId === event.id}
+          onClick={() => void handleDeleteEvent(event)}
+          className="inline-flex min-h-11 items-center gap-1 px-3 py-1.5 rounded-lg border border-error text-error hover:bg-error-container/10 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          <Icon icon={Trash2} size={16} />
+          {deletePendingId === event.id ? "جاري الحذف..." : "حذف"}
+        </button>
+      )}
+    </div>
+  );
+
   return (
         <div className="bg-surface-card rounded-2xl border border-border-default p-6">
           {deleteError && (
@@ -77,7 +110,7 @@ export function DashboardEventsTable() {
           )}
           {/* Toolbar */}
           <div className="flex flex-col sm:flex-row gap-4 mb-6">
-            <Link href="/admin/events" className="inline-flex items-center rounded-lg border border-border-default px-4 py-2 text-sm font-semibold text-primary">عرض كل الفعاليات</Link>
+            <Link href="/admin/events" className="inline-flex min-h-11 items-center rounded-lg border border-border-default px-4 py-2 text-sm font-semibold text-primary">عرض كل الفعاليات</Link>
           </div>
 
           {/* Events Table */}
@@ -87,8 +120,28 @@ export function DashboardEventsTable() {
               rows={5}
               label="جارٍ تحميل الفعاليات…"
             />
+          ) : events.length === 0 ? (
+            <EmptyState icon={CalendarDays} message="لا توجد فعاليات لعرضها" action={<Link href="/admin/events/create" className="inline-flex min-h-11 items-center justify-center rounded-lg bg-primary-container px-4 py-2 font-semibold text-on-primary hover:bg-brand-primary-hover">إنشاء حدث جديد</Link>} />
           ) : (
-          <div className="overflow-x-auto">
+          <>
+          <ul className="divide-y divide-border-default md:hidden">
+            {events.map((event: Event) => (
+              <AdminCardRow
+                key={event.id}
+                thumbnail={<EventThumbnail src={event.coverImageUrl} alt={event.title} />}
+                title={event.title}
+                meta={[event.faculty?.name, event.category?.name].filter(Boolean).join(" · ") || "—"}
+                badge={
+                  <span className={cn("status-badge", getEventStatusLabel(event.status).className)}>
+                    {getEventStatusLabel(event.status).label}
+                  </span>
+                }
+                extra={<span className="text-xs tabular-nums text-text-secondary">{formatCairoDate(event.startAt)}</span>}
+                actions={renderActions(event)}
+              />
+            ))}
+          </ul>
+          <div className="hidden overflow-x-auto md:block">
             <table className="min-w-full table-fixed bg-surface-card rounded-lg">
               <thead>
                 <tr className="border-b border-border-default text-start text-sm text-text-secondary">
@@ -96,17 +149,7 @@ export function DashboardEventsTable() {
                 </tr>
               </thead>
               <tbody>
-                {events.length === 0 ? (
-                  <tr>
-                    <td
-                      colSpan={7}
-                      className="text-center text-text-secondary"
-                    >
-                      <EmptyState icon={CalendarDays} message="لا توجد فعاليات لعرضها" action={<Link href="/admin/events/create" className="inline-flex items-center justify-center rounded-lg bg-primary-container px-4 py-2 font-semibold text-on-primary hover:bg-brand-primary-hover">إنشاء حدث جديد</Link>} />
-                    </td>
-                  </tr>
-                ) : (
-                  events.map((event: Event) => (
+                {events.map((event: Event) => (
                     <tr
                       key={event.id}
                       className="border-b border-border-default hover:bg-surface-subtle"
@@ -115,7 +158,7 @@ export function DashboardEventsTable() {
                         <EventThumbnail src={event.coverImageUrl} alt={event.title} />
                       </td>
                       <td className="p-4 text-start">
-                        <span className="max-w-xs truncate font-medium">{event.title}</span>
+                        <span className="break-words font-medium">{event.title}</span>
                       </td>
                       <td className="p-4 text-start">{event.faculty?.name || "—"}</td>
                       <td className="p-4 text-start">{event.category?.name || "—"}</td>
@@ -135,42 +178,14 @@ export function DashboardEventsTable() {
                         </span>
                       </td>
                       <td className="p-4 text-start">
-                        <div className="flex items-center justify-end gap-2">
-                          <Link
-                            href={`/admin/events/${event.id}/preview`}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-border-default text-text-secondary hover:bg-surface-subtle text-sm font-medium transition-colors"
-                          >
-                            <Icon icon={Eye} size={16} />
-                            معاينة
-                          </Link>
-                          {event.status === "DRAFT" && (
-                            <Link
-                              href={`/admin/events/${event.id}/edit`}
-                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-primary-container text-on-primary text-sm font-medium transition-colors hover:bg-brand-primary-hover"
-                            >
-                              <Icon icon={Pencil} size={16} />
-                              تعديل
-                            </Link>
-                          )}
-                          {event.status === "DRAFT" && (
-                            <button
-                              type="button"
-                              disabled={deletePendingId === event.id}
-                              onClick={() => void handleDeleteEvent(event)}
-                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-error text-error hover:bg-error-container/10 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60"
-                            >
-                            <Icon icon={Trash2} size={16} />
-                              {deletePendingId === event.id ? "جاري الحذف..." : "حذف"}
-                            </button>
-                          )}
-                        </div>
+                        {renderActions(event)}
                       </td>
                     </tr>
-                  ))
-                )}
+                  ))}
               </tbody>
             </table>
           </div>
+          </>
           )}
 
           {/* Pagination */}
@@ -180,7 +195,7 @@ export function DashboardEventsTable() {
                 <button
                   onClick={() => fetchEvents(pagination.page - 1)}
                   aria-label="الصفحة السابقة"
-                  className="px-4 py-2 rounded-lg border border-border-default text-text-secondary hover:bg-surface-subtle transition-colors"
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center px-4 py-2 rounded-lg border border-border-default text-text-secondary hover:bg-surface-subtle transition-colors"
                 >
                   <Icon icon={ChevronRight} size={16} />
                 </button>
@@ -192,7 +207,7 @@ export function DashboardEventsTable() {
                 <button
                   onClick={() => fetchEvents(pagination.page + 1)}
                   aria-label="الصفحة التالية"
-                  className="px-4 py-2 rounded-lg border border-border-default text-text-secondary hover:bg-surface-subtle transition-colors"
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center px-4 py-2 rounded-lg border border-border-default text-text-secondary hover:bg-surface-subtle transition-colors"
                 >
                   <Icon icon={ChevronLeft} size={16} />
                 </button>

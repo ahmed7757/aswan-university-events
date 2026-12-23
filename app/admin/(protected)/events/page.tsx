@@ -10,6 +10,7 @@ import { PageHeading } from "@/features/admin/ui/PageHeading";
 import { CalendarDays } from "lucide-react";
 import { EmptyState, Spinner } from "@/features/ui/EmptyState";
 import { EventThumbnail } from "@/features/admin/ui/EventThumbnail";
+import { AdminCardRow } from "@/features/admin/ui/AdminCardRow";
 import { DataTableSkeleton, ADMIN_EVENT_TABLE_COLUMNS } from "@/features/loading/ui/skeletons";
 
 
@@ -113,14 +114,14 @@ export default function AdminEventsPage() {
   );
 
   return (
-    <div dir="rtl" className="min-h-screen bg-surface-page p-6 text-on-surface sm:p-8">
+    <div dir="rtl" className="min-h-screen bg-surface-page text-on-surface">
       <div className="mx-auto max-w-container-page">
         <PageHeading
           title="الفعاليات"
           description="إدارة الفعاليات بحسب صلاحيات حسابك"
           action={<Link
             href="/admin/events/create"
-            className="inline-flex items-center justify-center rounded-lg bg-primary-container px-4 py-2 font-semibold text-on-primary hover:bg-brand-primary-hover"
+            className="inline-flex min-h-11 items-center justify-center rounded-lg bg-primary-container px-4 py-2 font-semibold text-on-primary hover:bg-brand-primary-hover"
           >
             إنشاء حدث جديد
           </Link>}
@@ -138,31 +139,34 @@ export default function AdminEventsPage() {
           ) : error ? (
             <div className="flex flex-col items-center gap-3 p-12 text-center text-error" role="alert">
               <p>تعذر تحميل الفعاليات. يرجى المحاولة مرة أخرى.</p>
-              <button type="button" onClick={() => void loadEvents(1)} className="rounded-lg border border-border-default px-4 py-2 text-sm font-semibold text-text-secondary">المحاولة مرة أخرى</button>
+              <button type="button" onClick={() => void loadEvents(1)} className="inline-flex min-h-11 items-center rounded-lg border border-border-default px-4 py-2 text-sm font-semibold text-text-secondary">المحاولة مرة أخرى</button>
             </div>
           ) : events.length === 0 ? (
-            <EmptyState icon={CalendarDays} message="لا توجد فعاليات ضمن النطاق المسموح لحسابك." action={<Link href="/admin/events/create" className="inline-flex items-center justify-center rounded-lg bg-primary-container px-4 py-2 font-semibold text-on-primary hover:bg-brand-primary-hover">إنشاء حدث جديد</Link>} />
+            <EmptyState icon={CalendarDays} message="لا توجد فعاليات ضمن النطاق المسموح لحسابك." action={<Link href="/admin/events/create" className="inline-flex min-h-11 items-center justify-center rounded-lg bg-primary-container px-4 py-2 font-semibold text-on-primary hover:bg-brand-primary-hover">إنشاء حدث جديد</Link>} />
           ) : (
             <>
             <ul className="divide-y divide-border-default md:hidden">
               {events.map((event) => (
-                <li key={event.id} className="flex gap-3 p-4">
-                  <EventThumbnail src={event.coverImageUrl} alt={event.title} />
-                  <div className="min-w-0 flex-1">
-                    <p className="break-words font-medium">{event.title}</p>
-                    <p className="mt-1 break-words text-sm text-text-secondary">{event.faculty?.name || "—"}</p>
-                    <div className="mt-2 flex flex-wrap items-center gap-2">
-                      <span className={`status-badge ${getEventStatusLabel(event.status).className}`}>
-                        {getEventStatusLabel(event.status).label}
-                      </span>
+                <AdminCardRow
+                  key={event.id}
+                  thumbnail={<EventThumbnail src={event.coverImageUrl} alt={event.title} />}
+                  title={event.title}
+                  meta={event.faculty?.name || "—"}
+                  badge={
+                    <span className={`status-badge ${getEventStatusLabel(event.status).className}`}>
+                      {getEventStatusLabel(event.status).label}
+                    </span>
+                  }
+                  extra={
+                    <>
                       <span className="text-xs tabular-nums text-text-secondary">{formatCairoDate(event.startAt)}</span>
-                    </div>
-                    {event.status === "REJECTED" && event.reviewNote && (
-                      <div className="mt-1 text-xs text-error">سبب الرفض: {event.reviewNote}</div>
-                    )}
-                    <div className="mt-3">{renderActions(event)}</div>
-                  </div>
-                </li>
+                      {event.status === "REJECTED" && event.reviewNote && (
+                        <span className="w-full text-xs text-error">سبب الرفض: {event.reviewNote}</span>
+                      )}
+                    </>
+                  }
+                  actions={renderActions(event)}
+                />
               ))}
             </ul>
             <div className="hidden overflow-x-auto md:block">
@@ -179,7 +183,7 @@ export default function AdminEventsPage() {
                         <EventThumbnail src={event.coverImageUrl} alt={event.title} />
                       </td>
                       <td className="p-4 text-start">
-                        <span className="max-w-xs truncate font-medium">{event.title}</span>
+                        <span className="break-words font-medium">{event.title}</span>
                       </td>
                       <td className="p-4 text-start">{event.faculty?.name || "—"}</td>
                       <td className="p-4 text-start">{event.category?.name || "—"}</td>
@@ -212,7 +216,7 @@ export default function AdminEventsPage() {
               type="button"
               disabled={pagination.page <= 1 || isLoading}
               onClick={() => void loadEvents(pagination.page - 1)}
-              className="rounded-lg border border-border-default px-4 py-2 disabled:opacity-50"
+              className="inline-flex min-h-11 items-center rounded-lg border border-border-default px-4 py-2 disabled:opacity-50"
             >
               السابق
             </button>
@@ -223,7 +227,7 @@ export default function AdminEventsPage() {
               type="button"
               disabled={pagination.page >= pagination.totalPages || isLoading}
               onClick={() => void loadEvents(pagination.page + 1)}
-              className="rounded-lg border border-border-default px-4 py-2 disabled:opacity-50"
+              className="inline-flex min-h-11 items-center rounded-lg border border-border-default px-4 py-2 disabled:opacity-50"
             >
               التالي
             </button>

@@ -6,6 +6,7 @@ import { PageHeading } from "@/features/admin/ui/PageHeading";
 import Link from "next/link";
 import { ClipboardCheck } from "lucide-react";
 import { EmptyState, Spinner } from "@/features/ui/EmptyState";
+import { AdminCardRow } from "@/features/admin/ui/AdminCardRow";
 
 type ReviewEvent = {
   id: string;
@@ -74,6 +75,32 @@ export default function ReviewQueue({
     }
   };
 
+  const renderActions = (event: ReviewEvent) => (
+    <div className="flex flex-wrap gap-2">
+      <button
+        type="button"
+        disabled={pendingId !== null}
+        onClick={() => void decide(event, "approve")}
+        className="inline-flex min-h-11 items-center rounded-lg bg-primary-container px-3 py-1.5 text-sm text-on-primary hover:bg-brand-primary-hover disabled:opacity-60"
+      >
+        {pendingId === event.id
+          ? <span className="inline-flex items-center gap-2"><Spinner />جارٍ التنفيذ...</span>
+          : "اعتماد"}
+      </button>
+      <button
+        type="button"
+        disabled={pendingId !== null}
+        onClick={() => void decide(event, "reject")}
+        className="inline-flex min-h-11 items-center rounded-lg border border-error px-3 py-1.5 text-sm text-error disabled:opacity-60"
+      >
+        رفض
+      </button>
+    </div>
+  );
+
+  const submittedLabel = (event: ReviewEvent) =>
+    event.submittedAt ? new Date(event.submittedAt).toLocaleString("ar-EG") : "—";
+
   return (
     <div dir="rtl">
       <PageHeading title="المراجعة" description="الفعاليات المرسلة للمراجعة عبر الكليات" />
@@ -89,9 +116,22 @@ export default function ReviewQueue({
 
       <section className="overflow-hidden rounded-2xl border border-border-default bg-surface-card">
         {events.length === 0 ? (
-<EmptyState icon={ClipboardCheck} message="لا توجد فعاليات قيد المراجعة" action={<Link href="/admin/events" className="inline-flex items-center rounded-lg border border-border-default px-4 py-2 text-sm font-semibold text-primary">عرض كل الفعاليات</Link>} />
+<EmptyState icon={ClipboardCheck} message="لا توجد فعاليات قيد المراجعة" action={<Link href="/admin/events" className="inline-flex min-h-11 items-center rounded-lg border border-border-default px-4 py-2 text-sm font-semibold text-primary">عرض كل الفعاليات</Link>} />
         ) : (
-          <div className="overflow-x-auto">
+          <>
+          <ul className="divide-y divide-border-default md:hidden">
+            {events.map((event) => (
+              <AdminCardRow
+                key={event.id}
+                title={event.title}
+                meta={`${event.faculty.name} · ${event.category.name}`}
+                badge={<span className="status-badge status-badge--pending">قيد المراجعة</span>}
+                extra={<span className="text-xs tabular-nums text-text-secondary">{submittedLabel(event)}</span>}
+                actions={renderActions(event)}
+              />
+            ))}
+          </ul>
+          <div className="hidden overflow-x-auto md:block">
             <table className="min-w-full text-start">
               <thead className="border-b border-border-default text-sm text-text-secondary">
                 <tr>
@@ -108,41 +148,19 @@ export default function ReviewQueue({
                     key={event.id}
                     className="border-b border-border-default last:border-0"
                   >
-                    <td className="p-4 font-medium">{event.title}</td>
+                    <td className="p-4 font-medium"><span className="break-words">{event.title}</span></td>
                     <td className="p-4">{event.faculty.name}</td>
                     <td className="p-4">{event.category.name}</td>
                     <td className="p-4 text-sm tabular-nums text-text-secondary">
-                      {event.submittedAt
-                        ? new Date(event.submittedAt).toLocaleString("ar-EG")
-                        : "—"}
+                      {submittedLabel(event)}
                     </td>
-                    <td className="p-4">
-                      <div className="flex gap-2">
-                        <button
-                          type="button"
-                          disabled={pendingId !== null}
-                          onClick={() => void decide(event, "approve")}
-                          className="rounded-lg bg-primary-container px-3 py-1.5 text-sm text-on-primary hover:bg-brand-primary-hover disabled:opacity-60"
-                        >
-                          {pendingId === event.id
-                            ? <span className="inline-flex items-center gap-2"><Spinner />جارٍ التنفيذ...</span>
-                            : "اعتماد"}
-                        </button>
-                        <button
-                          type="button"
-                          disabled={pendingId !== null}
-                          onClick={() => void decide(event, "reject")}
-                          className="rounded-lg border border-error px-3 py-1.5 text-sm text-error disabled:opacity-60"
-                        >
-                          رفض
-                        </button>
-                      </div>
-                    </td>
+                    <td className="p-4">{renderActions(event)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
+          </>
         )}
       </section>
 

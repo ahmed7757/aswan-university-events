@@ -97,7 +97,7 @@ export default function AssistantPanel() {
               />
               <button
                 type="submit"
-                className="shrink-0 rounded-lg bg-primary-container px-4 font-semibold text-on-primary sm:px-5"
+                className="min-h-11 shrink-0 rounded-lg bg-primary-container px-4 font-semibold text-on-primary sm:px-5"
               >
                 إرسال
               </button>
@@ -120,7 +120,7 @@ export default function AssistantPanel() {
                       { text: replyForQuickQuestion(question.key), who: "bot" },
                     ]);
                   }}
-                  className="w-full whitespace-normal rounded-lg border border-border-default px-3 py-2 text-start text-sm leading-6 text-on-surface transition hover:border-primary"
+                  className="min-h-11 w-full whitespace-normal rounded-lg border border-border-default px-3 py-2 text-start text-sm leading-6 text-on-surface transition hover:border-primary"
                 >
                   {question.label}
                 </button>

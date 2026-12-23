@@ -7,7 +7,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useAuthStore } from "@/store/auth/auth.store";
 import { AdminShellSkeleton } from "@/features/loading/ui/skeletons";
-import { CalendarDays, ChevronDown, CircleUserRound, ClipboardCheck, Globe, LayoutDashboard, Menu, UserCog, X } from 'lucide-react'
+import { ChevronDown, CircleUserRound, Menu, X } from 'lucide-react'
 import Icon from '@/features/ui/Icon'
 
 
@@ -71,15 +71,6 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
         <div className="mx-auto w-full max-w-container-page page-gutter">
           <div className="flex h-20 items-center justify-between">
             <div className="flex items-center gap-3">
-              <button
-                type="button"
-                className="lg:hidden p-2 rounded-lg text-text-secondary hover:bg-surface-subtle"
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                aria-label="فتح القائمة"
-                aria-expanded={mobileMenuOpen}
-              >
-                <Icon icon={mobileMenuOpen ? X : Menu} size={24} />
-              </button>
               <Link
                 href="/"
                 className="flex items-center gap-2 text-primary font-bold text-lg"
@@ -143,7 +134,7 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
                 <button
                   type="button"
                   onClick={() => setAccountMenuOpen((open) => !open)}
-                  className="inline-flex items-center gap-2 rounded-lg border border-border-default bg-surface-card px-3 py-2 text-sm font-medium text-on-surface"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border-default bg-surface-card px-3 py-2 text-sm font-medium text-on-surface"
                   aria-expanded={accountMenuOpen}
                 >
                   <Icon icon={CircleUserRound} size={20} />
@@ -167,7 +158,7 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
                     <button
                       type="button"
                       onClick={handleSignOut}
-                      className="w-full rounded-lg px-3 py-2 text-start text-sm text-error hover:bg-error-container/20"
+                      className="min-h-11 w-full rounded-lg px-3 py-2 text-start text-sm text-error hover:bg-error-container/20"
                     >
                       تسجيل الخروج
                     </button>
@@ -175,6 +166,15 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
                 )}
               </div>
             </div>
+            <button
+              type="button"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center p-2 rounded-lg text-text-secondary hover:bg-surface-subtle lg:hidden"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              aria-label="فتح القائمة"
+              aria-expanded={mobileMenuOpen}
+            >
+              <Icon icon={mobileMenuOpen ? X : Menu} size={24} />
+            </button>
           </div>
         </div>
 
@@ -184,45 +184,40 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
             <nav className="flex flex-col space-y-1" dir="rtl">
               <Link
                 href="/admin"
-                className="flex items-center gap-2 px-4 py-3 text-text-secondary hover:text-on-surface hover:bg-surface-page rounded-lg text-sm font-medium transition-colors"
+                className="flex min-h-11 items-center px-4 py-3 text-text-secondary hover:text-on-surface hover:bg-surface-page rounded-lg text-sm font-medium transition-colors"
                 onClick={() => setMobileMenuOpen(false)}
               >
-                <Icon icon={LayoutDashboard} size={20} className="leading-none" />
                 لوحة التحكم
               </Link>
               <Link
                 href="/admin/events"
-                className="flex items-center gap-2 px-4 py-3 text-text-secondary hover:text-on-surface hover:bg-surface-page rounded-lg text-sm font-medium transition-colors"
+                className="flex min-h-11 items-center px-4 py-3 text-text-secondary hover:text-on-surface hover:bg-surface-page rounded-lg text-sm font-medium transition-colors"
                 onClick={() => setMobileMenuOpen(false)}
               >
-                <Icon icon={CalendarDays} size={20} className="leading-none" />
                 الفعاليات
               </Link>
               <Link
                 href="/"
-                className="flex items-center gap-2 px-4 py-3 text-text-secondary hover:text-on-surface hover:bg-surface-page rounded-lg text-sm font-medium transition-colors"
+                className="flex min-h-11 items-center px-4 py-3 text-text-secondary hover:text-on-surface hover:bg-surface-page rounded-lg text-sm font-medium transition-colors"
                 onClick={() => setMobileMenuOpen(false)}
               >
-                <Icon icon={Globe} size={20} className="leading-none" />
                 الموقع العام
               </Link>
               {session.user?.role === "SECTOR_OFFICER" && (
                 <Link
                   href="/admin/review"
-                  className="flex items-center gap-2 px-4 py-3 text-text-secondary hover:text-on-surface hover:bg-surface-page rounded-lg text-sm font-medium transition-colors"
+                  className="flex min-h-11 items-center px-4 py-3 text-text-secondary hover:text-on-surface hover:bg-surface-page rounded-lg text-sm font-medium transition-colors"
                   onClick={() => setMobileMenuOpen(false)}
                 >
-                  <Icon icon={ClipboardCheck} size={20} className="leading-none" />
                   المراجعة
                 </Link>
               )}
               {session.user?.role === "PLATFORM_ADMIN" && (
                 <Link
                   href="/admin/users"
-                  className="flex items-center gap-2 px-4 py-3 text-text-secondary hover:text-on-surface hover:bg-surface-page rounded-lg text-sm font-medium transition-colors"
+                  className="flex min-h-11 items-center px-4 py-3 text-text-secondary hover:text-on-surface hover:bg-surface-page rounded-lg text-sm font-medium transition-colors"
                   onClick={() => setMobileMenuOpen(false)}
                 >
-                  <Icon icon={UserCog} size={20} className="leading-none" />
                   إدارة المستخدمين
                 </Link>
               )}

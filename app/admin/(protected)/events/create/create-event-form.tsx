@@ -183,7 +183,7 @@ export function CreateEventForm({ faculty, categories, optionsError = null }: Cr
         <div className="max-w-3xl mx-auto">
           <PageHeading title="إنشاء حدث جديد" description="املأ النموذج أدناه لإنشاء فعالية جديدة" back />
 
-          <form onSubmit={handleSubmit(onSubmit)} className="bg-surface-card rounded-2xl border border-border-default p-6 shadow-sm space-y-6">
+          <form onSubmit={handleSubmit(onSubmit)} className="bg-surface-card rounded-2xl border border-border-default p-4 shadow-sm space-y-6 sm:p-6">
             {/* Title */}
             <div>
               <label htmlFor="title" className="block text-sm font-medium text-on-surface-variant mb-2">
@@ -195,7 +195,7 @@ export function CreateEventForm({ faculty, categories, optionsError = null }: Cr
                 type="text"
                 placeholder="عنوان الفعالية"
                 className={cn(
-                  "w-full h-10 ps-4 pe-4 rounded-lg bg-surface-page border focus:border-primary text-on-surface font-body-md text-body-md transition-colors duration-150 placeholder:text-text-secondary",
+                  "w-full h-11 ps-4 pe-4 rounded-lg bg-surface-page border focus:border-primary text-on-surface font-body-md text-body-md transition-colors duration-150 placeholder:text-text-secondary",
                   errors.title && "border-error"
                 )}
                 aria-invalid={errors.title ? "true" : "false"}
@@ -251,7 +251,7 @@ export function CreateEventForm({ faculty, categories, optionsError = null }: Cr
                   value={faculty?.id || ""}
                   disabled
                   className={cn(
-                    "w-full h-10 ps-3 pe-8 rounded-lg bg-surface-page border focus:border-primary text-on-surface font-body-md text-body-md appearance-none cursor-pointer",
+                    "w-full h-11 ps-3 pe-8 rounded-lg bg-surface-page border focus:border-primary text-on-surface font-body-md text-body-md appearance-none cursor-pointer",
                     errors.facultyId && "border-error"
                   )}
                 >
@@ -268,7 +268,7 @@ export function CreateEventForm({ faculty, categories, optionsError = null }: Cr
                   id="categoryId"
                   {...register("categoryId")}
                   className={cn(
-                    "w-full h-10 ps-3 pe-8 rounded-lg bg-surface-page border focus:border-primary text-on-surface font-body-md text-body-md appearance-none cursor-pointer",
+                    "w-full h-11 ps-3 pe-8 rounded-lg bg-surface-page border focus:border-primary text-on-surface font-body-md text-body-md appearance-none cursor-pointer",
                     errors.categoryId && "border-error"
                   )}
                 >
@@ -293,7 +293,7 @@ export function CreateEventForm({ faculty, categories, optionsError = null }: Cr
                 {...register("organizer")}
                 type="text"
                 placeholder="اسم المنظم (اختياري)"
-                className="w-full h-10 ps-4 pe-4 rounded-lg bg-surface-page border border-border-default focus:border-primary text-on-surface font-body-md text-body-md transition-colors duration-150 placeholder:text-text-secondary"
+                className="w-full h-11 ps-4 pe-4 rounded-lg bg-surface-page border border-border-default focus:border-primary text-on-surface font-body-md text-body-md transition-colors duration-150 placeholder:text-text-secondary"
               />
             </div>
 
@@ -306,7 +306,7 @@ export function CreateEventForm({ faculty, categories, optionsError = null }: Cr
                 <select
                   id="format"
                   {...register("format")}
-                  className="w-full h-10 ps-3 pe-8 rounded-lg bg-surface-page border border-border-default focus:border-primary text-on-surface font-body-md text-body-md appearance-none cursor-pointer"
+                  className="w-full h-11 ps-3 pe-8 rounded-lg bg-surface-page border border-border-default focus:border-primary text-on-surface font-body-md text-body-md appearance-none cursor-pointer"
                 >
                   <option value="IN_PERSON">حضوري</option>
                   <option value="ONLINE">أونلاين</option>
@@ -321,7 +321,7 @@ export function CreateEventForm({ faculty, categories, optionsError = null }: Cr
                   id="startAt"
                   {...register("startAt")}
                   type="datetime-local"
-                  className="w-full h-10 ps-4 pe-4 rounded-lg bg-surface-page border border-border-default focus:border-primary text-on-surface font-body-md text-body-md transition-colors duration-150"
+                  className="w-full h-11 ps-4 pe-4 rounded-lg bg-surface-page border border-border-default focus:border-primary text-on-surface font-body-md text-body-md transition-colors duration-150"
                 />
                 {errors.startAt && <p className="mt-1 text-sm text-error">{errors.startAt.message}</p>}
               </div>
@@ -334,7 +334,7 @@ export function CreateEventForm({ faculty, categories, optionsError = null }: Cr
                   id="endAt"
                   {...register("endAt")}
                   type="datetime-local"
-                  className="w-full h-10 ps-4 pe-4 rounded-lg bg-surface-page border border-border-default focus:border-primary text-on-surface font-body-md text-body-md transition-colors duration-150"
+                  className="w-full h-11 ps-4 pe-4 rounded-lg bg-surface-page border border-border-default focus:border-primary text-on-surface font-body-md text-body-md transition-colors duration-150"
                 />
                 {errors.endAt && <p className="mt-1 text-sm text-error">{errors.endAt.message}</p>}
               </div>
@@ -348,7 +348,7 @@ export function CreateEventForm({ faculty, categories, optionsError = null }: Cr
                   {...register("venue")}
                   type="text"
                   placeholder="اسم المكان (مثال: القاعة الكبرى - الحرم الجامعي)"
-                  className="w-full h-10 ps-4 pe-4 rounded-lg bg-surface-page border border-border-default focus:border-primary text-on-surface font-body-md text-body-md transition-colors duration-150 placeholder:text-text-secondary"
+                  className="w-full h-11 ps-4 pe-4 rounded-lg bg-surface-page border border-border-default focus:border-primary text-on-surface font-body-md text-body-md transition-colors duration-150 placeholder:text-text-secondary"
                 />
                 {errors.venue && <p className="mt-1 text-sm text-error">{errors.venue.message}</p>}
               </div>
@@ -362,7 +362,7 @@ export function CreateEventForm({ faculty, categories, optionsError = null }: Cr
                   {...register("onlineUrl")}
                   type="url"
                   placeholder="https://meet.example.com/..."
-                  className="w-full h-10 ps-4 pe-4 rounded-lg bg-surface-page border border-border-default focus:border-primary text-on-surface font-body-md text-body-md transition-colors duration-150 placeholder:text-text-secondary"
+                  className="w-full h-11 ps-4 pe-4 rounded-lg bg-surface-page border border-border-default focus:border-primary text-on-surface font-body-md text-body-md transition-colors duration-150 placeholder:text-text-secondary"
                 />
                 {errors.onlineUrl && <p className="mt-1 text-sm text-error">{errors.onlineUrl.message}</p>}
               </div>
@@ -378,7 +378,7 @@ export function CreateEventForm({ faculty, categories, optionsError = null }: Cr
                 {...register("registrationUrl")}
                 type="url"
                 placeholder="https://register.example.com/... (اختياري)"
-                className="w-full h-10 ps-4 pe-4 rounded-lg bg-surface-page border border-border-default focus:border-primary text-on-surface font-body-md text-body-md transition-colors duration-150 placeholder:text-text-secondary"
+                className="w-full h-11 ps-4 pe-4 rounded-lg bg-surface-page border border-border-default focus:border-primary text-on-surface font-body-md text-body-md transition-colors duration-150 placeholder:text-text-secondary"
               />
               {errors.registrationUrl && <p className="mt-1 text-sm text-error">{errors.registrationUrl.message}</p>}
             </div>
@@ -485,7 +485,7 @@ export function CreateEventForm({ faculty, categories, optionsError = null }: Cr
             <div className="flex items-center justify-end gap-4 pt-6 border-t border-border-default">
               <Link
                 href="/admin/events"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-border-default text-text-secondary hover:bg-surface-subtle text-sm font-medium transition-colors"
+                className="inline-flex min-h-11 items-center gap-2 px-4 py-2 rounded-lg border border-border-default text-text-secondary hover:bg-surface-subtle text-sm font-medium transition-colors"
               >
                 <Icon icon={X} size={16} />
                 إلغاء
@@ -493,7 +493,7 @@ export function CreateEventForm({ faculty, categories, optionsError = null }: Cr
               <button
                 type="submit"
                 disabled={isSubmitting || isUploading || categories.length === 0 || !!optionsError || !coverImage}
-                className="inline-flex min-w-44 items-center justify-center gap-2 px-6 py-2.5 rounded-lg bg-primary-container text-on-primary font-semibold [-webkit-tap-highlight-color:transparent] transition-[background-color,transform] duration-150 ease-out hover:bg-brand-primary-hover enabled:active:scale-96 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="inline-flex min-h-11 min-w-44 items-center justify-center gap-2 px-6 py-2.5 rounded-lg bg-primary-container text-on-primary font-semibold [-webkit-tap-highlight-color:transparent] transition-[background-color,transform] duration-150 ease-out hover:bg-brand-primary-hover enabled:active:scale-96 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isUploading ? (
                   <>

@@ -49,7 +49,7 @@ export default function LoginForm({ className }: LoginFormProps) {
 
   return (
     <div className={cn('max-w-md mx-auto', className)}>
-      <div className="bg-surface-card border border-border-default rounded-2xl shadow-sm p-8">
+      <div className="bg-surface-card border border-border-default rounded-2xl shadow-sm p-6 sm:p-8">
         <div className="text-center mb-8">
           <h1 className="text-headline-md font-bold text-on-surface text-balance">تسجيل الدخول للوحة التحكم</h1>
           <p className="text-text-secondary mt-2">الرجاء تسجيل الدخول للوصول إلى لوحة إدارة الفعاليات</p>
@@ -73,7 +73,7 @@ export default function LoginForm({ className }: LoginFormProps) {
               required
               value={credentials.email}
               onChange={handleChange}
-              className="w-full px-4 py-2 border border-border-default rounded-lg bg-surface-page text-on-surface focus:border-primary"
+              className="min-h-11 w-full px-4 py-2 border border-border-default rounded-lg bg-surface-page text-on-surface focus:border-primary"
               placeholder="admin@aswan-university.edu"
               disabled={isLoading}
             />
@@ -90,7 +90,7 @@ export default function LoginForm({ className }: LoginFormProps) {
               required
               value={credentials.password}
               onChange={handleChange}
-              className="w-full px-4 py-2 border border-border-default rounded-lg bg-surface-page text-on-surface focus:border-primary"
+              className="min-h-11 w-full px-4 py-2 border border-border-default rounded-lg bg-surface-page text-on-surface focus:border-primary"
               placeholder="••••••••"
               disabled={isLoading}
             />
@@ -99,7 +99,7 @@ export default function LoginForm({ className }: LoginFormProps) {
           <button
             type="submit"
             disabled={isLoading || !credentials.email || !credentials.password}
-            className="w-full bg-primary-container text-on-primary py-3 px-4 rounded-lg hover:bg-brand-primary-hover disabled:bg-surface-subtle disabled:text-text-secondary disabled:cursor-not-allowed transition-colors"
+            className="min-h-11 w-full bg-primary-container text-on-primary py-3 px-4 rounded-lg hover:bg-brand-primary-hover disabled:bg-surface-subtle disabled:text-text-secondary disabled:cursor-not-allowed transition-colors"
           >
             {isLoading ? (
               <span className="flex items-center justify-center">

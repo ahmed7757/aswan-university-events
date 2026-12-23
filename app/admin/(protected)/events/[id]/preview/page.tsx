@@ -120,10 +120,7 @@ export default async function EventPreviewPage({
               {/* Metadata Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 py-4 border-y border-border-subtle mb-6">
                 <div className="flex items-start gap-3">
-                  <div className="w-10 h-10 shrink-0 rounded-lg bg-surface-subtle border border-border-default flex items-center justify-center text-primary shrink-0">
-                    <Icon icon={CalendarDays} size={20} />
-                  </div>
-                  <div>
+                  <div className="min-w-0 flex-1">
                     <span className="font-label-sm text-xs text-text-secondary block">
                       التاريخ
                     </span>
@@ -135,23 +132,26 @@ export default async function EventPreviewPage({
                       {calculateEventDuration(event.startAt, event.endAt)}
                     </span>
                   </div>
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center text-primary">
+                    <Icon icon={CalendarDays} size={20} />
+                  </span>
                 </div>
                 <div className="flex items-start gap-3">
-                  <div className="w-10 h-10 shrink-0 rounded-lg bg-surface-subtle border border-border-default flex items-center justify-center text-primary shrink-0">
-                    <Icon icon={event.format === "IN_PERSON" ? MapPin : Video} size={20} />
-                  </div>
-                  <div>
+                  <div className="min-w-0 flex-1">
                     <span className="font-label-sm text-xs text-text-secondary block">
                       {event.format === "IN_PERSON"
                         ? "المكان"
                         : "رابط الاجتماع"}
                     </span>
-                    <span className="font-headline-sm text-sm text-on-surface font-bold block truncate max-w-xs">
+                    <span className="font-headline-sm text-sm text-on-surface font-bold block break-words [overflow-wrap:anywhere]">
                       {event.format === "IN_PERSON"
                         ? event.venue || "—"
                         : event.onlineUrl || "—"}
                     </span>
                   </div>
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center text-primary">
+                    <Icon icon={event.format === "IN_PERSON" ? MapPin : Video} size={20} />
+                  </span>
                 </div>
               </div>
 

@@ -35,32 +35,29 @@ export default async function AdminDashboard() {
         <PageHeading
           title="نظرة عامة"
           description="إدارة الفعاليات بحسب صلاحيات حسابك"
-          action={<Link href="/admin/events/create" className="inline-flex items-center gap-2 rounded-lg bg-primary-container px-4 py-2 font-semibold text-on-primary [-webkit-tap-highlight-color:transparent] transition-transform duration-150 ease-out active:scale-96">إنشاء حدث جديد</Link>}
+          action={<Link href="/admin/events/create" className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary-container px-4 py-2 font-semibold text-on-primary [-webkit-tap-highlight-color:transparent] transition-transform duration-150 ease-out active:scale-96">إنشاء حدث جديد</Link>}
         />
         {/* Stats Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
           {/* Total Events Card */}
           <div className="bg-surface-card rounded-xl border border-border-default p-6">
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 shrink-0 rounded-lg bg-primary/10 flex items-center justify-center">
-                <Icon icon={CalendarDays} size={24} />
-              </div>
-              <div>
+              <div className="min-w-0 flex-1">
                 <p className="text-text-secondary text-sm">إجمالي الفعاليات</p>
                 <p className="text-headline-lg font-bold tabular-nums text-on-surface">
                   {stats.total || 0}
                 </p>
               </div>
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center">
+                <Icon icon={CalendarDays} size={24} />
+              </span>
             </div>
           </div>
 
           {/* Published Events Card */}
           <div className="bg-surface-card rounded-xl border border-border-default p-6">
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 shrink-0 rounded-lg bg-state-success/10 flex items-center justify-center">
-                <Icon icon={CircleCheck} size={24} />
-              </div>
-              <div>
+              <div className="min-w-0 flex-1">
                 <p className="text-text-secondary text-sm">
                   الفعاليات المنشورة
                 </p>
@@ -68,36 +65,39 @@ export default async function AdminDashboard() {
                   {stats.published || 0}
                 </p>
               </div>
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center">
+                <Icon icon={CircleCheck} size={24} />
+              </span>
             </div>
           </div>
 
           {/* Draft Events Card */}
           <div className="bg-surface-card rounded-xl border border-border-default p-6">
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 shrink-0 rounded-lg bg-state-warning/10 flex items-center justify-center">
-                <Icon icon={CircleAlert} size={24} />
-              </div>
-              <div>
+              <div className="min-w-0 flex-1">
                 <p className="text-text-secondary text-sm">الفعاليات المسودة</p>
                 <p className="text-headline-lg font-bold tabular-nums text-on-surface">
                   {stats.draft || 0}
                 </p>
               </div>
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center">
+                <Icon icon={CircleAlert} size={24} />
+              </span>
             </div>
           </div>
 
           {/* Today's Events Card */}
           <div className="bg-surface-card rounded-xl border border-border-default p-6">
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 shrink-0 rounded-lg bg-primary/10 flex items-center justify-center">
-                <Icon icon={Calendar} size={24} />
-              </div>
-              <div>
+              <div className="min-w-0 flex-1">
                 <p className="text-text-secondary text-sm">الفعاليات اليوم</p>
                 <p className="text-headline-lg font-bold tabular-nums text-on-surface">
                   {stats.today || 0}
                 </p>
               </div>
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center">
+                <Icon icon={Calendar} size={24} />
+              </span>
             </div>
           </div>
         </div>

@@ -13,7 +13,7 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center gap-3 p-12 text-center text-text-secondary">
-      <span className="inline-flex h-11 w-11 items-center justify-center rounded-lg bg-surface-subtle text-primary">
+      <span className="inline-flex h-11 w-11 items-center justify-center text-primary">
         <Icon icon={icon} size={24} />
       </span>
       <p>{message}</p>

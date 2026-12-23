@@ -11,6 +11,7 @@ import {
 } from "@/features/faculties/presentation";
 import Icon from '@/features/ui/Icon'
 import { logger } from '@/lib/logger'
+import { FacultiesSkeleton } from "@/features/loading/ui/skeletons";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -26,7 +27,7 @@ export default function FacultiesPage({
   searchParams: Promise<{ q?: string | string[] }>;
 }) {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<FacultiesSkeleton />}>
       <FacultiesContent searchParams={searchParams} />
     </Suspense>
   );
@@ -86,7 +87,9 @@ async function FacultiesContent({
         </section>
         <div className="mx-auto max-w-container-page page-gutter py-section">
           <form method="get" className="mb-8 flex gap-2">
+            <label htmlFor="faculties-search" className="sr-only">ابحث باسم الكلية</label>
             <input
+              id="faculties-search"
               name="q"
               defaultValue={query}
               placeholder="ابحث باسم الكلية"
@@ -94,7 +97,7 @@ async function FacultiesContent({
             />
             <button
               type="submit"
-              className="rounded-lg bg-primary-container px-5 font-semibold text-on-primary"
+              className="min-h-11 shrink-0 rounded-lg bg-primary-container px-5 font-semibold text-on-primary"
             >
               بحث
             </button>
@@ -112,16 +115,18 @@ async function FacultiesContent({
                 <Link
                   key={faculty.slug}
                   href={facultyEventsHref(faculty.slug)}
-                  className="group rounded-xl border border-border-default bg-surface-card px-6 py-5 transition hover:border-primary/40 hover:shadow-md"
+                  className="group flex items-start gap-3 rounded-xl border border-border-default bg-surface-card px-6 py-5 transition hover:border-primary/40 hover:shadow-md"
                 >
-                  <span className="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-lg bg-surface-subtle text-primary"><Icon icon={facultyIcon(faculty.slug)} size={36} /></span>
-                  <h2 className="text-lg font-bold text-on-surface group-hover:text-primary text-balance">
-                    {faculty.name}
-                  </h2>
-                  <p className="mt-2 text-sm text-text-secondary">
-                    {publishedCountForFaculty(faculty.id, publishedCounts)}{" "}
-                    فعالية منشورة
-                  </p>
+                  <div className="min-w-0 flex-1">
+                    <h2 className="text-lg font-bold text-on-surface group-hover:text-primary text-balance">
+                      {faculty.name}
+                    </h2>
+                    <p className="mt-2 text-sm text-text-secondary">
+                      {publishedCountForFaculty(faculty.id, publishedCounts)}{" "}
+                      فعالية منشورة
+                    </p>
+                  </div>
+                  <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center text-primary"><Icon icon={facultyIcon(faculty.slug)} size={36} /></span>
                 </Link>
               ))}
             </div>

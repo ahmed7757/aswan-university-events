@@ -5,8 +5,13 @@ import { PageHeading } from "@/features/admin/ui/PageHeading";
 import Link from "next/link";
 import { UserCog } from "lucide-react";
 import { EmptyState } from "@/features/ui/EmptyState";
+import { AdminCardRow } from "@/features/admin/ui/AdminCardRow";
 
-
+const ROLE_LABELS: Record<string, string> = {
+  PLATFORM_ADMIN: "مدير المنصة",
+  SECTOR_OFFICER: "مسؤول قطاع",
+  FACULTY_OFFICER: "مسؤول كلية",
+};
 
 export default async function UsersPage() {
   let users: Awaited<ReturnType<typeof getStaffDirectory>> | null = null;
@@ -50,7 +55,33 @@ export default async function UsersPage() {
         {users.length === 0 ? (
 <EmptyState icon={UserCog} message="لا يوجد مستخدمون لعرضهم" />
         ) : (
-          <div className="overflow-x-auto">
+          <>
+          <ul className="divide-y divide-border-default md:hidden">
+            {users.map((user) => (
+              <AdminCardRow
+                key={user.email}
+                title={user.name}
+                meta={user.email}
+                badge={
+                  <span className={`status-badge ${user.isActive ? "status-badge--approved" : "status-badge--draft"}`}>
+                    {user.isActive ? "نشط" : "غير نشط"}
+                  </span>
+                }
+                extra={
+                  <span className="w-full break-words text-xs text-text-secondary">
+                    ROLE_LABELS[user.role] || user.role
+                    {" · "}
+                    {user.faculty?.name || "—"}
+                    {" · "}
+                    {user.lastLoginAt
+                      ? new Date(user.lastLoginAt).toLocaleString("ar-EG")
+                      : "لم يسجل الدخول"}
+                  </span>
+                }
+              />
+            ))}
+          </ul>
+          <div className="hidden overflow-x-auto md:block">
             <table className="min-w-full table-fixed text-start">
               <thead className="border-b border-border-default text-sm text-text-secondary">
                 <tr className="text-start">
@@ -68,14 +99,10 @@ export default async function UsersPage() {
                     key={user.email}
                     className="border-b border-border-default last:border-0"
                   >
-                    <td className="p-4 text-start font-medium">{user.name}</td>
-                    <td className="p-4 text-start">{user.email}</td>
+                    <td className="p-4 text-start font-medium"><span className="break-words">{user.name}</span></td>
+                    <td className="p-4 text-start"><span className="break-words [overflow-wrap:anywhere]">{user.email}</span></td>
                     <td className="p-4 text-start">
-                      {{
-                        PLATFORM_ADMIN: "مدير المنصة",
-                        SECTOR_OFFICER: "مسؤول قطاع",
-                        FACULTY_OFFICER: "مسؤول كلية",
-                      }[user.role] || user.role}
+                      ROLE_LABELS[user.role] || user.role
                     </td>
                     <td className="p-4 text-start">
                       {user.faculty?.name || "—"}
@@ -93,6 +120,7 @@ export default async function UsersPage() {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </section>
     </div>
