@@ -7,6 +7,8 @@ import type { Event } from "@/features/events/types/event.types";
 import { formatCairoDate } from "@/lib/dates";
 import { getEventStatusLabel } from "@/features/events/lib/status-labels";
 import { PageHeading } from "@/features/admin/ui/PageHeading";
+import { CalendarDays } from "lucide-react";
+import { EmptyState, Spinner } from "@/features/ui/EmptyState";
 import { EventThumbnail } from "@/features/admin/ui/EventThumbnail";
 import { DataTableSkeleton, ADMIN_EVENT_TABLE_COLUMNS } from "@/features/loading/ui/skeletons";
 
@@ -95,7 +97,7 @@ export default function AdminEventsPage() {
         onClick={() => void handleDelete(event)}
         className="rounded-lg border border-error px-3 py-1.5 text-sm text-error disabled:opacity-60"
       >
-        {pendingAction === `delete:${event.id}` ? "جاري الحذف..." : "حذف"}
+        {pendingAction === `delete:${event.id}` ? <span className="inline-flex items-center gap-2"><Spinner />جاري الحذف...</span> : "حذف"}
       </button>
       <button
         type="button"
@@ -103,7 +105,7 @@ export default function AdminEventsPage() {
         onClick={() => void handleSubmit(event)}
         className="rounded-lg border border-primary px-3 py-1.5 text-sm text-primary disabled:opacity-60"
       >
-        {pendingAction === `submit:${event.id}` ? "جاري الإرسال..." : "إرسال للمراجعة"}
+        {pendingAction === `submit:${event.id}` ? <span className="inline-flex items-center gap-2"><Spinner />جاري الإرسال...</span> : "إرسال للمراجعة"}
       </button>
     </>
   )}
@@ -134,11 +136,12 @@ export default function AdminEventsPage() {
           {isLoading ? (
             <DataTableSkeleton columns={ADMIN_EVENT_TABLE_COLUMNS} label="جارٍ تحميل الأحداث…" />
           ) : error ? (
-            <div className="p-12 text-center text-error" role="alert">
-              تعذر تحميل الأحداث. يرجى المحاولة مرة أخرى.
+            <div className="flex flex-col items-center gap-3 p-12 text-center text-error" role="alert">
+              <p>تعذر تحميل الأحداث. يرجى المحاولة مرة أخرى.</p>
+              <button type="button" onClick={() => void loadEvents(1)} className="rounded-lg border border-border-default px-4 py-2 text-sm font-semibold text-text-secondary">المحاولة مرة أخرى</button>
             </div>
           ) : events.length === 0 ? (
-            <div className="p-12 text-center text-text-secondary">لا توجد فعاليات ضمن النطاق المسموح لحسابك.</div>
+            <EmptyState icon={CalendarDays} message="لا توجد فعاليات ضمن النطاق المسموح لحسابك." action={<Link href="/admin/events/create" className="inline-flex items-center justify-center rounded-lg bg-primary-container px-4 py-2 font-semibold text-on-primary hover:bg-brand-primary-hover">إنشاء حدث جديد</Link>} />
           ) : (
             <>
             <ul className="divide-y divide-border-default md:hidden">

@@ -66,7 +66,7 @@ async function EventsResults({ searchParams }: { searchParams: Promise<SearchPar
   })()
 
   if (!result.ok) {
-    return <main dir="rtl" className="p-8 text-center text-error">تعذر تحميل الفعاليات. يرجى المحاولة مرة أخرى.</main>
+    return <main dir="rtl" className="p-8 text-center text-error" role="alert"><p>تعذر تحميل الفعاليات. يرجى المحاولة مرة أخرى.</p><Link href="/" className="mt-3 inline-block text-primary underline">العودة إلى الرئيسية</Link></main>
   }
 
   const { events, totalCount, faculties, categories, filters } = result.data

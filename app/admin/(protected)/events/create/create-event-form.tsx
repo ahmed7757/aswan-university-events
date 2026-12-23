@@ -12,6 +12,7 @@ import { eventCreateSchema, type EventFormData } from "@/lib/validation/schemas"
 import { useUIStore } from "@/store/ui/ui.store"
 import { CircleAlert, CircleCheck, CloudUpload, Save, X } from 'lucide-react'
 import Icon from '@/features/ui/Icon'
+import { Spinner } from "@/features/ui/EmptyState"
 
 
 interface CreateEventFormProps {
@@ -492,16 +493,16 @@ export function CreateEventForm({ faculty, categories, optionsError = null }: Cr
               <button
                 type="submit"
                 disabled={isSubmitting || isUploading || categories.length === 0 || !!optionsError || !coverImage}
-                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-primary-container text-on-primary font-semibold [-webkit-tap-highlight-color:transparent] transition-[background-color,transform] duration-150 ease-out hover:bg-brand-primary-hover enabled:active:scale-96 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="inline-flex min-w-44 items-center justify-center gap-2 px-6 py-2.5 rounded-lg bg-primary-container text-on-primary font-semibold [-webkit-tap-highlight-color:transparent] transition-[background-color,transform] duration-150 ease-out hover:bg-brand-primary-hover enabled:active:scale-96 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isUploading ? (
                   <>
-                    <span className="animate-spin rounded-full h-4 w-4 border-b-2 border-on-primary"></span>
+                    <Spinner />
                     جاري رفع الصورة...
                   </>
                 ) : isSubmitting ? (
                   <>
-                    <span className="animate-spin rounded-full h-4 w-4 border-b-2 border-on-primary"></span>
+                    <Spinner />
                     جاري الحفظ...
                   </>
                 ) : (

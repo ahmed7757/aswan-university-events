@@ -2,6 +2,9 @@ import { requireActor } from "@/server/auth/actor";
 import { prisma } from "@/lib/prisma";
 import { getStaffDirectory } from "@/server/users/staff-directory";
 import { PageHeading } from "@/features/admin/ui/PageHeading";
+import Link from "next/link";
+import { UserCog } from "lucide-react";
+import { EmptyState } from "@/features/ui/EmptyState";
 
 
 
@@ -28,8 +31,10 @@ export default async function UsersPage() {
       <main
         dir="rtl"
         className="rounded-2xl border border-error/20 bg-error-container/10 p-8 text-error"
+        role="alert"
       >
-        تعذر تحميل دليل المستخدمين. يرجى المحاولة مرة أخرى.
+        <p>تعذر تحميل دليل المستخدمين. يرجى المحاولة مرة أخرى.</p>
+        <Link href="/admin/dashboard" className="mt-3 inline-block text-primary underline">العودة إلى لوحة التحكم</Link>
       </main>
     );
   }
@@ -43,9 +48,7 @@ export default async function UsersPage() {
 
       <section className="overflow-hidden rounded-2xl border border-border-default bg-surface-card shadow-sm">
         {users.length === 0 ? (
-          <div className="p-12 text-center text-text-secondary">
-            لا يوجد مستخدمون لعرضهم
-          </div>
+<EmptyState icon={UserCog} message="لا يوجد مستخدمون لعرضهم" />
         ) : (
           <div className="overflow-x-auto">
             <table className="min-w-full table-fixed text-start">

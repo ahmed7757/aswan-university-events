@@ -17,6 +17,8 @@ import {
 } from "@/features/loading/ui/skeletons";
 import { ChevronLeft, ChevronRight, Eye, Pencil, Trash2 } from 'lucide-react'
 import Icon from '@/features/ui/Icon'
+import { CalendarDays } from 'lucide-react'
+import { EmptyState } from '@/features/ui/EmptyState'
 
 
 export function DashboardEventsTable() {
@@ -98,9 +100,9 @@ export function DashboardEventsTable() {
                   <tr>
                     <td
                       colSpan={7}
-                      className="p-8 text-center text-text-secondary"
+                      className="text-center text-text-secondary"
                     >
-                      لا توجد فعاليات لعرضها
+                      <EmptyState icon={CalendarDays} message="لا توجد فعاليات لعرضها" action={<Link href="/admin/events/create" className="inline-flex items-center justify-center rounded-lg bg-primary-container px-4 py-2 font-semibold text-on-primary hover:bg-brand-primary-hover">إنشاء حدث جديد</Link>} />
                     </td>
                   </tr>
                 ) : (

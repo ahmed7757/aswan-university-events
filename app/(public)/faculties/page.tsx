@@ -55,8 +55,9 @@ async function FacultiesContent({
 
   if (!data) {
     return (
-      <main dir="rtl" className="p-8 text-center text-error">
-        تعذر تحميل دليل الكليات. يرجى المحاولة مرة أخرى.
+      <main dir="rtl" className="p-8 text-center text-error" role="alert">
+        <p>تعذر تحميل دليل الكليات. يرجى المحاولة مرة أخرى.</p>
+        <Link href="/" className="mt-3 inline-block text-primary underline">العودة إلى الرئيسية</Link>
       </main>
     );
   }

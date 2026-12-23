@@ -3,6 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { PageHeading } from "@/features/admin/ui/PageHeading";
+import Link from "next/link";
+import { ClipboardCheck } from "lucide-react";
+import { EmptyState, Spinner } from "@/features/ui/EmptyState";
 
 type ReviewEvent = {
   id: string;
@@ -86,9 +89,7 @@ export default function ReviewQueue({
 
       <section className="overflow-hidden rounded-2xl border border-border-default bg-surface-card shadow-sm">
         {events.length === 0 ? (
-          <div className="p-12 text-center text-text-secondary">
-            لا توجد فعاليات قيد المراجعة
-          </div>
+<EmptyState icon={ClipboardCheck} message="لا توجد فعاليات قيد المراجعة" action={<Link href="/admin/events" className="inline-flex items-center rounded-lg border border-border-default px-4 py-2 text-sm font-semibold text-primary">عرض كل الأحداث</Link>} />
         ) : (
           <div className="overflow-x-auto">
             <table className="min-w-full text-start">
@@ -124,7 +125,7 @@ export default function ReviewQueue({
                           className="rounded-lg bg-primary-container px-3 py-1.5 text-sm text-on-primary hover:bg-brand-primary-hover disabled:opacity-60"
                         >
                           {pendingId === event.id
-                            ? "جارٍ التنفيذ..."
+                            ? <span className="inline-flex items-center gap-2"><Spinner />جارٍ التنفيذ...</span>
                             : "اعتماد"}
                         </button>
                         <button
