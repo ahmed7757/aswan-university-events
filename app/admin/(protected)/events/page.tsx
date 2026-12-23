@@ -77,14 +77,14 @@ export default function AdminEventsPage() {
     <div className="flex flex-wrap gap-2">
   <Link
     href={`/admin/events/${event.id}/preview`}
-    className="rounded-lg border border-border-default px-3 py-1.5 text-sm text-text-secondary hover:bg-surface-subtle"
+    className="inline-flex min-h-11 items-center rounded-lg border border-border-default px-3 py-1.5 text-sm text-text-secondary hover:bg-surface-subtle"
   >
     معاينة
   </Link>
   {(event.status === "DRAFT" || event.status === "REJECTED") && (
     <Link
       href={`/admin/events/${event.id}/edit`}
-      className="rounded-lg bg-primary-container px-3 py-1.5 text-sm text-on-primary hover:bg-brand-primary-hover"
+      className="inline-flex min-h-11 items-center rounded-lg bg-primary-container px-3 py-1.5 text-sm text-on-primary hover:bg-brand-primary-hover"
     >
       تعديل
     </Link>
@@ -95,7 +95,7 @@ export default function AdminEventsPage() {
         type="button"
         disabled={pendingAction !== null}
         onClick={() => void handleDelete(event)}
-        className="rounded-lg border border-error px-3 py-1.5 text-sm text-error disabled:opacity-60"
+        className="inline-flex min-h-11 items-center rounded-lg border border-error px-3 py-1.5 text-sm text-error disabled:opacity-60"
       >
         {pendingAction === `delete:${event.id}` ? <span className="inline-flex items-center gap-2"><Spinner />جاري الحذف...</span> : "حذف"}
       </button>
@@ -103,7 +103,7 @@ export default function AdminEventsPage() {
         type="button"
         disabled={pendingAction !== null}
         onClick={() => void handleSubmit(event)}
-        className="rounded-lg border border-primary px-3 py-1.5 text-sm text-primary disabled:opacity-60"
+        className="inline-flex min-h-11 items-center rounded-lg border border-primary px-3 py-1.5 text-sm text-primary disabled:opacity-60"
       >
         {pendingAction === `submit:${event.id}` ? <span className="inline-flex items-center gap-2"><Spinner />جاري الإرسال...</span> : "إرسال للمراجعة"}
       </button>
