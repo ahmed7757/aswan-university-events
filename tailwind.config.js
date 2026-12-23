@@ -30,6 +30,9 @@ module.exports = {
         'state-warning': 'rgb(var(--color-state-warning) / <alpha-value>)',
         'home-hero-start': 'rgb(var(--color-home-hero-start) / <alpha-value>)',
         'home-hero-mid': 'rgb(var(--color-home-hero-mid) / <alpha-value>)',
+        accent: 'rgb(var(--color-accent) / <alpha-value>)',
+        'accent-hover': 'rgb(var(--color-accent-hover) / <alpha-value>)',
+        'on-accent': 'var(--color-on-accent)',
       },
       fontFamily: {
         sans: ['var(--font-plex-arabic)', 'var(--font-cairo)', 'sans-serif'],

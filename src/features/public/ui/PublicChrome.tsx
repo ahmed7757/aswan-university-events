@@ -43,7 +43,7 @@ export default function PublicChrome({
     mobile = false,
   ) => {
     const disabled = "disabled" in item && item.disabled;
-    const className = `${isNavigationActive(item.key, active) ? "font-bold text-primary border-primary" : "text-text-secondary"} ${disabled ? "cursor-not-allowed opacity-55" : "hover:text-primary"} ${mobile ? "block px-4 py-3" : "pb-1.5"} text-sm transition-colors`;
+    const className = `${isNavigationActive(item.key, active) ? "font-bold text-primary border-b-2 border-accent" : "text-text-secondary"} ${disabled ? "cursor-not-allowed opacity-55" : "hover:text-primary"} ${mobile ? "block px-4 py-3" : "pb-1.5"} text-sm transition-colors`;
     if (disabled || !item.href)
       return (
         <span key={item.key} aria-disabled="true" className={className}>

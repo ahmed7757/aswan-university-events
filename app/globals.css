@@ -27,6 +27,9 @@
   --color-home-hero-start: 223 231 217;
   --color-home-hero-mid: 237 238 226;
   --color-skeleton-sheen: 255 255 255;
+  --color-accent: 212 154 39;
+  --color-accent-hover: 234 185 68;
+  --color-on-accent: #173D32;
 }
 
 /* Custom base styles */
