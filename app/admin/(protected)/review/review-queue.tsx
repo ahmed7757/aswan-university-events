@@ -7,6 +7,7 @@ import Link from "next/link";
 import { ClipboardCheck } from "lucide-react";
 import { EmptyState, Spinner } from "@/features/ui/EmptyState";
 import { AdminCardRow } from "@/features/admin/ui/AdminCardRow";
+import { ConfirmDialog } from "@/features/admin/ui/ConfirmDialog";
 
 type ReviewEvent = {
   id: string;
@@ -26,22 +27,16 @@ export default function ReviewQueue({
   const router = useRouter();
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [decisionTarget, setDecisionTarget] = useState<{
+    event: ReviewEvent;
+    decision: "approve" | "reject";
+  } | null>(null);
 
-  const decide = async (event: ReviewEvent, decision: "approve" | "reject") => {
-    const action = decision === "approve" ? "اعتماد" : "رفض";
-    if (!window.confirm(`هل تريد ${action} الفعالية "${event.title}"؟`)) return;
-
-    let reviewNote: string | undefined;
-    if (decision === "approve") {
-      reviewNote =
-        window.prompt("ملاحظة الاعتماد (اختياري):")?.trim() || undefined;
-    } else {
-      reviewNote = window.prompt("سبب الرفض (مطلوب):")?.trim() || undefined;
-      if (!reviewNote) {
-        setError("يجب إدخال سبب غير فارغ للرفض.");
-        return;
-      }
-    }
+  const decide = async (
+    event: ReviewEvent,
+    decision: "approve" | "reject",
+    reviewNote: string | undefined,
+  ) => {
 
     setPendingId(event.id);
     setError(null);
@@ -72,15 +67,24 @@ export default function ReviewQueue({
       );
     } finally {
       setPendingId(null);
+      setDecisionTarget(null);
     }
   };
 
   const renderActions = (event: ReviewEvent) => (
     <div className="flex flex-wrap gap-2">
+      <Link
+        href={`/admin/events/${event.id}/preview`}
+        aria-label={`معاينة الفعالية ${event.title}`}
+        className="inline-flex min-h-11 items-center rounded-lg border border-border-default px-3 py-1.5 text-sm font-medium text-text-secondary hover:bg-surface-subtle"
+      >
+        معاينة
+      </Link>
       <button
         type="button"
         disabled={pendingId !== null}
-        onClick={() => void decide(event, "approve")}
+        aria-label={`اعتماد الفعالية ${event.title}`}
+        onClick={() => setDecisionTarget({ event, decision: "approve" })}
         className="inline-flex min-h-11 items-center rounded-lg bg-primary-container px-3 py-1.5 text-sm text-on-primary hover:bg-brand-primary-hover disabled:opacity-60"
       >
         {pendingId === event.id
@@ -90,7 +94,8 @@ export default function ReviewQueue({
       <button
         type="button"
         disabled={pendingId !== null}
-        onClick={() => void decide(event, "reject")}
+        aria-label={`رفض الفعالية ${event.title}`}
+        onClick={() => setDecisionTarget({ event, decision: "reject" })}
         className="inline-flex min-h-11 items-center rounded-lg border border-error px-3 py-1.5 text-sm text-error disabled:opacity-60"
       >
         رفض
@@ -133,6 +138,7 @@ export default function ReviewQueue({
           </ul>
           <div className="hidden overflow-x-auto md:block">
             <table className="min-w-full text-start">
+              <caption className="sr-only">الفعاليات قيد المراجعة</caption>
               <thead className="border-b border-border-default text-sm text-text-secondary">
                 <tr>
                   <th scope="col" className="p-4">العنوان</th>
@@ -163,6 +169,37 @@ export default function ReviewQueue({
           </>
         )}
       </section>
+
+      {decisionTarget && (
+        <ConfirmDialog
+          title={
+            decisionTarget.decision === "approve"
+              ? "اعتماد الفعالية"
+              : "رفض الفعالية"
+          }
+          description={`هل تريد ${
+            decisionTarget.decision === "approve" ? "اعتماد" : "رفض"
+          } الفعالية "${decisionTarget.event.title}"؟`}
+          confirmLabel={
+            decisionTarget.decision === "approve" ? "اعتماد" : "رفض"
+          }
+          tone={decisionTarget.decision === "reject" ? "danger" : "primary"}
+          reason={
+            decisionTarget.decision === "approve"
+              ? { label: "ملاحظة الاعتماد (اختياري)" }
+              : { label: "سبب الرفض", required: true }
+          }
+          pending={pendingId !== null}
+          onClose={() => setDecisionTarget(null)}
+          onConfirm={(reviewNote) =>
+            void decide(
+              decisionTarget.event,
+              decisionTarget.decision,
+              reviewNote,
+            )
+          }
+        />
+      )}
 
       {totalCount > events.length && (
         <p className="mt-4 text-sm text-text-secondary">

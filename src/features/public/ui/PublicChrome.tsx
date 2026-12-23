@@ -11,6 +11,7 @@ import {
 } from "@/features/public/navigation";
 import { Menu, X } from 'lucide-react'
 import Icon from '@/features/ui/Icon'
+import { SkipLink } from "@/features/ui/SkipLink";
 
 export default function PublicChrome({
   children,
@@ -84,6 +85,7 @@ export default function PublicChrome({
   };
   return (
     <div dir="rtl" className="flex min-h-screen flex-col bg-surface-page">
+      <SkipLink />
       <header className="sticky top-0 z-50 border-b border-border-default bg-surface-card">
         <div className="mx-auto flex h-20 w-full max-w-container-page items-center justify-between page-gutter">
           <Link href="/" className="flex min-w-0 items-center gap-2 sm:gap-3.5">
@@ -128,7 +130,7 @@ export default function PublicChrome({
           </nav>
         )}
       </header>
-      <div className="min-w-0 flex-1">
+      <div id="main-content" tabIndex={-1} className="min-w-0 flex-1 outline-none">
         {children}
         {active !== "assistant" && (
           <div className="pointer-events-none sticky bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 mb-4 flex w-full justify-end px-4">

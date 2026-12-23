@@ -20,6 +20,7 @@ import { ChevronLeft, ChevronRight, Eye, Pencil, Trash2 } from 'lucide-react'
 import Icon from '@/features/ui/Icon'
 import { CalendarDays } from 'lucide-react'
 import { EmptyState } from '@/features/ui/EmptyState'
+import { ConfirmDialog } from "@/features/admin/ui/ConfirmDialog";
 
 
 export function DashboardEventsTable() {
@@ -31,6 +32,7 @@ export function DashboardEventsTable() {
     fetchEvents: storeFetchEvents,
   } = useEventsStore();
   const [deletePendingId, setDeletePendingId] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Event | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const fetchEvents = useCallback(
@@ -42,7 +44,6 @@ export function DashboardEventsTable() {
 
   const handleDeleteEvent = async (event: Event) => {
     if (event.status !== "DRAFT") return;
-    if (!window.confirm(`هل تريد حذف الفعالية "${event.title}"؟`)) return;
 
     setDeletePendingId(event.id);
     setDeleteError(null);
@@ -62,6 +63,7 @@ export function DashboardEventsTable() {
       );
     } finally {
       setDeletePendingId(null);
+      setDeleteTarget(null);
     }
   };
 
@@ -73,6 +75,7 @@ export function DashboardEventsTable() {
     <div className="flex flex-wrap items-center gap-2">
       <Link
         href={`/admin/events/${event.id}/preview`}
+        aria-label={`معاينة الفعالية ${event.title}`}
         className="inline-flex min-h-11 items-center gap-1 px-3 py-1.5 rounded-lg border border-border-default text-text-secondary hover:bg-surface-subtle text-sm font-medium transition-colors"
       >
         <Icon icon={Eye} size={16} />
@@ -81,6 +84,7 @@ export function DashboardEventsTable() {
       {event.status === "DRAFT" && (
         <Link
           href={`/admin/events/${event.id}/edit`}
+          aria-label={`تعديل الفعالية ${event.title}`}
           className="inline-flex min-h-11 items-center gap-1 px-3 py-1.5 rounded-lg bg-primary-container text-on-primary text-sm font-medium transition-colors hover:bg-brand-primary-hover"
         >
           <Icon icon={Pencil} size={16} />
@@ -91,7 +95,8 @@ export function DashboardEventsTable() {
         <button
           type="button"
           disabled={deletePendingId === event.id}
-          onClick={() => void handleDeleteEvent(event)}
+          aria-label={`حذف الفعالية ${event.title}`}
+          onClick={() => setDeleteTarget(event)}
           className="inline-flex min-h-11 items-center gap-1 px-3 py-1.5 rounded-lg border border-error text-error hover:bg-error-container/10 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60"
         >
           <Icon icon={Trash2} size={16} />
@@ -102,24 +107,24 @@ export function DashboardEventsTable() {
   );
 
   return (
-        <div className="bg-surface-card rounded-2xl border border-border-default p-6">
+        <div className="overflow-hidden bg-surface-card rounded-2xl border border-border-default">
           {deleteError && (
-            <p className="mb-4 rounded-lg bg-error-container/10 p-3 text-sm text-error" role="alert">
+            <p className="mx-6 mt-6 rounded-lg bg-error-container/10 p-3 text-sm text-error" role="alert">
               {deleteError}
             </p>
           )}
           {/* Toolbar */}
-          <div className="flex flex-col sm:flex-row gap-4 mb-6">
+          <div className="flex flex-col sm:flex-row gap-4 px-6 pt-6 mb-6">
             <Link href="/admin/events" className="inline-flex min-h-11 items-center rounded-lg border border-border-default px-4 py-2 text-sm font-semibold text-primary">عرض كل الفعاليات</Link>
           </div>
 
           {/* Events Table */}
           {eventsLoading ? (
-            <DataTableSkeleton
+            <div className="px-6 pb-6"><DataTableSkeleton
               columns={ADMIN_EVENT_TABLE_COLUMNS}
               rows={5}
               label="جارٍ تحميل الفعاليات…"
-            />
+            /></div>
           ) : events.length === 0 ? (
             <EmptyState icon={CalendarDays} message="لا توجد فعاليات لعرضها" action={<Link href="/admin/events/create" className="inline-flex min-h-11 items-center justify-center rounded-lg bg-primary-container px-4 py-2 font-semibold text-on-primary hover:bg-brand-primary-hover">إنشاء حدث جديد</Link>} />
           ) : (
@@ -141,11 +146,12 @@ export function DashboardEventsTable() {
               />
             ))}
           </ul>
-          <div className="hidden overflow-x-auto md:block">
+          <div className="hidden overflow-x-auto px-6 pb-6 md:block">
             <table className="min-w-full table-fixed bg-surface-card rounded-lg">
+              <caption className="sr-only">أحدث الفعاليات</caption>
               <thead>
                 <tr className="border-b border-border-default text-start text-sm text-text-secondary">
-                  <th scope="col" className="w-20 p-4 text-start">الصورة</th><th scope="col" className="w-1/4 p-4 text-start">العنوان</th><th scope="col" className="w-1/6 p-4 text-start">الكلية</th><th scope="col" className="w-1/6 p-4 text-start">الفئة</th><th scope="col" className="w-1/6 px-4 py-4 text-center">الحالة</th><th scope="col" className="w-1/6 p-4 text-start">التاريخ</th><th scope="col" className="w-48 p-4 text-start">الإجراءات</th>
+                  <th scope="col" className="hidden w-20 p-4 text-start lg:table-cell">الصورة</th><th scope="col" className="w-1/4 p-4 text-start">العنوان</th><th scope="col" className="w-1/6 p-4 text-start">الكلية</th><th scope="col" className="hidden w-1/6 p-4 text-start lg:table-cell">الفئة</th><th scope="col" className="w-1/6 px-4 py-4 text-center">الحالة</th><th scope="col" className="hidden w-1/6 p-4 text-start lg:table-cell">التاريخ</th><th scope="col" className="w-48 p-4 text-start">الإجراءات</th>
                 </tr>
               </thead>
               <tbody>
@@ -154,14 +160,14 @@ export function DashboardEventsTable() {
                       key={event.id}
                       className="border-b border-border-default hover:bg-surface-subtle"
                     >
-                      <td className="p-4">
+                      <td className="hidden p-4 lg:table-cell">
                         <EventThumbnail src={event.coverImageUrl} alt={event.title} />
                       </td>
                       <td className="p-4 text-start">
                         <span className="break-words font-medium">{event.title}</span>
                       </td>
                       <td className="p-4 text-start">{event.faculty?.name || "—"}</td>
-                      <td className="p-4 text-start">{event.category?.name || "—"}</td>
+                      <td className="hidden p-4 text-start lg:table-cell">{event.category?.name || "—"}</td>
                       <td className="px-4 py-4 text-center">
                         <span
                           className={cn(
@@ -172,7 +178,7 @@ export function DashboardEventsTable() {
                           {getEventStatusLabel(event.status).label}
                         </span>
                       </td>
-                      <td className="p-4 text-start">
+                      <td className="hidden p-4 text-start lg:table-cell">
                         <span className="text-sm tabular-nums">
                           {formatCairoDate(event.startAt)}
                         </span>
@@ -190,7 +196,7 @@ export function DashboardEventsTable() {
 
           {/* Pagination */}
           {pagination && pagination.totalPages > 1 && (
-            <div className="mt-6 flex justify-center items-center gap-2">
+            <div className="flex justify-center items-center gap-2 px-6 pb-6">
               {pagination.page > 1 && (
                 <button
                   onClick={() => fetchEvents(pagination.page - 1)}
@@ -213,6 +219,17 @@ export function DashboardEventsTable() {
                 </button>
               )}
             </div>
+          )}
+          {deleteTarget && (
+            <ConfirmDialog
+              title="حذف الفعالية"
+              description={`هل تريد حذف الفعالية "${deleteTarget.title}"؟`}
+              confirmLabel="حذف"
+              tone="danger"
+              pending={deletePendingId !== null}
+              onClose={() => setDeleteTarget(null)}
+              onConfirm={() => void handleDeleteEvent(deleteTarget)}
+            />
           )}
         </div>
   );

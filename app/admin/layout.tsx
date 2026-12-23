@@ -9,6 +9,7 @@ import { useAuthStore } from "@/store/auth/auth.store";
 import { AdminShellSkeleton } from "@/features/loading/ui/skeletons";
 import { ChevronDown, CircleUserRound, Menu, X } from 'lucide-react'
 import Icon from '@/features/ui/Icon'
+import { SkipLink } from "@/features/ui/SkipLink";
 
 
 function AdminLayoutContent({ children }: { children: ReactNode }) {
@@ -110,11 +111,19 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
   }
 
   if (!session) {
-    return null;
+    return (
+      <div dir="rtl" className="flex min-h-screen items-center justify-center bg-surface-page page-gutter">
+        <div className="rounded-2xl border border-border-default bg-surface-card p-8 text-center">
+          <p className="text-on-surface">يجب تسجيل الدخول للوصول إلى لوحة التحكم.</p>
+          <Link href="/admin/login" className="mt-4 inline-flex min-h-11 items-center rounded-lg bg-primary-container px-4 py-2 font-semibold text-on-primary">تسجيل الدخول</Link>
+        </div>
+      </div>
+    );
   }
 
   return (
     <div className="min-h-screen bg-surface-page">
+      <SkipLink />
       <header className="bg-surface-card border-b border-border-default sticky top-0 z-50">
         <div className="mx-auto w-full max-w-container-page page-gutter">
           <div className="flex h-20 items-center justify-between">
@@ -299,7 +308,7 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
         )}
       </header>
 
-      <main className="max-w-container-page mx-auto page-gutter py-section">
+      <main id="main-content" tabIndex={-1} className="max-w-container-page mx-auto page-gutter py-section outline-none">
         {children}
       </main>
     </div>

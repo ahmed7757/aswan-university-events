@@ -25,7 +25,12 @@ export default async function UsersPage() {
       error instanceof Error &&
       (error as { status?: number }).status === 403
     ) {
-      return null;
+      return (
+        <div dir="rtl" className="rounded-2xl border border-border-default bg-surface-card p-8 text-center">
+          <p className="text-on-surface">هذه الصفحة متاحة لمدير المنصة فقط.</p>
+          <Link href="/admin/events" className="mt-4 inline-flex min-h-11 items-center rounded-lg bg-primary-container px-4 py-2 font-semibold text-on-primary">العودة إلى الفعاليات</Link>
+        </div>
+      );
     }
 
     failedToLoad = true;
@@ -33,14 +38,14 @@ export default async function UsersPage() {
 
   if (failedToLoad || !users) {
     return (
-      <main
+      <div
         dir="rtl"
         className="rounded-2xl border border-error/20 bg-error-container/10 p-8 text-error"
         role="alert"
       >
         <p>تعذر تحميل دليل المستخدمين. يرجى المحاولة مرة أخرى.</p>
-        <Link href="/admin/dashboard" className="mt-3 inline-block text-primary underline">العودة إلى لوحة التحكم</Link>
-      </main>
+        <Link href="/admin/dashboard" className="mt-3 inline-flex min-h-11 items-center text-primary underline">العودة إلى لوحة التحكم</Link>
+      </div>
     );
   }
 
@@ -83,14 +88,15 @@ export default async function UsersPage() {
           </ul>
           <div className="hidden overflow-x-auto md:block">
             <table className="min-w-full table-fixed text-start">
+              <caption className="sr-only">دليل حسابات فريق العمل</caption>
               <thead className="border-b border-border-default text-sm text-text-secondary">
                 <tr className="text-start">
-                  <th scope="col" className="w-1/6 p-4 text-start">الاسم</th>
-                  <th scope="col" className="w-1/4 p-4 text-start">البريد الإلكتروني</th>
-                  <th scope="col" className="w-1/6 p-4 text-start">الدور</th>
-                  <th scope="col" className="w-1/6 p-4 text-start">الكلية</th>
-                  <th scope="col" className="w-1/6 p-4 text-start">الحالة</th>
-                  <th scope="col" className="w-1/5 p-4 text-start">آخر تسجيل دخول</th>
+                  <th scope="col" className="w-[15%] p-4 text-start">الاسم</th>
+                  <th scope="col" className="w-[25%] p-4 text-start">البريد الإلكتروني</th>
+                  <th scope="col" className="w-[15%] p-4 text-start">الدور</th>
+                  <th scope="col" className="hidden w-[15%] p-4 text-start lg:table-cell">الكلية</th>
+                  <th scope="col" className="w-[10%] p-4 text-start">الحالة</th>
+                  <th scope="col" className="hidden w-[20%] p-4 text-start lg:table-cell">آخر تسجيل دخول</th>
                 </tr>
               </thead>
               <tbody>
@@ -104,13 +110,15 @@ export default async function UsersPage() {
                     <td className="p-4 text-start">
                       {ROLE_LABELS[user.role] || user.role}
                     </td>
-                    <td className="p-4 text-start">
+                    <td className="hidden p-4 text-start lg:table-cell">
                       {user.faculty?.name || "—"}
                     </td>
                     <td className="p-4 text-start">
-                      {user.isActive ? "نشط" : "غير نشط"}
+                      <span className={`status-badge ${user.isActive ? "status-badge--approved" : "status-badge--draft"}`}>
+                        {user.isActive ? "نشط" : "غير نشط"}
+                      </span>
                     </td>
-                    <td className="p-4 text-start text-sm text-text-secondary">
+                    <td className="hidden p-4 text-start text-sm text-text-secondary lg:table-cell">
                       {user.lastLoginAt
                         ? new Date(user.lastLoginAt).toLocaleString("ar-EG")
                         : "لم يسجل الدخول"}

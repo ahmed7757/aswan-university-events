@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { getActor } from "@/server/auth/actor";
 import LoginForm from "@/features/auth/ui/LoginForm";
+import { SkipLink } from "@/features/ui/SkipLink";
 
 
 export default async function AdminLoginPage() {
@@ -8,7 +9,8 @@ export default async function AdminLoginPage() {
   if (actor) redirect("/admin");
 
   return (
-    <div className="min-h-screen bg-surface-page flex items-center justify-center py-section page-gutter">
+    <main id="main-content" tabIndex={-1} className="min-h-screen bg-surface-page flex items-center justify-center py-section page-gutter outline-none">
+      <SkipLink href="#login-form" />
       <div className="max-w-md w-full space-y-8">
         <div className="text-center">
           <h1 className="text-headline-lg font-bold text-on-surface mb-2 text-balance">
@@ -18,6 +20,6 @@ export default async function AdminLoginPage() {
         </div>
         <LoginForm />
       </div>
-    </div>
+    </main>
   );
 }

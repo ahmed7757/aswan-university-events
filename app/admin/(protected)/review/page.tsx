@@ -40,12 +40,13 @@ export default async function ReviewPage() {
 
   if (loadError) {
     return (
-      <main
+      <div
         dir="rtl"
+        role="alert"
         className="rounded-2xl border border-error/20 bg-error-container/10 p-8 text-error"
       >
         تعذر تحميل قائمة المراجعة. يرجى المحاولة مرة أخرى.
-      </main>
+      </div>
     );
   }
 

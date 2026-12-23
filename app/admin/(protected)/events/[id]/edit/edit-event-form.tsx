@@ -14,6 +14,7 @@ import { useUIStore } from "@/store/ui/ui.store"
 import { CircleAlert, CloudUpload, Save, X } from 'lucide-react'
 import Icon from '@/features/ui/Icon'
 import { Spinner } from "@/features/ui/EmptyState"
+import { FieldError, RequiredMark, SelectWithChevron } from "@/features/admin/ui/FormField"
 
 
 interface EditEventFormProps {
@@ -53,6 +54,7 @@ export function EditEventForm({ event, categories }: EditEventFormProps) {
     formState: { errors },
   } = useForm<EventFormData>({
     resolver: zodResolver(eventCreateSchema),
+    shouldFocusError: true,
     defaultValues: {
       title: event.title,
       description: event.description,
@@ -120,10 +122,10 @@ export function EditEventForm({ event, categories }: EditEventFormProps) {
             {/* Title */}
             <div>
               <label htmlFor="title" className="block text-sm font-medium text-on-surface-variant mb-2">
-                عنوان الفعالية <span className="text-error">*</span>
+                عنوان الفعالية <RequiredMark />
               </label>
               <input
-                id="title"
+                id="title" aria-required="true" aria-invalid={errors.title ? true : undefined} aria-describedby={errors.title ? "title-error" : undefined}
                 {...register("title")}
                 type="text"
                 placeholder="عنوان الفعالية"
@@ -131,11 +133,8 @@ export function EditEventForm({ event, categories }: EditEventFormProps) {
                   "w-full h-11 ps-4 pe-4 rounded-lg bg-surface-page border focus:border-primary text-on-surface font-body-md text-body-md transition-colors duration-150 placeholder:text-text-secondary",
                   errors.title && "border-error"
                 )}
-                aria-invalid={errors.title ? "true" : "false"}
               />
-              {errors.title && (
-                <p className="mt-1 text-sm text-error">{errors.title.message}</p>
-              )}
+              <FieldError id="title-error" message={errors.title?.message} />
             </div>
 
             {/* Summary */}
@@ -144,61 +143,57 @@ export function EditEventForm({ event, categories }: EditEventFormProps) {
                 الملخص
               </label>
               <textarea
-                id="summary"
+                id="summary" aria-invalid={errors.summary ? true : undefined} aria-describedby={errors.summary ? "summary-error" : undefined}
                 {...register("summary")}
                 rows={3}
                 placeholder="ملخص مختصر للفعالية (اختياري)"
                 className="w-full ps-4 pe-4 py-3 rounded-lg bg-surface-page border border-border-default focus:border-primary text-on-surface font-body-md text-body-md transition-colors duration-150 placeholder:text-text-secondary resize-none"
               />
-              {errors.summary && (
-                <p className="mt-1 text-sm text-error">{errors.summary.message}</p>
-              )}
+              <FieldError id="summary-error" message={errors.summary?.message} />
             </div>
 
             {/* Description */}
             <div>
               <label htmlFor="description" className="block text-sm font-medium text-on-surface-variant mb-2">
-                الوصف الكامل <span className="text-error">*</span>
+                الوصف الكامل <RequiredMark />
               </label>
               <textarea
-                id="description"
+                id="description" aria-required="true" aria-invalid={errors.description ? true : undefined} aria-describedby={errors.description ? "description-error" : undefined}
                 {...register("description")}
                 rows={6}
                 placeholder="الوصف الكامل للفعالية"
                 className="w-full ps-4 pe-4 py-3 rounded-lg bg-surface-page border border-border-default focus:border-primary text-on-surface font-body-md text-body-md transition-colors duration-150 placeholder:text-text-secondary resize-none"
               />
-              {errors.description && (
-                <p className="mt-1 text-sm text-error">{errors.description.message}</p>
-              )}
+              <FieldError id="description-error" message={errors.description?.message} />
             </div>
 
             {/* Faculty & Category */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label htmlFor="facultyId" className="block text-sm font-medium text-on-surface-variant mb-2">
-                  الكلية <span className="text-error">*</span>
+                  الكلية <RequiredMark />
                 </label>
                 <input type="hidden" {...register("facultyId")} />
-                <select
-                  id="facultyId"
+                <SelectWithChevron
+                  id="facultyId" aria-required="true" aria-invalid={errors.facultyId ? true : undefined} aria-describedby={errors.facultyId ? "facultyId-error" : undefined}
                   value={event.facultyId || ""}
                   disabled
                   className={cn(
-                    "w-full h-11 ps-3 pe-8 rounded-lg bg-surface-page border focus:border-primary text-on-surface font-body-md text-body-md appearance-none cursor-pointer",
+                    "w-full h-11 ps-3 pe-8 rounded-lg bg-surface-page border focus:border-primary text-on-surface font-body-md text-body-md appearance-none cursor-not-allowed",
                     errors.facultyId && "border-error"
                   )}
                 >
                   <option value={event.facultyId || ""}>الكلية المسندة</option>
-                </select>
-                {errors.facultyId && <p className="mt-1 text-sm text-error">{errors.facultyId.message}</p>}
+                </SelectWithChevron>
+                <FieldError id="facultyId-error" message={errors.facultyId?.message} />
               </div>
 
               <div>
                 <label htmlFor="categoryId" className="block text-sm font-medium text-on-surface-variant mb-2">
-                  الفئة <span className="text-error">*</span>
+                  الفئة <RequiredMark />
                 </label>
-                <select
-                  id="categoryId"
+                <SelectWithChevron
+                  id="categoryId" aria-required="true" aria-invalid={errors.categoryId ? true : undefined} aria-describedby={errors.categoryId ? "categoryId-error" : undefined}
                   {...register("categoryId")}
                   className={cn(
                     "w-full h-11 ps-3 pe-8 rounded-lg bg-surface-page border focus:border-primary text-on-surface font-body-md text-body-md appearance-none cursor-pointer",
@@ -207,8 +202,8 @@ export function EditEventForm({ event, categories }: EditEventFormProps) {
                 >
                   <option value="">اختر الفئة</option>
                   {categories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}
-                </select>
-                {errors.categoryId && <p className="mt-1 text-sm text-error">{errors.categoryId.message}</p>}
+                </SelectWithChevron>
+                <FieldError id="categoryId-error" message={errors.categoryId?.message} />
               </div>
             </div>
 
@@ -218,54 +213,56 @@ export function EditEventForm({ event, categories }: EditEventFormProps) {
                 المنظم
               </label>
               <input
-                id="organizer"
+                id="organizer" aria-invalid={errors.organizer ? true : undefined} aria-describedby={errors.organizer ? "organizer-error" : undefined}
                 {...register("organizer")}
                 type="text"
                 placeholder="اسم المنظم (اختياري)"
                 className="w-full h-11 ps-4 pe-4 rounded-lg bg-surface-page border border-border-default focus:border-primary text-on-surface font-body-md text-body-md transition-colors duration-150 placeholder:text-text-secondary"
               />
+              <FieldError id="organizer-error" message={errors.organizer?.message} />
             </div>
 
             {/* Format & Dates */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label htmlFor="format" className="block text-sm font-medium text-on-surface-variant mb-2">
-                  نوع الفعالية <span className="text-error">*</span>
+                  نوع الفعالية <RequiredMark />
                 </label>
-                <select
-                  id="format"
+                <SelectWithChevron
+                  id="format" aria-required="true" aria-invalid={errors.format ? true : undefined} aria-describedby={errors.format ? "format-error" : undefined}
                   {...register("format")}
                   className="w-full h-11 ps-3 pe-8 rounded-lg bg-surface-page border border-border-default focus:border-primary text-on-surface font-body-md text-body-md appearance-none cursor-pointer"
                 >
                   <option value="IN_PERSON">حضوري</option>
                   <option value="ONLINE">أونلاين</option>
-                </select>
+                </SelectWithChevron>
+                <FieldError id="format-error" message={errors.format?.message} />
               </div>
 
               <div>
                 <label htmlFor="startAt" className="block text-sm font-medium text-on-surface-variant mb-2">
-                  تاريخ ووقت البدء <span className="text-error">*</span>
+                  تاريخ ووقت البدء <RequiredMark />
                 </label>
                 <input
-                  id="startAt"
+                  id="startAt" aria-required="true" dir="ltr" aria-invalid={errors.startAt ? true : undefined} aria-describedby={errors.startAt ? "startAt-error" : undefined}
                   {...register("startAt")}
                   type="datetime-local"
                   className="w-full h-11 ps-4 pe-4 rounded-lg bg-surface-page border border-border-default focus:border-primary text-on-surface font-body-md text-body-md transition-colors duration-150"
                 />
-                {errors.startAt && <p className="mt-1 text-sm text-error">{errors.startAt.message}</p>}
+                <FieldError id="startAt-error" message={errors.startAt?.message} />
               </div>
 
               <div>
                 <label htmlFor="endAt" className="block text-sm font-medium text-on-surface-variant mb-2">
-                  تاريخ ووقت الانتهاء <span className="text-error">*</span>
+                  تاريخ ووقت الانتهاء <RequiredMark />
                 </label>
                 <input
-                  id="endAt"
+                  id="endAt" aria-required="true" dir="ltr" aria-invalid={errors.endAt ? true : undefined} aria-describedby={errors.endAt ? "endAt-error" : undefined}
                   {...register("endAt")}
                   type="datetime-local"
                   className="w-full h-11 ps-4 pe-4 rounded-lg bg-surface-page border border-border-default focus:border-primary text-on-surface font-body-md text-body-md transition-colors duration-150"
                 />
-                {errors.endAt && <p className="mt-1 text-sm text-error">{errors.endAt.message}</p>}
+                <FieldError id="endAt-error" message={errors.endAt?.message} />
               </div>
             </div>
 
@@ -273,30 +270,30 @@ export function EditEventForm({ event, categories }: EditEventFormProps) {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className={isVenueRequired ? "" : "hidden"}>
                 <label htmlFor="venue" className="block text-sm font-medium text-on-surface-variant mb-2">
-                  المكان <span className="text-error">*</span>
+                  المكان <RequiredMark />
                 </label>
                 <input
-                  id="venue"
+                  id="venue" aria-required={isVenueRequired} aria-invalid={errors.venue ? true : undefined} aria-describedby={errors.venue ? "venue-error" : undefined}
                   {...register("venue")}
                   type="text"
                   placeholder="اسم المكان (مثال: القاعة الكبرى - الحرم الجامعي)"
                   className="w-full h-11 ps-4 pe-4 rounded-lg bg-surface-page border border-border-default focus:border-primary text-on-surface font-body-md text-body-md transition-colors duration-150 placeholder:text-text-secondary"
                 />
-                {errors.venue && <p className="mt-1 text-sm text-error">{errors.venue.message}</p>}
+                <FieldError id="venue-error" message={errors.venue?.message} />
               </div>
 
               <div className={isOnlineUrlRequired ? "" : "hidden"}>
                 <label htmlFor="onlineUrl" className="block text-sm font-medium text-on-surface-variant mb-2">
-                  رابط الاجتماع <span className="text-error">*</span>
+                  رابط الاجتماع <RequiredMark />
                 </label>
                 <input
-                  id="onlineUrl"
+                  id="onlineUrl" aria-required={isOnlineUrlRequired} dir="ltr" inputMode="url" autoComplete="url" aria-invalid={errors.onlineUrl ? true : undefined} aria-describedby={errors.onlineUrl ? "onlineUrl-error" : undefined}
                   {...register("onlineUrl")}
                   type="url"
                   placeholder="https://meet.example.com/..."
                   className="w-full h-11 ps-4 pe-4 rounded-lg bg-surface-page border border-border-default focus:border-primary text-on-surface font-body-md text-body-md transition-colors duration-150 placeholder:text-text-secondary"
                 />
-                {errors.onlineUrl && <p className="mt-1 text-sm text-error">{errors.onlineUrl.message}</p>}
+                <FieldError id="onlineUrl-error" message={errors.onlineUrl?.message} />
               </div>
             </div>
 
@@ -306,19 +303,19 @@ export function EditEventForm({ event, categories }: EditEventFormProps) {
                 رابط التسجيل الخارجي
               </label>
               <input
-                id="registrationUrl"
+                id="registrationUrl" dir="ltr" inputMode="url" autoComplete="url" aria-invalid={errors.registrationUrl ? true : undefined} aria-describedby={errors.registrationUrl ? "registrationUrl-error" : undefined}
                 {...register("registrationUrl")}
                 type="url"
                 placeholder="https://register.example.com/... (اختياري)"
                 className="w-full h-11 ps-4 pe-4 rounded-lg bg-surface-page border border-border-default focus:border-primary text-on-surface font-body-md text-body-md transition-colors duration-150 placeholder:text-text-secondary"
               />
-              {errors.registrationUrl && <p className="mt-1 text-sm text-error">{errors.registrationUrl.message}</p>}
+              <FieldError id="registrationUrl-error" message={errors.registrationUrl?.message} />
             </div>
 
             {/* Cover Image */}
             <div>
               <label className="block text-sm font-medium text-on-surface-variant mb-2">
-                الصورة الرئيسية <span className="text-error">*</span>
+                الصورة الرئيسية <RequiredMark />
               </label>
               <div className="flex flex-col sm:flex-row gap-4 items-start">
                 <div className="relative w-full sm:w-64 h-40 bg-surface-subtle border border-border-default rounded-xl overflow-hidden">
@@ -349,7 +346,7 @@ export function EditEventForm({ event, categories }: EditEventFormProps) {
                 </div>
                 <div className="flex flex-col gap-2">
                   <p className="text-sm text-text-secondary">تعديل الغلاف مؤجل لخطوة رفع الغلاف.</p>
-                  {errors.coverImageUrl && <p className="text-sm text-error">{errors.coverImageUrl.message}</p>}
+                  <FieldError id="coverImageUrl-error" message={errors.coverImageUrl?.message} />
                 </div>
               </div>
             </div>

@@ -12,12 +12,17 @@ import { EmptyState, Spinner } from "@/features/ui/EmptyState";
 import { EventThumbnail } from "@/features/admin/ui/EventThumbnail";
 import { AdminCardRow } from "@/features/admin/ui/AdminCardRow";
 import { DataTableSkeleton, ADMIN_EVENT_TABLE_COLUMNS } from "@/features/loading/ui/skeletons";
+import { ConfirmDialog } from "@/features/admin/ui/ConfirmDialog";
 
 
 export default function AdminEventsPage() {
   const { events, pagination, isLoading, error, fetchEvents } = useEventsStore();
   const [pendingAction, setPendingAction] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [confirmTarget, setConfirmTarget] = useState<{
+    event: Event;
+    action: "delete" | "submit";
+  } | null>(null);
 
   const loadEvents = useCallback(
     (page: number) => fetchEvents(page, { pageSize: "10" }),
@@ -30,7 +35,6 @@ export default function AdminEventsPage() {
 
   const handleDelete = async (event: Event) => {
     if (event.status !== "DRAFT") return;
-    if (!window.confirm(`هل تريد حذف الفعالية "${event.title}"؟`)) return;
 
     setPendingAction(`delete:${event.id}`);
     setActionError(null);
@@ -49,12 +53,12 @@ export default function AdminEventsPage() {
       );
     } finally {
       setPendingAction(null);
+      setConfirmTarget(null);
     }
   };
 
   const handleSubmit = async (event: Event) => {
     if (event.status !== "DRAFT") return;
-    if (!window.confirm(`هل تريد إرسال الفعالية "${event.title}" للمراجعة؟`)) return;
 
     setPendingAction(`submit:${event.id}`);
     setActionError(null);
@@ -71,6 +75,7 @@ export default function AdminEventsPage() {
       );
     } finally {
       setPendingAction(null);
+      setConfirmTarget(null);
     }
   };
 
@@ -78,6 +83,7 @@ export default function AdminEventsPage() {
     <div className="flex flex-wrap gap-2">
   <Link
     href={`/admin/events/${event.id}/preview`}
+    aria-label={`معاينة الفعالية ${event.title}`}
     className="inline-flex min-h-11 items-center rounded-lg border border-border-default px-3 py-1.5 text-sm text-text-secondary hover:bg-surface-subtle"
   >
     معاينة
@@ -85,6 +91,7 @@ export default function AdminEventsPage() {
   {(event.status === "DRAFT" || event.status === "REJECTED") && (
     <Link
       href={`/admin/events/${event.id}/edit`}
+      aria-label={`تعديل الفعالية ${event.title}`}
       className="inline-flex min-h-11 items-center rounded-lg bg-primary-container px-3 py-1.5 text-sm text-on-primary hover:bg-brand-primary-hover"
     >
       تعديل
@@ -95,7 +102,8 @@ export default function AdminEventsPage() {
       <button
         type="button"
         disabled={pendingAction !== null}
-        onClick={() => void handleDelete(event)}
+        aria-label={`حذف الفعالية ${event.title}`}
+        onClick={() => setConfirmTarget({ event, action: "delete" })}
         className="inline-flex min-h-11 items-center rounded-lg border border-error px-3 py-1.5 text-sm text-error disabled:opacity-60"
       >
         {pendingAction === `delete:${event.id}` ? <span className="inline-flex items-center gap-2"><Spinner />جاري الحذف...</span> : "حذف"}
@@ -103,7 +111,8 @@ export default function AdminEventsPage() {
       <button
         type="button"
         disabled={pendingAction !== null}
-        onClick={() => void handleSubmit(event)}
+        aria-label={`إرسال الفعالية ${event.title} للمراجعة`}
+        onClick={() => setConfirmTarget({ event, action: "submit" })}
         className="inline-flex min-h-11 items-center rounded-lg border border-primary px-3 py-1.5 text-sm text-primary disabled:opacity-60"
       >
         {pendingAction === `submit:${event.id}` ? <span className="inline-flex items-center gap-2"><Spinner />جاري الإرسال...</span> : "إرسال للمراجعة"}
@@ -171,28 +180,29 @@ export default function AdminEventsPage() {
             </ul>
             <div className="hidden overflow-x-auto md:block">
               <table className="min-w-full table-fixed text-start">
+                <caption className="sr-only">الفعاليات</caption>
                 <thead className="border-b border-border-default text-sm text-text-secondary">
                     <tr className="text-start">
-                      <th scope="col" className="w-20 p-4 text-start">الصورة</th><th scope="col" className="w-1/4 p-4 text-start">العنوان</th><th scope="col" className="w-1/6 p-4 text-start">الكلية</th><th scope="col" className="w-1/6 p-4 text-start">الفئة</th><th scope="col" className="w-1/6 px-4 py-4 text-center">حالة النشر</th><th scope="col" className="w-1/6 p-4 text-start">التوقيت</th><th scope="col" className="w-48 p-4 text-start">الإجراءات</th>
+                      <th scope="col" className="hidden w-20 p-4 text-start lg:table-cell">الصورة</th><th scope="col" className="w-1/4 p-4 text-start">العنوان</th><th scope="col" className="w-1/6 p-4 text-start">الكلية</th><th scope="col" className="hidden w-1/6 p-4 text-start lg:table-cell">الفئة</th><th scope="col" className="w-1/6 px-4 py-4 text-center">حالة النشر</th><th scope="col" className="hidden w-1/6 p-4 text-start lg:table-cell">التوقيت</th><th scope="col" className="w-48 p-4 text-start">الإجراءات</th>
                   </tr>
                 </thead>
                 <tbody>
                   {events.map((event) => (
                     <tr key={event.id} className="border-b border-border-default last:border-0">
-                      <td className="p-4">
+                      <td className="hidden p-4 lg:table-cell">
                         <EventThumbnail src={event.coverImageUrl} alt={event.title} />
                       </td>
                       <td className="p-4 text-start">
                         <span className="break-words font-medium">{event.title}</span>
                       </td>
                       <td className="p-4 text-start">{event.faculty?.name || "—"}</td>
-                      <td className="p-4 text-start">{event.category?.name || "—"}</td>
+                      <td className="hidden p-4 text-start lg:table-cell">{event.category?.name || "—"}</td>
                       <td className="px-4 py-4 text-center">
                         <span className={`status-badge ${getEventStatusLabel(event.status).className}`}>
                           {getEventStatusLabel(event.status).label}
                         </span>
                       </td>
-                      <td className="p-4 text-start">
+                      <td className="hidden p-4 text-start lg:table-cell">
                         <div className="text-xs tabular-nums text-text-secondary">{formatCairoDate(event.startAt)}</div>
                         {event.status === "REJECTED" && event.reviewNote && (
                           <div className="mt-1 text-xs text-error">سبب الرفض: {event.reviewNote}</div>
@@ -232,6 +242,25 @@ export default function AdminEventsPage() {
               التالي
             </button>
           </div>
+        )}
+        {confirmTarget && (
+          <ConfirmDialog
+            title={confirmTarget.action === "delete" ? "حذف الفعالية" : "إرسال للمراجعة"}
+            description={
+              confirmTarget.action === "delete"
+                ? `هل تريد حذف الفعالية "${confirmTarget.event.title}"؟`
+                : `هل تريد إرسال الفعالية "${confirmTarget.event.title}" للمراجعة؟`
+            }
+            confirmLabel={confirmTarget.action === "delete" ? "حذف" : "إرسال للمراجعة"}
+            tone={confirmTarget.action === "delete" ? "danger" : "primary"}
+            pending={pendingAction !== null}
+            onClose={() => setConfirmTarget(null)}
+            onConfirm={() =>
+              void (confirmTarget.action === "delete"
+                ? handleDelete(confirmTarget.event)
+                : handleSubmit(confirmTarget.event))
+            }
+          />
         )}
       </div>
     </div>
