@@ -55,6 +55,10 @@
     outline-offset: 2px;
   }
 
+  html {
+    scroll-padding-block-start: 5rem;
+  }
+
   /* 16px floor so iOS Safari does not zoom on focus */
   input,
   select,

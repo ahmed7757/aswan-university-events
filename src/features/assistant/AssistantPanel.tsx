@@ -77,7 +77,7 @@ export default function AssistantPanel() {
               {messages.map((message, index) => (
                 <div
                   key={`${message.who}-${index}`}
-                  className={`max-w-[90%] whitespace-pre-wrap break-words rounded-xl px-4 py-3 text-sm leading-7 ${message.who === "user" ? "mr-auto bg-primary-container text-on-primary" : "ml-auto bg-surface-subtle text-on-surface"}`}
+                  className={`max-w-[90%] whitespace-pre-wrap break-words rounded-xl px-4 py-3 text-sm leading-7 ${message.who === "user" ? "ms-auto bg-primary-container text-on-primary" : "me-auto bg-surface-subtle text-on-surface"}`}
                 >
                   {message.text}
                 </div>
@@ -120,7 +120,7 @@ export default function AssistantPanel() {
                       { text: replyForQuickQuestion(question.key), who: "bot" },
                     ]);
                   }}
-                  className="w-full whitespace-normal rounded-lg border border-border-default px-3 py-2 text-right text-sm leading-6 text-on-surface transition hover:border-primary"
+                  className="w-full whitespace-normal rounded-lg border border-border-default px-3 py-2 text-start text-sm leading-6 text-on-surface transition hover:border-primary"
                 >
                   {question.label}
                 </button>

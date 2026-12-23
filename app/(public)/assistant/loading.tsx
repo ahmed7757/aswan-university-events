@@ -11,7 +11,7 @@ export default function Loading() {
         </div>
         <div className="space-y-4 rounded-2xl border border-border-default bg-surface-card p-6">
           <Skeleton className="h-16 w-3/4 rounded-xl" />
-          <Skeleton className="mr-auto h-16 w-2/3 rounded-xl" />
+          <Skeleton className="ms-auto h-16 w-2/3 rounded-xl" />
           <Skeleton className="h-12 w-full rounded-lg" />
         </div>
       </div>

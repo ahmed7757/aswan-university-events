@@ -91,7 +91,7 @@ export default function ReviewQueue({
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="min-w-full text-right">
+            <table className="min-w-full text-start">
               <thead className="border-b border-border-default text-sm text-text-secondary">
                 <tr>
                   <th className="p-4">العنوان</th>

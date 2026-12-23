@@ -48,7 +48,7 @@ export default function PublicChrome({
       return (
         <span key={item.key} aria-disabled="true" className={className}>
           {item.label}
-          {mobile && <span className="mr-2 text-xs">(قريبًا)</span>}
+          {mobile && <span className="ms-2 text-xs">(قريبًا)</span>}
         </span>
       );
     return (
@@ -152,7 +152,7 @@ export default function PublicChrome({
         <Link
           href="/assistant"
           aria-label="افتح المساعد الذكي"
-          className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-4 z-40 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-primary-container px-4 text-sm font-semibold text-on-primary shadow-lg transition hover:bg-brand-primary-hover"
+          className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] end-4 z-40 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-primary-container px-4 text-sm font-semibold text-on-primary shadow-lg transition hover:bg-brand-primary-hover"
         >
           المساعد
         </Link>

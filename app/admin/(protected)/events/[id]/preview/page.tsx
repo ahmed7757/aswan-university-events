@@ -91,13 +91,13 @@ export default async function EventPreviewPage({
               />
               <span
                 className={cn(
-                  "absolute top-4 right-4 status-badge",
+                  "absolute top-4 start-4 status-badge",
                   statusClass,
                 )}
               >
                 {status}
               </span>
-              <div className="absolute bottom-4 right-4 flex items-center gap-2 text-on-scrim font-label-sm text-label-sm bg-scrim/40 backdrop-blur-md px-3 py-1.5 rounded-lg">
+              <div className="absolute bottom-4 start-4 flex items-center gap-2 text-on-scrim font-label-sm text-label-sm bg-scrim/40 backdrop-blur-md px-3 py-1.5 rounded-lg">
                 <Icon icon={CalendarDays} size={16} className="text-tertiary-fixed-dim" />
                 <span>
                   {formatCairoDate(event.startAt)} -{" "}
@@ -120,7 +120,7 @@ export default async function EventPreviewPage({
               {/* Metadata Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 py-4 border-y border-border-subtle mb-6">
                 <div className="flex items-start gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-surface-subtle border border-border-default flex items-center justify-center text-primary shrink-0">
+                  <div className="w-10 h-10 shrink-0 rounded-lg bg-surface-subtle border border-border-default flex items-center justify-center text-primary shrink-0">
                     <Icon icon={CalendarDays} size={20} />
                   </div>
                   <div>
@@ -137,7 +137,7 @@ export default async function EventPreviewPage({
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-surface-subtle border border-border-default flex items-center justify-center text-primary shrink-0">
+                  <div className="w-10 h-10 shrink-0 rounded-lg bg-surface-subtle border border-border-default flex items-center justify-center text-primary shrink-0">
                     <Icon icon={event.format === "IN_PERSON" ? MapPin : Video} size={20} />
                   </div>
                   <div>

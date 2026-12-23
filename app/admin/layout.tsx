@@ -90,7 +90,7 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
                   alt="شعار جامعة أسوان"
                   width={40}
                   height={40}
-                  className="h-16 w-auto object-contain"
+                  className="h-16 w-auto shrink-0 object-contain"
                 />
                 <span className="navbar-brand-title hidden sm:inline">
                   جامعة أسوان{" "}
@@ -139,7 +139,7 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
               >
                 الموقع العام
               </Link>
-              <div className="relative mr-2">
+              <div className="relative ms-2">
                 <button
                   type="button"
                   onClick={() => setAccountMenuOpen((open) => !open)}
@@ -158,7 +158,7 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
                 </button>
                 {accountMenuOpen && (
                   <div
-                    className="absolute left-0 mt-2 w-44 rounded-2xl border border-border-default bg-surface-card p-2 shadow-lg"
+                    className="absolute end-0 mt-2 w-44 rounded-2xl border border-border-default bg-surface-card p-2 shadow-lg"
                     dir="rtl"
                   >
                     <p className="px-3 py-2 text-xs text-text-secondary">
@@ -167,7 +167,7 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
                     <button
                       type="button"
                       onClick={handleSignOut}
-                      className="w-full rounded-lg px-3 py-2 text-right text-sm text-error hover:bg-error-container/20"
+                      className="w-full rounded-lg px-3 py-2 text-start text-sm text-error hover:bg-error-container/20"
                     >
                       تسجيل الخروج
                     </button>

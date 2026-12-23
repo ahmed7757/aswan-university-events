@@ -8,7 +8,7 @@ export function EventThumbnail({
   alt: string;
 }) {
   return (
-    <div className="h-10 w-16 overflow-hidden rounded-lg bg-surface-subtle">
+    <div className="h-10 w-16 shrink-0 overflow-hidden rounded-lg bg-surface-subtle">
       {src ? (
         <Image
           src={src}

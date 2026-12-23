@@ -42,7 +42,7 @@ export default async function AdminDashboard() {
           {/* Total Events Card */}
           <div className="bg-surface-card rounded-xl border border-border-default p-6">
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+              <div className="w-10 h-10 shrink-0 rounded-lg bg-primary/10 flex items-center justify-center">
                 <Icon icon={CalendarDays} size={24} />
               </div>
               <div>
@@ -57,7 +57,7 @@ export default async function AdminDashboard() {
           {/* Published Events Card */}
           <div className="bg-surface-card rounded-xl border border-border-default p-6">
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-lg bg-state-success/10 flex items-center justify-center">
+              <div className="w-10 h-10 shrink-0 rounded-lg bg-state-success/10 flex items-center justify-center">
                 <Icon icon={CircleCheck} size={24} />
               </div>
               <div>
@@ -74,7 +74,7 @@ export default async function AdminDashboard() {
           {/* Draft Events Card */}
           <div className="bg-surface-card rounded-xl border border-border-default p-6">
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-lg bg-state-warning/10 flex items-center justify-center">
+              <div className="w-10 h-10 shrink-0 rounded-lg bg-state-warning/10 flex items-center justify-center">
                 <Icon icon={CircleAlert} size={24} />
               </div>
               <div>
@@ -89,7 +89,7 @@ export default async function AdminDashboard() {
           {/* Today's Events Card */}
           <div className="bg-surface-card rounded-xl border border-border-default p-6">
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+              <div className="w-10 h-10 shrink-0 rounded-lg bg-primary/10 flex items-center justify-center">
                 <Icon icon={Calendar} size={24} />
               </div>
               <div>

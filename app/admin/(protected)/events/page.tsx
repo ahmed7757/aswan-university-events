@@ -71,6 +71,45 @@ export default function AdminEventsPage() {
     }
   };
 
+  const renderActions = (event: Event) => (
+    <div className="flex flex-wrap gap-2">
+  <Link
+    href={`/admin/events/${event.id}/preview`}
+    className="rounded-lg border border-border-default px-3 py-1.5 text-sm text-text-secondary hover:bg-surface-subtle"
+  >
+    معاينة
+  </Link>
+  {(event.status === "DRAFT" || event.status === "REJECTED") && (
+    <Link
+      href={`/admin/events/${event.id}/edit`}
+      className="rounded-lg bg-primary-container px-3 py-1.5 text-sm text-on-primary hover:bg-brand-primary-hover"
+    >
+      تعديل
+    </Link>
+  )}
+  {event.status === "DRAFT" && (
+    <>
+      <button
+        type="button"
+        disabled={pendingAction !== null}
+        onClick={() => void handleDelete(event)}
+        className="rounded-lg border border-error px-3 py-1.5 text-sm text-error disabled:opacity-60"
+      >
+        {pendingAction === `delete:${event.id}` ? "جاري الحذف..." : "حذف"}
+      </button>
+      <button
+        type="button"
+        disabled={pendingAction !== null}
+        onClick={() => void handleSubmit(event)}
+        className="rounded-lg border border-primary px-3 py-1.5 text-sm text-primary disabled:opacity-60"
+      >
+        {pendingAction === `submit:${event.id}` ? "جاري الإرسال..." : "إرسال للمراجعة"}
+      </button>
+    </>
+  )}
+</div>
+  );
+
   return (
     <div dir="rtl" className="min-h-screen bg-surface-page p-6 text-on-surface sm:p-8">
       <div className="mx-auto max-w-container-page">
@@ -101,7 +140,29 @@ export default function AdminEventsPage() {
           ) : events.length === 0 ? (
             <div className="p-12 text-center text-text-secondary">لا توجد فعاليات ضمن النطاق المسموح لحسابك.</div>
           ) : (
-            <div className="overflow-x-auto">
+            <>
+            <ul className="divide-y divide-border-default md:hidden">
+              {events.map((event) => (
+                <li key={event.id} className="flex gap-3 p-4">
+                  <EventThumbnail src={event.coverImageUrl} alt={event.title} />
+                  <div className="min-w-0 flex-1">
+                    <p className="break-words font-medium">{event.title}</p>
+                    <p className="mt-1 break-words text-sm text-text-secondary">{event.faculty?.name || "—"}</p>
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                      <span className={`status-badge ${getEventStatusLabel(event.status).className}`}>
+                        {getEventStatusLabel(event.status).label}
+                      </span>
+                      <span className="text-xs tabular-nums text-text-secondary">{formatCairoDate(event.startAt)}</span>
+                    </div>
+                    {event.status === "REJECTED" && event.reviewNote && (
+                      <div className="mt-1 text-xs text-error">سبب الرفض: {event.reviewNote}</div>
+                    )}
+                    <div className="mt-3">{renderActions(event)}</div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <div className="hidden overflow-x-auto md:block">
               <table className="min-w-full table-fixed text-start">
                 <thead className="border-b border-border-default text-sm text-text-secondary">
                     <tr className="text-start">
@@ -131,48 +192,14 @@ export default function AdminEventsPage() {
                         )}
                       </td>
                       <td className="p-4 text-start">
-                        <div className="flex flex-wrap gap-2">
-                          <Link
-                            href={`/admin/events/${event.id}/preview`}
-                            className="rounded-lg border border-border-default px-3 py-1.5 text-sm text-text-secondary hover:bg-surface-subtle"
-                          >
-                            معاينة
-                          </Link>
-                          {(event.status === "DRAFT" || event.status === "REJECTED") && (
-                            <Link
-                              href={`/admin/events/${event.id}/edit`}
-                              className="rounded-lg bg-primary-container px-3 py-1.5 text-sm text-on-primary hover:bg-brand-primary-hover"
-                            >
-                              تعديل
-                            </Link>
-                          )}
-                          {event.status === "DRAFT" && (
-                            <>
-                              <button
-                                type="button"
-                                disabled={pendingAction !== null}
-                                onClick={() => void handleDelete(event)}
-                                className="rounded-lg border border-error px-3 py-1.5 text-sm text-error disabled:opacity-60"
-                              >
-                                {pendingAction === `delete:${event.id}` ? "جاري الحذف..." : "حذف"}
-                              </button>
-                              <button
-                                type="button"
-                                disabled={pendingAction !== null}
-                                onClick={() => void handleSubmit(event)}
-                                className="rounded-lg border border-primary px-3 py-1.5 text-sm text-primary disabled:opacity-60"
-                              >
-                                {pendingAction === `submit:${event.id}` ? "جاري الإرسال..." : "إرسال للمراجعة"}
-                              </button>
-                            </>
-                          )}
-                        </div>
+                        {renderActions(event)}
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
+            </>
           )}
         </section>
 
