@@ -278,8 +278,8 @@ export function HomePageSkeleton() {
       <section aria-hidden="true" className="bg-brand-deep-teal py-section lg:py-section-lg">
         <div className="mx-auto w-full max-w-container-page page-gutter">
           <div className="max-w-3xl space-y-4">
-            <Skeleton className="h-12 w-80 max-w-full rounded-xl" />
-            <Skeleton className="h-5 w-full max-w-xl rounded" />
+            <Skeleton className="h-[4.75rem] w-80 max-w-full rounded-xl sm:h-11 lg:h-[3.625rem]" />
+            <Skeleton className="h-14 w-full max-w-xl rounded sm:h-7" />
           </div>
           <div className="mt-8 flex flex-col gap-3 rounded-2xl border border-border-default bg-surface-card p-4 sm:flex-row">
             <Skeleton className="h-12 flex-1 rounded-lg" />
