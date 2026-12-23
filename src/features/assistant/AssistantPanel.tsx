@@ -21,13 +21,8 @@ export default function AssistantPanel() {
   const logRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const reduceMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    logRef.current?.scrollTo({
-      top: logRef.current.scrollHeight,
-      behavior: reduceMotion ? "auto" : "smooth",
-    });
+    const log = logRef.current;
+    if (log) log.scrollTop = log.scrollHeight;
   }, [messages]);
 
   function send(text: string) {
@@ -91,11 +86,6 @@ export default function AssistantPanel() {
                 </div>
               ))}
             </div>
-            <p role="status" aria-live="polite" className="sr-only">
-              {messages.length > 1
-                ? `المساعد: ${messages[messages.length - 1].who === "bot" ? messages[messages.length - 1].text : ""}`
-                : ""}
-            </p>
             <form onSubmit={submit} className="mt-4 flex min-w-0 gap-2">
               <label htmlFor="assistant-input" className="sr-only">
                 اكتب سؤالك
