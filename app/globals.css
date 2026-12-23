@@ -66,6 +66,17 @@
 
 /* Components using Tailwind's @layer components */
 @layer components {
+  /* The one page gutter, paired with max-w-container-page. */
+  .page-gutter {
+    @apply px-4 sm:px-6 lg:px-8;
+  }
+
+  /* Tighter strip on the section scale (counter strip, footer). */
+  .py-section-half {
+    padding-top: calc(theme(spacing.section) / 2);
+    padding-bottom: calc(theme(spacing.section) / 2);
+  }
+
   .navbar-brand-title {
     @apply truncate text-sm font-bold leading-normal text-brand-deep-teal sm:text-xl;
     font-family: var(--font-plex-arabic), var(--font-cairo), sans-serif;

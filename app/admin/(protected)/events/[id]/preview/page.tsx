@@ -35,7 +35,7 @@ export default async function EventPreviewPage({
   if (!event) {
     return (
       <div className="min-h-screen bg-surface-page">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 text-center">
+        <div className="max-w-container-page mx-auto page-gutter py-section text-center">
           <h1 className="text-3xl font-bold text-on-surface mb-4">
             تعذر تحميل الفعالية
           </h1>
@@ -79,7 +79,7 @@ export default async function EventPreviewPage({
       <div>
         <div className="max-w-4xl mx-auto">
           {/* Event Card - Preview as it appears on public site */}
-          <div className="bg-surface-card rounded-2xl border border-border-default shadow-sm hover:shadow-lg transition-shadow duration-200 overflow-hidden mb-8">
+          <div className="bg-surface-card rounded-2xl border border-border-default shadow-sm overflow-hidden mb-8">
             <div className="relative aspect-video w-full overflow-hidden">
               <Image
                 src={event.coverImageUrl}
@@ -97,7 +97,7 @@ export default async function EventPreviewPage({
               >
                 {status}
               </span>
-              <div className="absolute bottom-4 right-4 flex items-center gap-2 text-on-scrim font-label-sm text-label-sm bg-scrim/40 backdrop-blur-md px-3 py-1.5 rounded-md">
+              <div className="absolute bottom-4 right-4 flex items-center gap-2 text-on-scrim font-label-sm text-label-sm bg-scrim/40 backdrop-blur-md px-3 py-1.5 rounded-lg">
                 <Icon icon={CalendarDays} size={16} className="text-tertiary-fixed-dim" />
                 <span>
                   {formatCairoDate(event.startAt)} -{" "}
@@ -120,7 +120,7 @@ export default async function EventPreviewPage({
               {/* Metadata Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 py-4 border-y border-border-subtle mb-6">
                 <div className="flex items-start gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-surface-subtle border border-border-default flex items-center justify-center text-primary shrink-0">
+                  <div className="w-10 h-10 rounded-lg bg-surface-subtle border border-border-default flex items-center justify-center text-primary shrink-0">
                     <Icon icon={CalendarDays} size={20} />
                   </div>
                   <div>
@@ -137,7 +137,7 @@ export default async function EventPreviewPage({
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-surface-subtle border border-border-default flex items-center justify-center text-primary shrink-0">
+                  <div className="w-10 h-10 rounded-lg bg-surface-subtle border border-border-default flex items-center justify-center text-primary shrink-0">
                     <Icon icon={event.format === "IN_PERSON" ? MapPin : Video} size={20} />
                   </div>
                   <div>
@@ -162,7 +162,7 @@ export default async function EventPreviewPage({
                     href={event.registrationUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-primary-container hover:bg-brand-primary-hover text-on-primary text-sm font-semibold shadow-sm [-webkit-tap-highlight-color:transparent] transition-[background-color,transform] duration-150 ease-out active:scale-96"
+                    className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-primary-container hover:bg-brand-primary-hover text-on-primary text-sm font-semibold shadow-sm [-webkit-tap-highlight-color:transparent] transition-[background-color,transform] duration-150 ease-out active:scale-96"
                   >
                     <Icon icon={CalendarCheck} size={20} />
                     <span>التسجيل في الفعالية</span>
@@ -173,7 +173,7 @@ export default async function EventPreviewPage({
                     href={event.onlineUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-surface-subtle border border-border-default text-text-secondary hover:bg-primary/10 hover:text-primary hover:border-primary/50 text-sm font-medium transition-colors duration-150"
+                    className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-surface-subtle border border-border-default text-text-secondary hover:bg-primary/10 hover:text-primary hover:border-primary/50 text-sm font-medium transition-colors duration-150"
                   >
                     <Icon icon={Video} size={20} />
                     <span>انضم للاجتماع</span>
@@ -199,7 +199,7 @@ export default async function EventPreviewPage({
               معلومات إضافية
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="bg-surface-subtle rounded-xl p-4">
+              <div className="bg-surface-subtle rounded-lg p-4">
                 <span className="font-label-sm text-xs text-text-secondary block mb-1">
                   المنظم
                 </span>
@@ -207,7 +207,7 @@ export default async function EventPreviewPage({
                   {event.organizer || "—"}
                 </span>
               </div>
-              <div className="bg-surface-subtle rounded-xl p-4">
+              <div className="bg-surface-subtle rounded-lg p-4">
                 <span className="font-label-sm text-xs text-text-secondary block mb-1">
                   الفئة
                 </span>
@@ -215,7 +215,7 @@ export default async function EventPreviewPage({
                   {event.category?.name || "—"}
                 </span>
               </div>
-              <div className="bg-surface-subtle rounded-xl p-4">
+              <div className="bg-surface-subtle rounded-lg p-4">
                 <span className="font-label-sm text-xs text-text-secondary block mb-1">
                   الكلية
                 </span>
@@ -223,7 +223,7 @@ export default async function EventPreviewPage({
                   {event.faculty?.name || "—"}
                 </span>
               </div>
-              <div className="bg-surface-subtle rounded-xl p-4">
+              <div className="bg-surface-subtle rounded-lg p-4">
                 <span className="font-label-sm text-xs text-text-secondary block mb-1">
                   رابط التسجيل
                 </span>
@@ -239,7 +239,7 @@ export default async function EventPreviewPage({
             {(event.status === "DRAFT" || event.status === "REJECTED") && (
               <Link
                 href={`/admin/events/${event.id}/edit`}
-                className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-primary-container hover:bg-brand-primary-hover text-on-primary text-sm font-semibold shadow-sm [-webkit-tap-highlight-color:transparent] transition-[background-color,transform] duration-150 ease-out active:scale-96"
+                className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-primary-container hover:bg-brand-primary-hover text-on-primary text-sm font-semibold shadow-sm [-webkit-tap-highlight-color:transparent] transition-[background-color,transform] duration-150 ease-out active:scale-96"
               >
                 <Icon icon={Pencil} size={20} />
                 <span>تعديل الفعالية</span>
@@ -250,7 +250,7 @@ export default async function EventPreviewPage({
                 href={`/events/${event.slug}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-surface-subtle border border-border-default text-text-secondary hover:bg-primary/10 hover:text-primary hover:border-primary/50 text-sm font-medium transition-colors duration-150"
+                className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-surface-subtle border border-border-default text-text-secondary hover:bg-primary/10 hover:text-primary hover:border-primary/50 text-sm font-medium transition-colors duration-150"
               >
                 <Icon icon={ExternalLink} size={20} />
                 <span>عرض في الموقع العام</span>

@@ -68,7 +68,7 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen bg-surface-page">
       <header className="bg-surface-card shadow-sm drop-shadow-md border-b border-border-default sticky top-0 z-50">
-        <div className="mx-auto w-full max-w-[1320px] px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto w-full max-w-container-page page-gutter">
           <div className="flex h-20 items-center justify-between">
             <div className="flex items-center gap-3">
               <button
@@ -158,7 +158,7 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
                 </button>
                 {accountMenuOpen && (
                   <div
-                    className="absolute left-0 mt-2 w-44 rounded-lg border border-border-default bg-surface-card p-2 shadow-lg"
+                    className="absolute left-0 mt-2 w-44 rounded-2xl border border-border-default bg-surface-card p-2 shadow-lg"
                     dir="rtl"
                   >
                     <p className="px-3 py-2 text-xs text-text-secondary">
@@ -167,7 +167,7 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
                     <button
                       type="button"
                       onClick={handleSignOut}
-                      className="w-full rounded-md px-3 py-2 text-right text-sm text-error hover:bg-error-container/20"
+                      className="w-full rounded-lg px-3 py-2 text-right text-sm text-error hover:bg-error-container/20"
                     >
                       تسجيل الخروج
                     </button>
@@ -231,7 +231,7 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
         )}
       </header>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="max-w-container-page mx-auto page-gutter py-section">
         {children}
       </main>
     </div>

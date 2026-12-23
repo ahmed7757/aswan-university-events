@@ -73,7 +73,7 @@ export default function AdminEventsPage() {
 
   return (
     <div dir="rtl" className="min-h-screen bg-surface-page p-6 text-on-surface sm:p-8">
-      <div className="mx-auto max-w-7xl">
+      <div className="mx-auto max-w-container-page">
         <PageHeading
           title="الأحداث"
           description="إدارة الأحداث بحسب صلاحيات حسابك"

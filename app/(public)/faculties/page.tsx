@@ -67,8 +67,8 @@ async function FacultiesContent({
   );
 
   return (
-    <main dir="rtl" className="min-h-screen bg-surface-page py-10">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <main dir="rtl" className="min-h-screen bg-surface-page py-section">
+        <div className="mx-auto max-w-container-page page-gutter">
           <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <h1 className="text-3xl font-bold text-on-surface">كليات الجامعة</h1>
@@ -107,7 +107,7 @@ async function FacultiesContent({
                 <Link
                   key={faculty.slug}
                   href={facultyEventsHref(faculty.slug)}
-                  className="group rounded-2xl border border-border-default bg-surface-card p-6 shadow-sm transition hover:border-primary/40 hover:shadow-lg"
+                  className="group rounded-xl border border-border-default bg-surface-card p-6 shadow-sm transition hover:border-primary/40"
                 >
                   <Icon icon={facultyIcon(faculty.slug)} size={36} className="mb-5 text-primary" />
                   <h2 className="text-lg font-bold text-on-surface group-hover:text-primary">

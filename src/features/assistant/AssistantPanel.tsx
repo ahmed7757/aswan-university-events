@@ -45,8 +45,8 @@ export default function AssistantPanel() {
   }
 
   return (
-    <main dir="rtl" className="min-h-screen bg-surface-page py-10">
-      <div className="mx-auto min-w-0 max-w-5xl px-4 sm:px-6 lg:px-8">
+    <main dir="rtl" className="min-h-screen bg-surface-page py-section">
+      <div className="mx-auto min-w-0 max-w-5xl page-gutter">
         <div className="mb-8 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <h1 className="text-3xl font-bold text-on-surface">
@@ -59,7 +59,7 @@ export default function AssistantPanel() {
         </div>
         <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
           <section className="min-w-0 rounded-2xl border border-border-default bg-surface-card p-4 shadow-sm">
-            <div className="mb-4 rounded-xl bg-brand-deep-teal p-5 text-on-primary">
+            <div className="mb-4 rounded-lg bg-brand-deep-teal p-5 text-on-primary">
               <h2 className="text-xl font-bold text-on-primary">
                 أهلًا بك! كيف يمكنني مساعدتك؟
               </h2>

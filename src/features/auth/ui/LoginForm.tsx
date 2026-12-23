@@ -48,7 +48,7 @@ export default function LoginForm({ className }: LoginFormProps) {
 
   return (
     <div className={cn('max-w-md mx-auto', className)}>
-      <div className="bg-surface-card border border-border-default rounded-lg shadow-xl p-8">
+      <div className="bg-surface-card border border-border-default rounded-2xl shadow-sm p-8">
         <div className="text-center mb-8">
           <h1 className="text-2xl font-bold text-on-surface">تسجيل الدخول للوحة التحكم</h1>
           <p className="text-text-secondary mt-2">الرجاء تسجيل الدخول للوصول إلى لوحة إدارة الأحداث</p>

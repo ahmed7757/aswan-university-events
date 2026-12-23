@@ -66,7 +66,7 @@ export default function PublicChrome({
   return (
     <div dir="rtl" className="flex min-h-screen flex-col bg-surface-page">
       <header className="sticky top-0 z-50 border-b border-border-default drop-shadow-md bg-surface-card shadow-xs">
-        <div className="mx-auto flex h-20 w-full max-w-[1320px] items-center justify-between px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-20 w-full max-w-container-page items-center justify-between page-gutter">
           <Link href="/" className="flex min-w-0 items-center gap-2 sm:gap-3.5">
             <Image
               src="/aswan%20header%20logo.png"
@@ -108,8 +108,8 @@ export default function PublicChrome({
         )}
       </header>
       <div className="min-w-0 flex-1">{children}</div>
-      <footer className="mt-auto bg-brand-deep-teal py-6 text-on-primary">
-        <div className="mx-auto flex w-full max-w-[1320px] flex-wrap items-center justify-between gap-5 px-4 sm:px-6 lg:px-8">
+      <footer className="mt-auto bg-brand-deep-teal py-section-half text-on-primary">
+        <div className="mx-auto flex w-full max-w-container-page flex-wrap items-center justify-between gap-5 page-gutter">
           <Link
             href="/"
             aria-label="جامعة أسوان"

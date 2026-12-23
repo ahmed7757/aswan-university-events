@@ -60,6 +60,11 @@ module.exports = {
       },
       spacing: {
         13: '3.25rem',
+        section: '3rem',
+        'section-lg': '4rem',
+      },
+      maxWidth: {
+        'container-page': '1320px',
       },
       scale: {
         96: '.96',
