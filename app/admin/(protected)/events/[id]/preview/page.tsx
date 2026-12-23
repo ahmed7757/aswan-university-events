@@ -79,7 +79,7 @@ export default async function EventPreviewPage({
       <div>
         <div className="max-w-4xl mx-auto">
           {/* Event Card - Preview as it appears on public site */}
-          <div className="bg-surface-card rounded-2xl border border-border-default shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden mb-8">
+          <div className="bg-surface-card rounded-2xl border border-border-default shadow-sm hover:shadow-lg transition-shadow duration-200 overflow-hidden mb-8">
             <div className="relative aspect-video w-full overflow-hidden">
               <Image
                 src={event.coverImageUrl}
@@ -162,7 +162,7 @@ export default async function EventPreviewPage({
                     href={event.registrationUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-primary-container hover:bg-brand-primary-hover text-on-primary text-sm font-semibold shadow-sm transition-all duration-150 active:scale-98"
+                    className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-primary-container hover:bg-brand-primary-hover text-on-primary text-sm font-semibold shadow-sm [-webkit-tap-highlight-color:transparent] transition-[background-color,transform] duration-150 ease-out active:scale-96"
                   >
                     <Icon icon={CalendarCheck} size={20} />
                     <span>التسجيل في الفعالية</span>
@@ -173,7 +173,7 @@ export default async function EventPreviewPage({
                     href={event.onlineUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-surface-subtle border border-border-default text-text-secondary hover:bg-primary/10 hover:text-primary hover:border-primary/50 text-sm font-medium transition-all"
+                    className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-surface-subtle border border-border-default text-text-secondary hover:bg-primary/10 hover:text-primary hover:border-primary/50 text-sm font-medium transition-colors duration-150"
                   >
                     <Icon icon={Video} size={20} />
                     <span>انضم للاجتماع</span>
@@ -239,7 +239,7 @@ export default async function EventPreviewPage({
             {(event.status === "DRAFT" || event.status === "REJECTED") && (
               <Link
                 href={`/admin/events/${event.id}/edit`}
-                className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-primary-container hover:bg-brand-primary-hover text-on-primary text-sm font-semibold shadow-sm transition-all duration-150 active:scale-95"
+                className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-primary-container hover:bg-brand-primary-hover text-on-primary text-sm font-semibold shadow-sm [-webkit-tap-highlight-color:transparent] transition-[background-color,transform] duration-150 ease-out active:scale-96"
               >
                 <Icon icon={Pencil} size={20} />
                 <span>تعديل الفعالية</span>
@@ -250,7 +250,7 @@ export default async function EventPreviewPage({
                 href={`/events/${event.slug}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-surface-subtle border border-border-default text-text-secondary hover:bg-primary/10 hover:text-primary hover:border-primary/50 text-sm font-medium transition-all"
+                className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-surface-subtle border border-border-default text-text-secondary hover:bg-primary/10 hover:text-primary hover:border-primary/50 text-sm font-medium transition-colors duration-150"
               >
                 <Icon icon={ExternalLink} size={20} />
                 <span>عرض في الموقع العام</span>

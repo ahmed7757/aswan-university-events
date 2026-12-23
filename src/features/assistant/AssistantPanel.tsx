@@ -93,11 +93,11 @@ export default function AssistantPanel() {
                 onChange={(event) => setInput(event.target.value)}
                 placeholder="اكتب سؤالك هنا..."
                 autoComplete="off"
-                className="h-11 min-w-0 flex-1 rounded-lg border border-border-default bg-surface-page px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                className="h-11 min-w-0 flex-1 rounded-lg border border-border-default bg-surface-page px-3 text-sm focus:border-primary"
               />
               <button
                 type="submit"
-                className="shrink-0 rounded-lg bg-primary-container px-4 font-semibold text-on-primary focus:outline-none focus:ring-2 focus:ring-primary sm:px-5"
+                className="shrink-0 rounded-lg bg-primary-container px-4 font-semibold text-on-primary sm:px-5"
               >
                 إرسال
               </button>
@@ -120,7 +120,7 @@ export default function AssistantPanel() {
                       { text: replyForQuickQuestion(question.key), who: "bot" },
                     ]);
                   }}
-                  className="w-full whitespace-normal rounded-lg border border-border-default px-3 py-2 text-right text-sm leading-6 text-on-surface transition hover:border-primary focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full whitespace-normal rounded-lg border border-border-default px-3 py-2 text-right text-sm leading-6 text-on-surface transition hover:border-primary"
                 >
                   {question.label}
                 </button>

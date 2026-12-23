@@ -129,19 +129,19 @@ export default function PublicChrome({
           >
             <Link
               href="/events"
-              className="hover:text-on-primary focus:outline-none focus:ring-2 focus:ring-on-primary/70"
+              className="hover:text-on-primary"
             >
               الفعاليات
             </Link>
             <Link
               href="/faculties"
-              className="hover:text-on-primary focus:outline-none focus:ring-2 focus:ring-on-primary/70"
+              className="hover:text-on-primary"
             >
               الكليات
             </Link>
             <Link
               href="/admin/login"
-              className="hover:text-on-primary focus:outline-none focus:ring-2 focus:ring-on-primary/70"
+              className="hover:text-on-primary"
             >
               دخول الموظفين
             </Link>
@@ -152,7 +152,7 @@ export default function PublicChrome({
         <Link
           href="/assistant"
           aria-label="افتح المساعد الذكي"
-          className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-4 z-40 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-primary-container px-4 text-sm font-semibold text-on-primary shadow-lg transition hover:bg-brand-primary-hover focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+          className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-4 z-40 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-primary-container px-4 text-sm font-semibold text-on-primary shadow-lg transition hover:bg-brand-primary-hover"
         >
           المساعد
         </Link>
