@@ -96,6 +96,11 @@
     line-height: 1rem;
   }
 
+  .status-badge--approved { background: rgb(var(--color-state-success) / 0.10); color: rgb(var(--color-state-success)); border: 1px solid rgb(var(--color-state-success) / 0.25); }
+  .status-badge--pending { background: rgb(var(--color-state-warning) / 0.10); color: rgb(var(--color-state-warning)); border: 1px solid rgb(var(--color-state-warning) / 0.25); }
+  .status-badge--rejected { background: rgb(var(--color-error-container) / 0.40); color: rgb(var(--color-error)); border: 1px solid rgb(var(--color-error) / 0.25); }
+  .status-badge--draft { background: var(--color-surface-subtle); color: rgb(var(--color-text-secondary)); border: 1px solid var(--color-border-default); }
+
   /* Loading skeletons: a soft shimmer that sweeps in the reading direction
      (right-to-left), matching the shape of the content being loaded. */
   .skeleton {

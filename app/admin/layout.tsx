@@ -67,7 +67,7 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen bg-surface-page">
-      <header className="bg-surface-card shadow-sm drop-shadow-md border-b border-border-default sticky top-0 z-50">
+      <header className="bg-surface-card border-b border-border-default sticky top-0 z-50">
         <div className="mx-auto w-full max-w-container-page page-gutter">
           <div className="flex h-20 items-center justify-between">
             <div className="flex items-center gap-3">
@@ -90,7 +90,7 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
                   alt="شعار جامعة أسوان"
                   width={40}
                   height={40}
-                  className="h-16 w-auto drop-shadow-md object-contain"
+                  className="h-16 w-auto object-contain"
                 />
                 <span className="navbar-brand-title hidden sm:inline">
                   جامعة أسوان{" "}

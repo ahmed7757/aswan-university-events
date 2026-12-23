@@ -65,7 +65,7 @@ export default function PublicChrome({
   };
   return (
     <div dir="rtl" className="flex min-h-screen flex-col bg-surface-page">
-      <header className="sticky top-0 z-50 border-b border-border-default drop-shadow-md bg-surface-card shadow-xs">
+      <header className="sticky top-0 z-50 border-b border-border-default bg-surface-card">
         <div className="mx-auto flex h-20 w-full max-w-container-page items-center justify-between page-gutter">
           <Link href="/" className="flex min-w-0 items-center gap-2 sm:gap-3.5">
             <Image
@@ -73,7 +73,7 @@ export default function PublicChrome({
               alt="شعار جامعة أسوان الرسمي"
               width={56}
               height={56}
-              className="h-16 w-auto drop-shadow-md shrink-0 object-contain"
+              className="h-16 w-auto shrink-0 object-contain"
             />
             <span className="navbar-brand-title">
               جامعة أسوان{" "}

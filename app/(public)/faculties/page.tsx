@@ -67,19 +67,23 @@ async function FacultiesContent({
   );
 
   return (
-    <main dir="rtl" className="min-h-screen bg-surface-page py-section">
-        <div className="mx-auto max-w-container-page page-gutter">
-          <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <h1 className="text-3xl font-bold text-on-surface">كليات الجامعة</h1>
-              <p className="mt-2 text-text-secondary">
+    <main dir="rtl" className="min-h-screen bg-surface-page">
+        <section className="bg-brand-deep-teal py-section">
+          <div className="mx-auto max-w-container-page page-gutter">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <h1 className="text-3xl font-bold text-on-primary">كليات الجامعة</h1>
+                <p className="mt-2 text-on-primary/80">
                 استكشف الفعاليات المنشورة حسب الكلية
               </p>
             </div>
-            <Link href="/events" className="text-primary hover:underline">
-              العودة إلى الفعاليات
-            </Link>
+              <Link href="/events" className="text-on-primary hover:underline">
+                العودة إلى الفعاليات
+              </Link>
+            </div>
           </div>
+        </section>
+        <div className="mx-auto max-w-container-page page-gutter py-section">
           <form method="get" className="mb-8 flex gap-2">
             <input
               name="q"
@@ -107,9 +111,9 @@ async function FacultiesContent({
                 <Link
                   key={faculty.slug}
                   href={facultyEventsHref(faculty.slug)}
-                  className="group rounded-xl border border-border-default bg-surface-card p-6 shadow-sm transition hover:border-primary/40"
+                  className="group rounded-xl border border-border-default bg-surface-card p-6 transition hover:border-primary/40 hover:shadow-md"
                 >
-                  <Icon icon={facultyIcon(faculty.slug)} size={36} className="mb-5 text-primary" />
+                  <span className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-lg bg-surface-subtle text-primary"><Icon icon={facultyIcon(faculty.slug)} size={36} /></span>
                   <h2 className="text-lg font-bold text-on-surface group-hover:text-primary">
                     {faculty.name}
                   </h2>

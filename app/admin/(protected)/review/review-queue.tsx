@@ -121,7 +121,7 @@ export default function ReviewQueue({
                           type="button"
                           disabled={pendingId !== null}
                           onClick={() => void decide(event, "approve")}
-                          className="rounded-lg bg-state-success px-3 py-1.5 text-sm text-on-state-success disabled:opacity-60"
+                          className="rounded-lg bg-primary-container px-3 py-1.5 text-sm text-on-primary hover:bg-brand-primary-hover disabled:opacity-60"
                         >
                           {pendingId === event.id
                             ? "جارٍ التنفيذ..."

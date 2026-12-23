@@ -102,7 +102,7 @@ export function DashboardSkeleton() {
       <PageHeadingSkeleton />
       <div aria-hidden="true" className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {Array.from({ length: 4 }, (_, index) => (
-          <div key={index} className="rounded-xl border border-border-default bg-surface-card p-6 shadow-sm">
+          <div key={index} className="rounded-xl border border-border-default bg-surface-card p-6">
             <div className="flex items-start gap-3">
               <Skeleton className="h-10 w-10 shrink-0 rounded-lg" />
               <div className="flex-1 space-y-3 pt-1">
@@ -173,7 +173,7 @@ export function EventDetailSkeleton() {
         <Skeleton className="h-4 w-20 rounded" />
         <Skeleton className="h-4 w-48 max-w-[50vw] rounded" />
       </div>
-      <article className="overflow-hidden rounded-2xl border border-border-default bg-surface-card shadow-sm">
+      <article className="overflow-hidden rounded-2xl border border-border-default bg-surface-card">
         <Skeleton className="aspect-video w-full rounded-none" />
         <div aria-hidden="true" className="space-y-5 p-6 sm:p-8">
           <div className="flex gap-2">
@@ -237,27 +237,29 @@ export function HomePageSkeleton() {
   return (
     <main dir="rtl" aria-busy="true" className="min-w-0 bg-surface-page">
       <LoadingStatus label="جارٍ تحميل الصفحة الرئيسية…" />
-      <section aria-hidden="true" className="border-b border-border-subtle bg-gradient-to-b from-home-hero-start/70 via-home-hero-mid/40 to-surface-page py-section lg:py-section-lg">
+      <section aria-hidden="true" className="bg-brand-deep-teal py-section lg:py-section-lg">
         <div className="mx-auto w-full max-w-container-page page-gutter">
           <div className="max-w-3xl space-y-4">
             <Skeleton className="h-12 w-80 max-w-full rounded-xl" />
             <Skeleton className="h-5 w-full max-w-xl rounded" />
           </div>
-          <div className="mt-8 flex flex-col gap-3 rounded-2xl border border-border-default bg-surface-card p-4 shadow-sm sm:flex-row">
+          <div className="mt-8 flex flex-col gap-3 rounded-2xl border border-border-default bg-surface-card p-4 sm:flex-row">
             <Skeleton className="h-12 flex-1 rounded-lg" />
             <Skeleton className="h-12 w-full rounded-lg sm:w-28" />
             <Skeleton className="h-12 w-full rounded-lg sm:w-32" />
           </div>
         </div>
       </section>
-      <section aria-hidden="true" className="border-b border-border-default bg-surface-card py-section-half">
-        <div className="mx-auto grid w-full max-w-container-page grid-cols-3 gap-4 page-gutter">
+      <section aria-hidden="true" className="py-10">
+        <div className="mx-auto w-full max-w-container-page page-gutter">
+          <div className="grid grid-cols-3 divide-x divide-border-subtle rounded-xl border border-border-default bg-surface-card px-6 py-5 rtl:divide-x-reverse">
           {Array.from({ length: 3 }, (_, index) => (
             <div key={index} className="space-y-2">
               <Skeleton className="h-4 w-24 max-w-full rounded" />
               <Skeleton className="h-8 w-16 rounded" />
             </div>
           ))}
+          </div>
         </div>
       </section>
       <section className="mx-auto w-full max-w-container-page page-gutter py-section">
@@ -277,16 +279,20 @@ export function HomePageSkeleton() {
 /** Public listing skeleton: heading, filter panel, event cards. */
 export function EventsListingSkeleton() {
   return (
-    <main dir="rtl" aria-busy="true" className="py-section">
+    <main dir="rtl" aria-busy="true">
       <LoadingStatus label="جارٍ تحميل الفعاليات…" />
-      <div className="mx-auto max-w-container-page page-gutter">
-        <div aria-hidden="true" className="mb-8 flex flex-col items-center justify-between gap-4 sm:flex-row">
+      <section aria-hidden="true" className="bg-brand-deep-teal py-section">
+        <div className="mx-auto max-w-container-page page-gutter">
+          <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
           <div>
             <Skeleton className="h-9 w-48 rounded-lg" />
             <Skeleton className="h-5 w-72 max-w-[80vw] rounded" />
           </div>
-          <Skeleton className="h-9 w-24 rounded-lg" />
+            <Skeleton className="h-9 w-24 rounded-lg" />
+          </div>
         </div>
+      </section>
+      <div className="mx-auto max-w-container-page page-gutter py-section">
         <div aria-hidden="true" className="mb-6 rounded-2xl border border-border-default bg-surface-card p-5">
           <Skeleton className="mb-4 h-10 w-full rounded-lg" />
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
@@ -309,13 +315,17 @@ export function EventsListingSkeleton() {
 /** Faculties directory skeleton: heading, search, faculty cards. */
 export function FacultiesSkeleton() {
   return (
-    <main dir="rtl" aria-busy="true" className="min-h-screen bg-surface-page py-section">
+    <main dir="rtl" aria-busy="true" className="min-h-screen bg-surface-page">
       <LoadingStatus label="جارٍ تحميل الكليات…" />
-      <div className="mx-auto max-w-container-page page-gutter">
-        <div aria-hidden="true" className="mb-8 space-y-3">
+      <section aria-hidden="true" className="bg-brand-deep-teal py-section">
+        <div className="mx-auto max-w-container-page page-gutter">
+          <div className="space-y-3">
           <Skeleton className="h-9 w-56 rounded-lg" />
-          <Skeleton className="h-4 w-72 max-w-[80vw] rounded" />
+            <Skeleton className="h-4 w-72 max-w-[80vw] rounded" />
+          </div>
         </div>
+      </section>
+      <div className="mx-auto max-w-container-page page-gutter py-section">
         <Skeleton className="mb-8 h-11 w-full max-w-xl rounded-lg" />
         <div aria-hidden="true" className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 9 }, (_, index) => (

@@ -58,7 +58,7 @@ export default function AssistantPanel() {
           </div>
         </div>
         <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
-          <section className="min-w-0 rounded-2xl border border-border-default bg-surface-card p-4 shadow-sm">
+          <section className="min-w-0 rounded-2xl border border-border-default bg-surface-card p-4">
             <div className="mb-4 rounded-lg bg-brand-deep-teal p-5 text-on-primary">
               <h2 className="text-xl font-bold text-on-primary">
                 أهلًا بك! كيف يمكنني مساعدتك؟

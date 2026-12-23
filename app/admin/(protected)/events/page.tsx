@@ -120,7 +120,7 @@ export default function AdminEventsPage() {
                       <td className="p-4 text-start">{event.faculty?.name || "—"}</td>
                       <td className="p-4 text-start">{event.category?.name || "—"}</td>
                       <td className="px-4 py-4 text-center">
-                        <span className={`rounded-full px-3 py-1 text-sm ${getEventStatusLabel(event.status).className}`}>
+                        <span className={`status-badge ${getEventStatusLabel(event.status).className}`}>
                           {getEventStatusLabel(event.status).label}
                         </span>
                       </td>

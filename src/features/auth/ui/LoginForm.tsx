@@ -98,7 +98,7 @@ export default function LoginForm({ className }: LoginFormProps) {
           <button
             type="submit"
             disabled={isLoading || !credentials.email || !credentials.password}
-            className="w-full bg-primary-container text-on-primary py-3 px-4 rounded-lg hover:bg-brand-primary-hover disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="w-full bg-primary-container text-on-primary py-3 px-4 rounded-lg hover:bg-brand-primary-hover disabled:bg-surface-subtle disabled:text-text-secondary disabled:cursor-not-allowed transition-colors"
           >
             {isLoading ? (
               <span className="flex items-center justify-center">
