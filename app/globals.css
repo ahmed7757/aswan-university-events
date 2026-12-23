@@ -3,55 +3,30 @@
 @tailwind utilities;
 
 :root {
-  --color-surface: #f0fbff;
-  --color-surface-page: #FAF9F6;
+  --color-surface-page: #F7F3E8;
   --color-surface-card: #FFFFFF;
-  --color-surface-subtle: #F1F4F2;
-  --color-surface-dim: #ccdde2;
-  --color-surface-bright: #f0fbff;
-  --color-surface-container-lowest: #ffffff;
-  --color-surface-container-low: #e6f7fc;
-  --color-surface-container: #e0f1f6;
-  --color-surface-container-high: #daebf0;
-  --color-surface-container-highest: #d5e5ea;
-  --color-surface-variant: #d5e5ea;
-  --color-on-surface: #0f1e22;
-  --color-on-surface-variant: #3e4949;
-  --color-inverse-surface: #243337;
-  --color-inverse-on-surface: #e3f4f9;
+  --color-surface-subtle: #E9ECDF;
+  --color-on-surface: #173D32;
+  --color-on-surface-variant: #39584D;
   --color-scrim: 0 0 0;
   --color-on-scrim: #ffffff;
-  --color-primary: 0 100 103;
-  --color-primary-container: #087f82;
-  --color-brand-primary-hover: #066D70;
-  --color-brand-deep-teal: #07565B;
+  --color-primary: 8 122 85;
+  --color-primary-container: #087A55;
+  --color-brand-primary-hover: #064B3A;
+  --color-brand-deep-teal: #173D32;
   --color-on-primary: 255 255 255;
-  --color-on-primary-container: #e0ffff;
-  --color-secondary: #26638c;
-  --color-secondary-container: #98cffd;
-  --color-on-secondary: #ffffff;
-  --color-on-secondary-container: #185981;
-  --color-tertiary: #765300;
-  --color-tertiary-container: #956a00;
-  --color-on-tertiary: #ffffff;
-  --color-on-tertiary-container: #fff7f0;
   --color-error: 186 26 26;
-  --color-on-error: #ffffff;
   --color-error-container: 255 218 214;
-  --color-on-error-container: #93000a;
-  --color-outline: #6e7979;
-  --color-outline-variant: #bdc9c9;
-  --color-surface-tint: #00696c;
-  --color-text-secondary: 101 116 119;
-  --color-text-primary: #253438;
-  --color-border-default: #E1E8E5;
-  --color-border-subtle: #EEF2F0;
-  --color-state-success: 36 122 85;
+  --color-text-secondary: 90 116 105;
+  --color-text-primary: #173D32;
+  --color-border-default: #D6E2D3;
+  --color-border-subtle: #E4E9DC;
+  --color-state-success: 8 122 85;
   --color-on-state-success: #ffffff;
-  --color-state-warning: 154 100 0;
-  --color-state-error: #B42318;
-  --color-home-hero-start: 234 244 247;
-  --color-home-hero-mid: 243 249 249;
+  --color-state-warning: 140 90 15;
+  --color-home-hero-start: 223 231 217;
+  --color-home-hero-mid: 237 238 226;
+  --color-skeleton-sheen: 255 255 255;
 }
 
 /* Custom base styles */
@@ -116,7 +91,7 @@
     background: linear-gradient(
       90deg,
       transparent,
-      rgba(255, 255, 255, 0.65),
+      rgb(var(--color-skeleton-sheen) / 0.65),
       transparent
     );
     animation: skeleton-shimmer 1.6s ease-in-out infinite;
