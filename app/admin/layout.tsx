@@ -318,7 +318,7 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
       </header>
 
       <main id="main-content" tabIndex={-1} className="max-w-container-page mx-auto page-gutter py-section outline-none">
-        <PageTransition>{children}</PageTransition>
+        <Suspense fallback={children}><PageTransition>{children}</PageTransition></Suspense>
       </main>
     </div>
   );
