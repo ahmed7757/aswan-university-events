@@ -50,7 +50,7 @@ export default function AssistantPanel() {
   }
 
   return (
-    <main dir="rtl" className="bg-surface-page py-section">
+    <main dir="rtl" className="bg-surface-page py-section [overflow-anchor:none]">
       <div className="mx-auto min-w-0 max-w-5xl page-gutter">
         <div className="mb-8 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
           <div>
@@ -75,7 +75,7 @@ export default function AssistantPanel() {
             </div>
             <div
               ref={logRef}
-              className="h-[14rem] max-h-[50dvh] min-h-0 shrink-0 space-y-3 overflow-y-auto p-2 sm:h-[20rem] sm:max-h-[28rem]"
+              className="h-[14rem] max-h-[50dvh] min-h-0 shrink-0 space-y-3 overflow-y-auto overscroll-contain p-2 [overflow-anchor:none] sm:h-[20rem] sm:max-h-[28rem]"
               role="log"
               aria-label="سجل المحادثة"
             >
