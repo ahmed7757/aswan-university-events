@@ -140,7 +140,7 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
               <Link
                 href="/"
                 className="flex items-center gap-2 text-primary font-bold text-lg"
-                aria-label="جامعة أسوان - الموقع العام"
+                aria-label="جامعة أسوان | بوابة خدمة المجتمع"
               >
                 <Image
                   src="/aswan%20header%20logo.png"

@@ -275,7 +275,7 @@ export function HomePageSkeleton() {
   return (
     <main dir="rtl" aria-busy="true" className="min-w-0 bg-surface-page">
       <LoadingStatus label="جارٍ تحميل الصفحة الرئيسية…" />
-      <section aria-hidden="true" className="bg-brand-deep-teal py-section lg:py-section-lg">
+      <section aria-hidden="true" className="min-h-[29.75rem] bg-brand-deep-teal py-section sm:min-h-[21.5rem] lg:min-h-[21.375rem] lg:py-section-lg">
         <div className="mx-auto w-full max-w-container-page page-gutter">
           <div className="max-w-3xl space-y-4">
             <Skeleton className="h-[4.75rem] w-80 max-w-full rounded-xl sm:h-11 lg:h-[3.625rem]" />
