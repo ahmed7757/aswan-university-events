@@ -1,5 +1,6 @@
 "use client";
 
+import { buttonClassName } from "@/features/ui/Button";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -85,7 +86,7 @@ export function DashboardEventsTable() {
         <Link
           href={`/admin/events/${event.id}/edit`}
           aria-label={`تعديل الفعالية ${event.title}`}
-          className="inline-flex min-h-11 items-center gap-1 px-3 py-1.5 rounded-lg bg-primary-container text-on-primary text-sm font-medium transition-colors hover:bg-brand-primary-hover"
+          className={buttonClassName({ size: "sm", className: "gap-1 font-medium" })}
         >
           <Icon icon={Pencil} size={16} />
           تعديل
@@ -126,7 +127,7 @@ export function DashboardEventsTable() {
               label="جارٍ تحميل الفعاليات…"
             /></div>
           ) : events.length === 0 ? (
-            <EmptyState icon={CalendarDays} message="لا توجد فعاليات لعرضها" action={<Link href="/admin/events/create" className="inline-flex min-h-11 items-center justify-center rounded-lg bg-primary-container px-4 py-2 font-semibold text-on-primary hover:bg-brand-primary-hover">إنشاء حدث جديد</Link>} />
+            <EmptyState icon={CalendarDays} message="لا توجد فعاليات لعرضها" action={<Link href="/admin/events/create" className={buttonClassName()}>إنشاء حدث جديد</Link>} />
           ) : (
           <>
           <ul className="divide-y divide-border-default md:hidden">

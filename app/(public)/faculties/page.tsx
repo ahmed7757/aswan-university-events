@@ -10,6 +10,11 @@ import {
   publishedCountForFaculty,
 } from "@/features/faculties/presentation";
 import Icon from '@/features/ui/Icon'
+import { Button, ButtonLink } from "@/features/ui/Button"
+import { Input } from "@/features/ui/Input"
+import { Card } from "@/features/ui/Card"
+import { EmptyState, ErrorState } from "@/features/ui/EmptyState"
+import { Landmark } from "lucide-react"
 import { logger } from '@/lib/logger'
 import { FacultiesSkeleton } from "@/features/loading/ui/skeletons";
 import type { Metadata } from "next";
@@ -56,9 +61,13 @@ async function FacultiesContent({
 
   if (!data) {
     return (
-      <main dir="rtl" className="p-8 text-center text-error" role="alert">
-        <p>تعذر تحميل دليل الكليات. يرجى المحاولة مرة أخرى.</p>
-        <Link href="/" className="mt-3 inline-flex min-h-11 items-center px-2 text-primary underline">العودة إلى الرئيسية</Link>
+      <main dir="rtl" className="mx-auto max-w-container-page page-gutter py-section">
+        <Card>
+          <ErrorState
+            message="تعذر تحميل دليل الكليات. يرجى المحاولة مرة أخرى."
+            action={<ButtonLink href="/faculties" variant="secondary">المحاولة مرة أخرى</ButtonLink>}
+          />
+        </Card>
       </main>
     );
   }
@@ -88,27 +97,17 @@ async function FacultiesContent({
         <div className="mx-auto max-w-container-page page-gutter py-section">
           <form method="get" className="mb-8 flex gap-2">
             <label htmlFor="faculties-search" className="sr-only">ابحث باسم الكلية</label>
-            <input
-              id="faculties-search"
-              name="q"
-              defaultValue={query}
-              placeholder="ابحث باسم الكلية"
-              className="h-11 min-w-0 flex-1 rounded-lg border border-border-default bg-surface-card px-4"
-            />
-            <button
-              type="submit"
-              className="min-h-11 shrink-0 rounded-lg bg-primary-container px-5 font-semibold text-on-primary"
-            >
-              بحث
-            </button>
+            <Input id="faculties-search" name="q" defaultValue={query} placeholder="ابحث باسم الكلية" className="min-w-0 flex-1 bg-surface-card" />
+            <Button type="submit" className="shrink-0 px-5">بحث</Button>
           </form>
           {visibleFaculties.length === 0 ? (
-            <div className="rounded-xl border border-border-default bg-surface-card p-12 text-center text-text-secondary">
-              <p>لم نعثر على كلية بهذا الاسم.</p>
-              <Link href="/faculties" className="mt-3 inline-block text-primary underline">
-                عرض جميع الكليات
-              </Link>
-            </div>
+            <Card>
+              <EmptyState
+                icon={Landmark}
+                message="لم نعثر على كلية بهذا الاسم."
+                action={<ButtonLink href="/faculties" variant="secondary">عرض جميع الكليات</ButtonLink>}
+              />
+            </Card>
           ) : (
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {visibleFaculties.map((faculty) => (

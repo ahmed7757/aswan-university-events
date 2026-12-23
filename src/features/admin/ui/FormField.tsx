@@ -1,7 +1,3 @@
-import type { ReactNode, SelectHTMLAttributes } from "react";
-import { ChevronDown } from "lucide-react";
-import Icon from "@/features/ui/Icon";
-
 /** Accessible required marker: visual star plus sr-only text (P1-5). */
 export function RequiredMark() {
   return (
@@ -32,23 +28,7 @@ export function FieldError({
 }
 
 /**
- * Admin select with a drawn chevron (P2-15). The select keeps
- * appearance-none + pe-8; the chevron sits at the inline-end (left in RTL),
- * is pointer-events-none, and never takes focus.
+ * The P2-15 chevron select is now the shared Select primitive (P2-14);
+ * kept as an alias so existing imports keep working.
  */
-export function SelectWithChevron({
-  children,
-  ...props
-}: SelectHTMLAttributes<HTMLSelectElement> & { children: ReactNode }) {
-  return (
-    <div className="relative">
-      <select {...props}>{children}</select>
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 text-text-secondary"
-      >
-        <Icon icon={ChevronDown} size={16} />
-      </span>
-    </div>
-  );
-}
+export { Select as SelectWithChevron } from "@/features/ui/Input";

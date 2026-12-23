@@ -1,3 +1,4 @@
+import { buttonClassName } from "@/features/ui/Button";
 import { requireActor } from "@/server/auth/actor";
 import { prisma } from "@/lib/prisma";
 import { getStaffDirectory } from "@/server/users/staff-directory";
@@ -28,7 +29,7 @@ export default async function UsersPage() {
       return (
         <div dir="rtl" className="rounded-2xl border border-border-default bg-surface-card p-8 text-center">
           <p className="text-on-surface">هذه الصفحة متاحة لمدير المنصة فقط.</p>
-          <Link href="/admin/events" className="mt-4 inline-flex min-h-11 items-center rounded-lg bg-primary-container px-4 py-2 font-semibold text-on-primary">العودة إلى الفعاليات</Link>
+          <Link href="/admin/events" className={buttonClassName({ className: "mt-4" })}>العودة إلى الفعاليات</Link>
         </div>
       );
     }

@@ -41,10 +41,13 @@ export function DataTableSkeleton({
   columns,
   rows = 6,
   label = "جارٍ تحميل البيانات…",
+  thumbnail = true,
 }: {
   columns: string[];
   rows?: number;
   label?: string;
+  /** Only surfaces whose rows carry a cover thumbnail draw one (P2-11). */
+  thumbnail?: boolean;
 }) {
   return (
     <div aria-busy="true">
@@ -52,7 +55,7 @@ export function DataTableSkeleton({
       <ul aria-hidden="true" className="divide-y divide-border-default md:hidden">
         {Array.from({ length: rows }, (_, row) => (
           <li key={row} className="flex gap-3 p-4">
-            <Skeleton className="h-10 w-16 shrink-0 rounded-lg" />
+            {thumbnail && <Skeleton className="h-10 w-16 shrink-0 rounded-lg" />}
             <div className="min-w-0 flex-1 space-y-2">
               <Skeleton className="h-4 w-4/5 rounded" />
               <Skeleton className="h-3.5 w-1/2 rounded" />
@@ -80,7 +83,7 @@ export function DataTableSkeleton({
                     <Skeleton
                       className={cn(
                         "h-4 rounded",
-                        columnIndex === 0 && "h-11 w-16 rounded-lg",
+                        columnIndex === 0 && thumbnail && "h-11 w-16 rounded-lg",
                         columnIndex === 1 && "w-4/5",
                         columnIndex > 1 && (row % 2 === 0 ? "w-3/5" : "w-2/5"),
                       )}
@@ -137,40 +140,63 @@ export function DashboardSkeleton() {
 export function AdminTablePageSkeleton({
   columns = ADMIN_EVENT_TABLE_COLUMNS,
   rows = 6,
+  thumbnail = true,
 }: {
   columns?: string[];
   rows?: number;
+  thumbnail?: boolean;
 }) {
   return (
     <div dir="rtl" aria-busy="true">
       <LoadingStatus />
       <PageHeadingSkeleton />
       <section className="overflow-hidden rounded-2xl border border-border-default bg-surface-card shadow-sm">
-        <DataTableSkeleton columns={columns} rows={rows} />
+        <DataTableSkeleton columns={columns} rows={rows} thumbnail={thumbnail} />
       </section>
     </div>
   );
 }
 
-/** Event form skeleton (create / edit). */
+/** Event form skeleton (create / edit): ~12 fields, cover below (P2-11). */
 export function EventFormSkeleton() {
+  const field = (tall = false) => (
+    <div className="space-y-2">
+      <Skeleton className="h-4 w-32 rounded" />
+      <Skeleton className={cn("w-full rounded-lg", tall ? "h-28" : "h-11")} />
+    </div>
+  );
   return (
     <div dir="rtl" aria-busy="true" className="mx-auto max-w-3xl">
       <LoadingStatus label="جارٍ تحميل نموذج الفعالية…" />
       <PageHeadingSkeleton action={false} />
-      <div aria-hidden="true" className="space-y-6 rounded-2xl border border-border-default bg-surface-card p-6 shadow-sm">
-        <Skeleton className="aspect-video w-full rounded-xl" />
-        {Array.from({ length: 5 }, (_, index) => (
-          <div key={index} className="space-y-2">
-            <Skeleton className="h-4 w-32 rounded" />
-            <Skeleton className={cn("w-full rounded-lg", index === 2 ? "h-28" : "h-10")} />
-          </div>
-        ))}
+      <div aria-hidden="true" className="space-y-6 rounded-2xl border border-border-default bg-surface-card p-4 shadow-sm sm:p-6">
+        {field()}
+        {field(true)}
+        {field(true)}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Skeleton className="h-10 rounded-lg" />
-          <Skeleton className="h-10 rounded-lg" />
+          {field()}
+          {field()}
         </div>
-        <Skeleton className="h-11 w-40 rounded-lg" />
+        {field()}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {field()}
+          {field()}
+          {field()}
+          {field()}
+        </div>
+        {field()}
+        <div className="space-y-2">
+          <Skeleton className="h-4 w-32 rounded" />
+          <Skeleton className="h-40 w-full rounded-xl sm:w-64" />
+        </div>
+        <div className="space-y-2">
+          <Skeleton className="h-4 w-20 rounded" />
+          <Skeleton className="h-11 w-48 rounded-lg" />
+        </div>
+        <div className="flex flex-col-reverse gap-3 border-t border-border-default pt-6 sm:flex-row sm:justify-end">
+          <Skeleton className="h-11 w-full rounded-lg sm:w-28" />
+          <Skeleton className="h-11 w-full rounded-lg sm:w-44" />
+        </div>
       </div>
     </div>
   );
@@ -266,9 +292,12 @@ export function HomePageSkeleton() {
         <div className="mx-auto w-full max-w-container-page page-gutter">
           <div className="grid grid-cols-3 rounded-xl border border-border-default bg-surface-card px-3 py-5 sm:px-6">
           {Array.from({ length: 3 }, (_, index) => (
-            <div key={index} className={`flex min-w-0 flex-col space-y-2 px-3 sm:px-6${index ? " border-s border-border-subtle" : ""}`}>
-              <Skeleton className="h-4 w-24 max-w-full rounded" />
-              <Skeleton className="h-8 w-16 max-w-full rounded" />
+            <div key={index} className={`flex min-w-0 flex-col px-3 sm:px-6${index ? " border-s border-border-subtle" : ""}`}>
+              <div className="min-h-8 space-y-1 sm:min-h-5">
+                <Skeleton className="h-3.5 w-24 max-w-full rounded" />
+                <Skeleton className="h-3.5 w-16 max-w-full rounded sm:hidden" />
+              </div>
+              <Skeleton className="mt-auto h-8 w-16 max-w-full rounded" />
             </div>
           ))}
           </div>
@@ -283,6 +312,34 @@ export function HomePageSkeleton() {
           <Skeleton className="hidden h-10 w-28 rounded-lg sm:block" />
         </div>
         <EventsGridSkeleton count={6} />
+      </section>
+      <section aria-hidden="true" className="mx-auto w-full max-w-container-page page-gutter py-section">
+        <div className="mb-6 flex items-end justify-between gap-4">
+          <div className="space-y-3">
+            <Skeleton className="h-8 w-48 max-w-[70vw] rounded-lg" />
+            <Skeleton className="h-4 w-64 max-w-[80vw] rounded" />
+          </div>
+          <Skeleton className="hidden h-10 w-32 rounded-lg sm:block" />
+        </div>
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+          {Array.from({ length: 6 }, (_, index) => (
+            <div key={index} className="flex items-start gap-3 rounded-xl border border-border-default bg-surface-card p-4">
+              <Skeleton className="h-5 min-w-0 flex-1 rounded" />
+              <Skeleton className="h-8 w-8 shrink-0 rounded-lg" />
+            </div>
+          ))}
+        </div>
+      </section>
+      <section aria-hidden="true" className="mx-auto w-full max-w-container-page page-gutter py-section">
+        <div className="mb-6 space-y-3">
+          <Skeleton className="h-8 w-56 max-w-[70vw] rounded-lg" />
+          <Skeleton className="h-4 w-72 max-w-[80vw] rounded" />
+        </div>
+        <div className="space-y-4 rounded-xl border border-border-default bg-surface-card p-5">
+          {Array.from({ length: 4 }, (_, index) => (
+            <Skeleton key={index} className="h-6 w-full rounded" />
+          ))}
+        </div>
       </section>
     </main>
   );
@@ -302,13 +359,13 @@ export function EventsListingSkeleton() {
         </div>
       </section>
       <div className="mx-auto max-w-container-page page-gutter py-section">
-        <div aria-hidden="true" className="mb-6 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2 rounded-2xl border border-border-default bg-surface-card p-5">
+        <div aria-hidden="true" className="mb-6 grid grid-cols-1 gap-3 rounded-2xl border border-border-default bg-surface-card p-5">
           <div className="min-w-0 space-y-2">
             <Skeleton className="h-5 w-16 rounded" />
             <Skeleton className="h-11 w-full rounded-lg" />
           </div>
           <Skeleton className="h-11 w-28 rounded-lg md:hidden" />
-          <div className="col-span-2 mt-4 hidden grid-cols-2 gap-4 md:grid lg:grid-cols-4">
+          <div className="mt-4 hidden grid-cols-2 gap-4 md:grid lg:grid-cols-4">
             {Array.from({ length: 4 }, (_, index) => (
               <div key={index} className="space-y-2">
                 <Skeleton className="h-5 w-20 rounded" />
@@ -362,8 +419,106 @@ export function FacultiesSkeleton() {
   );
 }
 
+/** Admin preview skeleton: header row, shared article, extras, actions. */
+export function EventPreviewSkeleton() {
+  return (
+    <div dir="rtl" aria-busy="true">
+      <LoadingStatus label="جارٍ تحميل معاينة الفعالية…" />
+      <div aria-hidden="true" className="mb-8 flex flex-wrap items-center justify-between gap-4">
+        <Skeleton className="h-9 w-64 max-w-[70vw] rounded-lg" />
+        <Skeleton className="h-11 w-36 rounded-lg" />
+      </div>
+      <div className="mx-auto max-w-4xl">
+        <article className="overflow-hidden rounded-2xl border border-border-default bg-surface-card">
+          <Skeleton className="aspect-video w-full rounded-none" />
+          <div aria-hidden="true" className="space-y-5 p-6 sm:p-8">
+            <div className="flex gap-2">
+              <Skeleton className="h-11 w-28 rounded-lg" />
+              <Skeleton className="h-11 w-24 rounded-lg" />
+            </div>
+            <Skeleton className="h-9 w-2/3 rounded-lg" />
+            <Skeleton className="h-5 w-1/2 rounded" />
+            <div className="grid grid-cols-1 gap-4 border-y border-border-subtle py-5 sm:grid-cols-2">
+              {Array.from({ length: 4 }, (_, index) => (
+                <div key={index} className="space-y-2">
+                  <Skeleton className="h-3 w-20 rounded" />
+                  <Skeleton className="h-5 w-40 max-w-full rounded" />
+                </div>
+              ))}
+            </div>
+            <div className="space-y-3">
+              <Skeleton className="h-4 w-full rounded" />
+              <Skeleton className="h-4 w-11/12 rounded" />
+              <Skeleton className="h-4 w-3/5 rounded" />
+            </div>
+          </div>
+        </article>
+        <div aria-hidden="true" className="mt-8 space-y-4 rounded-2xl border border-border-default bg-surface-card p-6 sm:p-8">
+          <Skeleton className="h-6 w-40 rounded" />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {Array.from({ length: 4 }, (_, index) => (
+              <div key={index} className="space-y-2">
+                <Skeleton className="h-3 w-20 rounded" />
+                <Skeleton className="h-5 w-28 max-w-full rounded" />
+              </div>
+            ))}
+          </div>
+        </div>
+        <div aria-hidden="true" className="mt-8 flex flex-col gap-4 sm:flex-row">
+          <Skeleton className="h-12 flex-1 rounded-lg" />
+          <Skeleton className="h-12 flex-1 rounded-lg" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Assistant skeleton: heading, welcome block, log, input, quick sidebar. */
+export function AssistantSkeleton() {
+  return (
+    <main dir="rtl" aria-busy="true" className="bg-surface-page py-section">
+      <LoadingStatus label="جارٍ تحميل المساعد الذكي…" />
+      <div className="mx-auto min-w-0 max-w-5xl page-gutter">
+        <div aria-hidden="true" className="mb-8 space-y-3">
+          <Skeleton className="h-9 w-64 max-w-[80vw] rounded-lg" />
+          <Skeleton className="h-4 w-96 max-w-full rounded" />
+        </div>
+        <div className="grid min-w-0 grid-cols-1 items-stretch gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
+          <section aria-hidden="true" className="flex min-w-0 flex-col rounded-2xl border border-border-default bg-surface-card p-4">
+            <div className="mb-4 space-y-3 rounded-lg bg-brand-deep-teal p-5">
+              <Skeleton className="h-6 w-2/3 rounded" />
+              <Skeleton className="h-4 w-full rounded" />
+              <Skeleton className="h-4 w-4/5 rounded" />
+            </div>
+            <div className="h-[14rem] max-h-[50dvh] space-y-3 p-2 sm:h-[20rem] sm:max-h-[28rem]">
+              <Skeleton className="h-16 w-3/4 rounded-xl" />
+            </div>
+            <div className="mt-4 flex gap-2">
+              <Skeleton className="h-11 min-w-0 flex-1 rounded-lg" />
+              <Skeleton className="h-11 w-20 shrink-0 rounded-lg" />
+            </div>
+          </section>
+          <aside aria-hidden="true" className="h-full min-w-0 rounded-2xl border border-border-default bg-surface-card p-4">
+            <Skeleton className="h-5 w-28 rounded" />
+            <Skeleton className="mt-2 h-3 w-40 max-w-full rounded" />
+            <div className="mt-4 space-y-2">
+              {Array.from({ length: 5 }, (_, index) => (
+                <Skeleton key={index} className="h-11 w-full rounded-lg" />
+              ))}
+            </div>
+          </aside>
+        </div>
+      </div>
+    </main>
+  );
+}
+
 /** Full admin shell skeleton, shown while the session is being checked. */
-export function AdminShellSkeleton() {
+export function AdminShellSkeleton({
+  variant = "table",
+}: {
+  variant?: "dashboard" | "table" | "form" | "preview";
+} = {}) {
   return (
     <div dir="rtl" aria-busy="true" className="min-h-screen bg-surface-page">
       <LoadingStatus label="جارٍ تحميل لوحة الإدارة…" />
@@ -383,7 +538,15 @@ export function AdminShellSkeleton() {
         </div>
       </header>
       <main className="mx-auto max-w-container-page page-gutter py-section">
-        <DashboardSkeleton />
+        {variant === "dashboard" ? (
+          <DashboardSkeleton />
+        ) : variant === "form" ? (
+          <EventFormSkeleton />
+        ) : variant === "preview" ? (
+          <EventPreviewSkeleton />
+        ) : (
+          <AdminTablePageSkeleton />
+        )}
       </main>
     </div>
   );

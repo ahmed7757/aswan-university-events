@@ -1,5 +1,8 @@
 "use client"
 
+import { buttonClassName } from "@/features/ui/Button";
+import { Input } from "@/features/ui/Input";
+import { Card } from "@/features/ui/Card";
 import { Spinner } from "@/features/ui/EmptyState"
 import { useState } from 'react'
 import { signIn } from 'next-auth/react'
@@ -59,7 +62,7 @@ export default function LoginForm({ className }: LoginFormProps) {
 
   return (
     <div className={cn('max-w-md mx-auto', className)}>
-      <div className="bg-surface-card border border-border-default rounded-2xl shadow-sm p-6 sm:p-8">
+      <Card panel className="p-6 shadow-sm sm:p-8">
         <div className="text-center mb-8">
           <h2 className="text-headline-md font-bold text-on-surface text-balance">تسجيل الدخول للوحة التحكم</h2>
           <p className="text-text-secondary mt-2">الرجاء تسجيل الدخول للوصول إلى لوحة إدارة الفعاليات</p>
@@ -76,7 +79,7 @@ export default function LoginForm({ className }: LoginFormProps) {
             <label htmlFor="email" className="block text-sm font-medium text-on-surface mb-2">
               البريد الإلكتروني <span aria-hidden="true" className="text-error">*</span><span className="sr-only">(مطلوب)</span>
             </label>
-            <input
+            <Input
               id="email"
               name="email"
               type="email"
@@ -88,7 +91,7 @@ export default function LoginForm({ className }: LoginFormProps) {
               aria-describedby={fieldErrors.email ? 'email-error' : error ? 'login-error' : undefined}
               value={credentials.email}
               onChange={handleChange}
-              className="min-h-11 w-full px-4 py-2 border border-border-default rounded-lg bg-surface-page text-on-surface focus:border-primary"
+              invalid={Boolean(fieldErrors.email)}
               placeholder="admin@aswan-university.edu"
               disabled={isLoading}
             />
@@ -99,7 +102,7 @@ export default function LoginForm({ className }: LoginFormProps) {
             <label htmlFor="password" className="block text-sm font-medium text-on-surface mb-2">
               كلمة المرور <span aria-hidden="true" className="text-error">*</span><span className="sr-only">(مطلوب)</span>
             </label>
-            <input
+            <Input
               id="password"
               name="password"
               type="password"
@@ -110,7 +113,7 @@ export default function LoginForm({ className }: LoginFormProps) {
               aria-describedby={fieldErrors.password ? 'password-error' : error ? 'login-error' : undefined}
               value={credentials.password}
               onChange={handleChange}
-              className="min-h-11 w-full px-4 py-2 border border-border-default rounded-lg bg-surface-page text-on-surface focus:border-primary"
+              invalid={Boolean(fieldErrors.password)}
               placeholder="••••••••"
               disabled={isLoading}
             />
@@ -120,7 +123,7 @@ export default function LoginForm({ className }: LoginFormProps) {
           <button
             type="submit"
             disabled={isLoading}
-            className="min-h-11 w-full bg-primary-container text-on-primary py-3 px-4 rounded-lg hover:bg-brand-primary-hover disabled:bg-surface-subtle disabled:text-text-secondary disabled:cursor-not-allowed transition-colors"
+            className={buttonClassName({ size: "lg", className: "w-full disabled:bg-surface-subtle disabled:text-text-secondary" })}
           >
             {isLoading ? (
               <span className="flex items-center justify-center">
@@ -132,7 +135,7 @@ export default function LoginForm({ className }: LoginFormProps) {
             )}
           </button>
         </form>
-      </div>
+      </Card>
     </div>
   )
 }

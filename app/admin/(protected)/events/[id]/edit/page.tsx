@@ -1,3 +1,4 @@
+import { buttonClassName } from "@/features/ui/Button";
 import Link from "next/link"
 import { redirect } from "next/navigation"
 import { loadAdminEventForActor } from "@/server/admin/admin-event"
@@ -36,7 +37,7 @@ export default async function EditEventPage({
         <div className="text-center">
           <h1 className="text-headline-md font-bold text-on-surface mb-3 text-balance">تعذر تحميل الفعالية</h1>
           <p className="text-text-secondary mb-6">الفعالية غير موجودة أو غير متاحة للتعديل</p>
-          <Link href="/admin/events" className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-primary-container text-on-primary font-semibold">
+          <Link href="/admin/events" className={buttonClassName({ size: "lg" })}>
             العودة إلى القائمة
           </Link>
         </div>

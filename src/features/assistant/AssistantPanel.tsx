@@ -8,6 +8,8 @@ import {
   matchAssistantReply,
   replyForQuickQuestion,
 } from "./assistant-data";
+import { Button } from "@/features/ui/Button";
+import { Input } from "@/features/ui/Input";
 
 type Message = { text: string; who: "bot" | "user" };
 
@@ -98,20 +100,17 @@ export default function AssistantPanel() {
               <label htmlFor="assistant-input" className="sr-only">
                 اكتب سؤالك
               </label>
-              <input
+              <Input
                 id="assistant-input"
                 value={input}
                 onChange={(event) => setInput(event.target.value)}
                 placeholder="اكتب سؤالك هنا..."
                 autoComplete="off"
-                className="h-11 min-w-0 flex-1 rounded-lg border border-border-default bg-surface-page px-3 text-base focus:border-primary"
+                className="min-w-0 flex-1 px-3 text-base"
               />
-              <button
-                type="submit"
-                className="min-h-11 shrink-0 rounded-lg bg-primary-container px-4 font-semibold text-on-primary sm:px-5"
-              >
+              <Button type="submit" className="shrink-0 sm:px-5">
                 إرسال
-              </button>
+              </Button>
             </form>
           </section>
           <aside className="h-full min-w-0 rounded-2xl border border-border-default bg-surface-card p-4">

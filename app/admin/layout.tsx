@@ -1,5 +1,6 @@
 "use client";
 
+import { buttonClassName } from "@/features/ui/Button";
 import { SessionProvider, signOut, useSession } from "next-auth/react";
 import { useRouter, usePathname } from "next/navigation";
 import { ReactNode, useEffect, useRef, Suspense, useState } from "react";
@@ -10,6 +11,7 @@ import { AdminShellSkeleton } from "@/features/loading/ui/skeletons";
 import { ChevronDown, CircleUserRound, Menu, X } from 'lucide-react'
 import Icon from '@/features/ui/Icon'
 import { SkipLink } from "@/features/ui/SkipLink";
+import { PageTransition } from "@/features/loading/ui/NavigationProgress";
 
 
 function AdminLayoutContent({ children }: { children: ReactNode }) {
@@ -107,7 +109,14 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
   }
 
   if (status === "loading") {
-    return <AdminShellSkeleton />;
+    const variant = pathname.includes("/preview")
+      ? "preview"
+      : pathname.endsWith("/create") || pathname.endsWith("/edit")
+        ? "form"
+        : pathname === "/admin" || pathname === "/admin/dashboard"
+          ? "dashboard"
+          : "table";
+    return <AdminShellSkeleton variant={variant} />;
   }
 
   if (!session) {
@@ -115,7 +124,7 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
       <div dir="rtl" className="flex min-h-screen items-center justify-center bg-surface-page page-gutter">
         <div className="rounded-2xl border border-border-default bg-surface-card p-8 text-center">
           <p className="text-on-surface">يجب تسجيل الدخول للوصول إلى لوحة التحكم.</p>
-          <Link href="/admin/login" className="mt-4 inline-flex min-h-11 items-center rounded-lg bg-primary-container px-4 py-2 font-semibold text-on-primary">تسجيل الدخول</Link>
+          <Link href="/admin/login" className={buttonClassName({ className: "mt-4" })}>تسجيل الدخول</Link>
         </div>
       </div>
     );
@@ -309,7 +318,7 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
       </header>
 
       <main id="main-content" tabIndex={-1} className="max-w-container-page mx-auto page-gutter py-section outline-none">
-        {children}
+        <PageTransition>{children}</PageTransition>
       </main>
     </div>
   );

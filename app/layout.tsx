@@ -15,9 +15,7 @@ const cairo = Cairo({
   display: "swap",
   variable: "--font-cairo",
 });
-import NavigationProgress, {
-  PageTransition,
-} from "@/features/loading/ui/NavigationProgress";
+import NavigationProgress from "@/features/loading/ui/NavigationProgress";
 import "./globals.css";
 import { siteName, siteUrl } from "@/lib/site";
 
@@ -55,9 +53,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Suspense fallback={null}>
           <NavigationProgress />
         </Suspense>
-        <Suspense fallback={children}>
-          <PageTransition>{children}</PageTransition>
-        </Suspense>
+        {/* PageTransition lives inside each shell around the main
+            content only, so navigation never remounts the chrome and
+            drops menu/focus state (P2-11). */}
+        {children}
       </body>
     </html>
   );

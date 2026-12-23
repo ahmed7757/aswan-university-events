@@ -12,6 +12,7 @@ import {
 import { Menu, X } from 'lucide-react'
 import Icon from '@/features/ui/Icon'
 import { SkipLink } from "@/features/ui/SkipLink";
+import { PageTransition } from "@/features/loading/ui/NavigationProgress";
 
 export default function PublicChrome({
   children,
@@ -131,7 +132,7 @@ export default function PublicChrome({
         )}
       </header>
       <div id="main-content" tabIndex={-1} className="min-w-0 flex-1 outline-none">
-        {children}
+        <PageTransition>{children}</PageTransition>
         {active !== "assistant" && (
           <div className="pointer-events-none sticky bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 mb-4 flex w-full justify-end px-4">
             <Link

@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { ChevronDown } from 'lucide-react'
 import Icon from '@/features/ui/Icon'
+import { Select } from '@/features/ui/Input'
 import { publicScopeValues, publicSortValues, type PublicEventFilters } from '@/server/public-events/filters'
 
 type FilterOption = {
@@ -65,29 +66,29 @@ export default function PublicEventFilterControls({
       <div className="absolute inset-x-0 top-full z-30 mt-2 hidden grid-cols-1 gap-4 rounded-2xl border border-border-default bg-surface-card p-5 shadow-lg peer-checked:grid md:static md:mt-4 md:grid md:grid-cols-2 md:rounded-none md:border-0 md:p-0 md:shadow-none lg:grid-cols-4">
         <div>
           <label htmlFor="events-filter-faculty" className="mb-2 block text-sm font-medium text-on-surface-variant">الكلية</label>
-          <select id="events-filter-faculty" name="faculty" defaultValue={appliedFilters.faculty} onChange={(event) => event.currentTarget.form?.requestSubmit()} className="h-11 w-full rounded-lg border border-border-default bg-surface-page px-3">
+          <Select id="events-filter-faculty" name="faculty" defaultValue={appliedFilters.faculty} onChange={(event) => event.currentTarget.form?.requestSubmit()}>
             <option value="">جميع الكليات والمعاهد</option>
             {faculties.map((faculty) => <option key={faculty.slug} value={faculty.slug}>{faculty.name}</option>)}
-          </select>
+          </Select>
         </div>
         <div>
           <label htmlFor="events-filter-domain" className="mb-2 block text-sm font-medium text-on-surface-variant">المجال</label>
-          <select id="events-filter-domain" name="domain" defaultValue={appliedFilters.domain} onChange={(event) => event.currentTarget.form?.requestSubmit()} className="h-11 w-full rounded-lg border border-border-default bg-surface-page px-3">
+          <Select id="events-filter-domain" name="domain" defaultValue={appliedFilters.domain} onChange={(event) => event.currentTarget.form?.requestSubmit()}>
             <option value="">كل المجالات</option>
             {categories.map((category) => <option key={category.slug} value={category.slug}>{category.name}</option>)}
-          </select>
+          </Select>
         </div>
         <div>
           <label htmlFor="events-filter-scope" className="mb-2 block text-sm font-medium text-on-surface-variant">الفترة</label>
-          <select id="events-filter-scope" name="scope" defaultValue={appliedFilters.scope} onChange={(event) => event.currentTarget.form?.requestSubmit()} className="h-11 w-full rounded-lg border border-border-default bg-surface-page px-3">
+          <Select id="events-filter-scope" name="scope" defaultValue={appliedFilters.scope} onChange={(event) => event.currentTarget.form?.requestSubmit()}>
             {publicScopeValues.map((scope) => <option key={scope} value={scope}>{scope === 'upcoming' ? 'القادمة' : scope === 'past' ? 'السابقة' : 'الكل'}</option>)}
-          </select>
+          </Select>
         </div>
         <div>
           <label htmlFor="events-filter-sort" className="mb-2 block text-sm font-medium text-on-surface-variant">الترتيب</label>
-          <select id="events-filter-sort" name="sort" defaultValue={appliedFilters.sort} onChange={(event) => event.currentTarget.form?.requestSubmit()} className="h-11 w-full rounded-lg border border-border-default bg-surface-page px-3">
+          <Select id="events-filter-sort" name="sort" defaultValue={appliedFilters.sort} onChange={(event) => event.currentTarget.form?.requestSubmit()}>
             {publicSortValues.map((sort) => <option key={sort} value={sort}>{sort === 'title_ASC' ? 'العنوان تصاعديًا' : sort === 'title_DESC' ? 'العنوان تنازليًا' : sort === 'startAt_DESC' ? 'الأحدث أولًا' : 'الأقرب أولًا'}</option>)}
-          </select>
+          </Select>
         </div>
         <div className="md:col-span-2 lg:col-span-4">
           <Link href="/events" className="inline-flex min-h-11 items-center text-sm font-medium text-text-secondary underline-offset-4 hover:text-primary hover:underline">

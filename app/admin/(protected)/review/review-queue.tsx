@@ -1,5 +1,6 @@
 "use client";
 
+import { buttonClassName } from "@/features/ui/Button";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { PageHeading } from "@/features/admin/ui/PageHeading";
@@ -85,7 +86,7 @@ export default function ReviewQueue({
         disabled={pendingId !== null}
         aria-label={`اعتماد الفعالية ${event.title}`}
         onClick={() => setDecisionTarget({ event, decision: "approve" })}
-        className="inline-flex min-h-11 items-center rounded-lg bg-primary-container px-3 py-1.5 text-sm text-on-primary hover:bg-brand-primary-hover disabled:opacity-60"
+        className={buttonClassName({ size: "sm" })}
       >
         {pendingId === event.id
           ? <span className="inline-flex items-center gap-2"><Spinner />جارٍ التنفيذ...</span>

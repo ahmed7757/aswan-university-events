@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { buttonClassName } from "@/features/ui/Button";
 
 /**
  * Internal confirmation dialog on the project tokens (Phase 15G, P1-4).
@@ -139,7 +140,7 @@ export function ConfirmDialog({
             type="button"
             disabled={pending}
             onClick={requestClose}
-            className="inline-flex min-h-11 items-center justify-center rounded-lg border border-border-default px-4 py-2 text-sm font-semibold text-text-secondary hover:bg-surface-subtle disabled:cursor-not-allowed disabled:opacity-60"
+            className={buttonClassName({ variant: "secondary", className: "text-text-secondary" })}
           >
             {cancelLabel}
           </button>
@@ -149,8 +150,8 @@ export function ConfirmDialog({
             onClick={handleConfirm}
             className={
               tone === "danger"
-                ? "inline-flex min-h-11 items-center justify-center rounded-lg border border-error px-4 py-2 text-sm font-semibold text-error hover:bg-error-container/10 disabled:cursor-not-allowed disabled:opacity-60"
-                : "inline-flex min-h-11 items-center justify-center rounded-lg bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary hover:bg-brand-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
+                ? buttonClassName({ variant: "secondary", className: "border-error text-error hover:bg-error-container/10" })
+                : buttonClassName()
             }
           >
             {pending ? "جارٍ التنفيذ..." : confirmLabel}

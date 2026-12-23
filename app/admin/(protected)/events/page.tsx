@@ -1,5 +1,6 @@
 "use client";
 
+import { buttonClassName } from "@/features/ui/Button";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useEventsStore } from "@/store/events/events.store";
@@ -8,7 +9,7 @@ import { formatCairoDate } from "@/lib/dates";
 import { getEventStatusLabel } from "@/features/events/lib/status-labels";
 import { PageHeading } from "@/features/admin/ui/PageHeading";
 import { CalendarDays } from "lucide-react";
-import { EmptyState, Spinner } from "@/features/ui/EmptyState";
+import { EmptyState, ErrorState, Spinner } from "@/features/ui/EmptyState";
 import { EventThumbnail } from "@/features/admin/ui/EventThumbnail";
 import { AdminCardRow } from "@/features/admin/ui/AdminCardRow";
 import { DataTableSkeleton, ADMIN_EVENT_TABLE_COLUMNS } from "@/features/loading/ui/skeletons";
@@ -92,7 +93,7 @@ export default function AdminEventsPage() {
     <Link
       href={`/admin/events/${event.id}/edit`}
       aria-label={`تعديل الفعالية ${event.title}`}
-      className="inline-flex min-h-11 items-center rounded-lg bg-primary-container px-3 py-1.5 text-sm text-on-primary hover:bg-brand-primary-hover"
+      className={buttonClassName({ size: "sm" })}
     >
       تعديل
     </Link>
@@ -130,7 +131,7 @@ export default function AdminEventsPage() {
           description="إدارة الفعاليات بحسب صلاحيات حسابك"
           action={<Link
             href="/admin/events/create"
-            className="inline-flex min-h-11 items-center justify-center rounded-lg bg-primary-container px-4 py-2 font-semibold text-on-primary hover:bg-brand-primary-hover"
+            className={buttonClassName()}
           >
             إنشاء حدث جديد
           </Link>}
@@ -146,12 +147,12 @@ export default function AdminEventsPage() {
           {isLoading ? (
             <DataTableSkeleton columns={ADMIN_EVENT_TABLE_COLUMNS} label="جارٍ تحميل الفعاليات…" />
           ) : error ? (
-            <div className="flex flex-col items-center gap-3 p-12 text-center text-error" role="alert">
-              <p>تعذر تحميل الفعاليات. يرجى المحاولة مرة أخرى.</p>
-              <button type="button" onClick={() => void loadEvents(1)} className="inline-flex min-h-11 items-center rounded-lg border border-border-default px-4 py-2 text-sm font-semibold text-text-secondary">المحاولة مرة أخرى</button>
-            </div>
+            <ErrorState
+              message="تعذر تحميل الفعاليات. يرجى المحاولة مرة أخرى."
+              action={<button type="button" onClick={() => void loadEvents(1)} className={buttonClassName({ variant: "secondary", className: "text-text-secondary" })}>المحاولة مرة أخرى</button>}
+            />
           ) : events.length === 0 ? (
-            <EmptyState icon={CalendarDays} message="لا توجد فعاليات ضمن النطاق المسموح لحسابك." action={<Link href="/admin/events/create" className="inline-flex min-h-11 items-center justify-center rounded-lg bg-primary-container px-4 py-2 font-semibold text-on-primary hover:bg-brand-primary-hover">إنشاء حدث جديد</Link>} />
+            <EmptyState icon={CalendarDays} message="لا توجد فعاليات ضمن النطاق المسموح لحسابك." action={<Link href="/admin/events/create" className={buttonClassName()}>إنشاء حدث جديد</Link>} />
           ) : (
             <>
             <ul className="divide-y divide-border-default md:hidden">
