@@ -69,7 +69,7 @@ async function FacultiesContent({
 
   return (
     <main dir="rtl" className="min-h-screen bg-surface-page">
-        <section className="bg-brand-deep-teal py-section">
+        <section data-surface="dark" className="bg-brand-deep-teal py-section">
           <div className="mx-auto max-w-container-page page-gutter">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
               <div>

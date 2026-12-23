@@ -108,7 +108,7 @@ export default function PublicChrome({
         )}
       </header>
       <div className="min-w-0 flex-1">{children}</div>
-      <footer className="mt-auto bg-brand-deep-teal py-section-half text-on-primary">
+      <footer data-surface="dark" className="mt-auto bg-brand-deep-teal py-section-half text-on-primary">
         <div className="mx-auto flex w-full max-w-container-page flex-wrap items-center justify-between gap-5 page-gutter">
           <Link
             href="/"

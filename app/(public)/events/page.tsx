@@ -75,7 +75,7 @@ async function EventsResults({ searchParams }: { searchParams: Promise<SearchPar
 
   return (
     <main dir="rtl">
-      <section className="bg-brand-deep-teal py-section">
+      <section data-surface="dark" className="bg-brand-deep-teal py-section">
         <div className="mx-auto max-w-container-page page-gutter">
           <div className="flex flex-col items-center justify-between gap-4 sm:flex-row"><div><h1 className="text-headline-lg font-bold text-on-primary text-balance">دليل الفعاليات</h1><p className="text-on-primary/80 text-sm">تصفح الفعاليات وابحث حسب الكلية أو المجال</p></div><Link href="/" className="rounded-lg border border-on-primary/30 px-3 py-1.5 text-sm text-on-primary">الرئيسية</Link></div>
         </div>

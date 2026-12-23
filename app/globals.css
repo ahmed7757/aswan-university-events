@@ -55,6 +55,11 @@
     outline-offset: 2px;
   }
 
+  [data-surface="dark"] :focus-visible,
+  [data-surface="dark"]:focus-visible {
+    outline-color: rgb(var(--color-on-primary));
+  }
+
   html {
     scroll-padding-block-start: 5rem;
   }
@@ -71,7 +76,7 @@
     font-weight: 700;
     color: var(--color-text-primary);
     line-height: 1.2;
-    letter-spacing: -0.02em;
+    letter-spacing: 0;
   }
 }
 
