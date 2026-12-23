@@ -34,7 +34,7 @@ export default async function EditEventPage({
     return (
       <div className="min-h-screen bg-surface-page flex items-center justify-center">
         <div className="text-center">
-          <h1 className="text-2xl font-bold text-on-surface mb-3">تعذر تحميل الفعالية</h1>
+          <h1 className="text-headline-md font-bold text-on-surface mb-3 text-balance">تعذر تحميل الفعالية</h1>
           <p className="text-text-secondary mb-6">الفعالية غير موجودة أو غير متاحة للتعديل</p>
           <Link href="/admin/events" className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-primary-container text-on-primary font-semibold">
             العودة إلى القائمة

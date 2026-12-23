@@ -36,7 +36,7 @@ export default async function EventPreviewPage({
     return (
       <div className="min-h-screen bg-surface-page">
         <div className="max-w-container-page mx-auto page-gutter py-section text-center">
-          <h1 className="text-3xl font-bold text-on-surface mb-4">
+          <h1 className="text-headline-lg font-bold text-on-surface mb-4 text-balance">
             تعذر تحميل الفعالية
           </h1>
           <p className="text-text-secondary mb-8">
@@ -64,7 +64,7 @@ export default async function EventPreviewPage({
         className="mb-8 flex flex-wrap items-center justify-between gap-x-4 gap-y-2"
         dir="rtl"
       >
-        <h1 className="min-w-0 text-3xl font-bold text-on-surface">
+        <h1 className="min-w-0 text-headline-lg font-bold text-on-surface text-balance">
           {event.title}
         </h1>
         <Link
@@ -185,7 +185,7 @@ export default async function EventPreviewPage({
 
           {/* Full Description */}
           <div className="bg-surface-card rounded-2xl border border-border-default p-6 sm:p-8 shadow-sm">
-            <h2 className="text-xl sm:text-2xl font-bold text-on-surface mb-6">
+            <h2 className="text-headline-sm sm:text-headline-md font-bold text-on-surface mb-6 text-balance">
               الوصف الكامل
             </h2>
             <div className="prose-ar max-w-none text-text-secondary leading-relaxed whitespace-pre-wrap">
@@ -195,7 +195,7 @@ export default async function EventPreviewPage({
 
           {/* Meta Info */}
           <div className="mt-8 bg-surface-card rounded-2xl border border-border-default p-6 sm:p-8 shadow-sm">
-            <h3 className="text-lg sm:text-xl font-bold text-on-surface mb-4">
+            <h3 className="text-lg sm:text-headline-sm font-bold text-on-surface mb-4">
               معلومات إضافية
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

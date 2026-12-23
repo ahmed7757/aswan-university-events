@@ -128,7 +128,7 @@ export function DashboardEventsTable() {
                         </span>
                       </td>
                       <td className="p-4 text-start">
-                        <span className="text-sm">
+                        <span className="text-sm tabular-nums">
                           {formatCairoDate(event.startAt)}
                         </span>
                       </td>

@@ -125,7 +125,7 @@ export default function AdminEventsPage() {
                         </span>
                       </td>
                       <td className="p-4 text-start">
-                        <div className="text-xs text-text-secondary">{formatCairoDate(event.startAt)}</div>
+                        <div className="text-xs tabular-nums text-text-secondary">{formatCairoDate(event.startAt)}</div>
                         {event.status === "REJECTED" && event.reviewNote && (
                           <div className="mt-1 text-xs text-error">سبب الرفض: {event.reviewNote}</div>
                         )}

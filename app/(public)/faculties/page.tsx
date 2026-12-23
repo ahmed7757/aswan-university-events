@@ -72,7 +72,7 @@ async function FacultiesContent({
           <div className="mx-auto max-w-container-page page-gutter">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <h1 className="text-3xl font-bold text-on-primary">كليات الجامعة</h1>
+                <h1 className="text-headline-lg font-bold text-on-primary text-balance">كليات الجامعة</h1>
                 <p className="mt-2 text-on-primary/80">
                 استكشف الفعاليات المنشورة حسب الكلية
               </p>
@@ -114,7 +114,7 @@ async function FacultiesContent({
                   className="group rounded-xl border border-border-default bg-surface-card p-6 transition hover:border-primary/40 hover:shadow-md"
                 >
                   <span className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-lg bg-surface-subtle text-primary"><Icon icon={facultyIcon(faculty.slug)} size={36} /></span>
-                  <h2 className="text-lg font-bold text-on-surface group-hover:text-primary">
+                  <h2 className="text-lg font-bold text-on-surface group-hover:text-primary text-balance">
                     {faculty.name}
                   </h2>
                   <p className="mt-2 text-sm text-text-secondary">

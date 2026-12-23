@@ -110,7 +110,7 @@ export default function ReviewQueue({
                     <td className="p-4 font-medium">{event.title}</td>
                     <td className="p-4">{event.faculty.name}</td>
                     <td className="p-4">{event.category.name}</td>
-                    <td className="p-4 text-sm text-text-secondary">
+                    <td className="p-4 text-sm tabular-nums text-text-secondary">
                       {event.submittedAt
                         ? new Date(event.submittedAt).toLocaleString("ar-EG")
                         : "—"}

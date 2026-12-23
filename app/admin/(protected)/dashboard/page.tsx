@@ -47,7 +47,7 @@ export default async function AdminDashboard() {
               </div>
               <div>
                 <p className="text-text-secondary text-sm">إجمالي الفعاليات</p>
-                <p className="text-3xl font-bold text-on-surface">
+                <p className="text-headline-lg font-bold tabular-nums text-on-surface">
                   {stats.total || 0}
                 </p>
               </div>
@@ -64,7 +64,7 @@ export default async function AdminDashboard() {
                 <p className="text-text-secondary text-sm">
                   الفعاليات المنشورة
                 </p>
-                <p className="text-3xl font-bold text-on-surface">
+                <p className="text-headline-lg font-bold tabular-nums text-on-surface">
                   {stats.published || 0}
                 </p>
               </div>
@@ -79,7 +79,7 @@ export default async function AdminDashboard() {
               </div>
               <div>
                 <p className="text-text-secondary text-sm">الفعاليات المسودة</p>
-                <p className="text-3xl font-bold text-on-surface">
+                <p className="text-headline-lg font-bold tabular-nums text-on-surface">
                   {stats.draft || 0}
                 </p>
               </div>
@@ -94,7 +94,7 @@ export default async function AdminDashboard() {
               </div>
               <div>
                 <p className="text-text-secondary text-sm">الفعاليات اليوم</p>
-                <p className="text-3xl font-bold text-on-surface">
+                <p className="text-headline-lg font-bold tabular-nums text-on-surface">
                   {stats.today || 0}
                 </p>
               </div>

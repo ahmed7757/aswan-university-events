@@ -49,7 +49,7 @@ export default function AssistantPanel() {
       <div className="mx-auto min-w-0 max-w-5xl page-gutter">
         <div className="mb-8 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <h1 className="text-3xl font-bold text-on-surface">
+            <h1 className="text-headline-lg font-bold text-on-surface text-balance">
               مساعد Community
             </h1>
             <p className="mt-2 text-text-secondary">
@@ -60,7 +60,7 @@ export default function AssistantPanel() {
         <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
           <section className="min-w-0 rounded-2xl border border-border-default bg-surface-card p-4">
             <div className="mb-4 rounded-lg bg-brand-deep-teal p-5 text-on-primary">
-              <h2 className="text-xl font-bold text-on-primary">
+              <h2 className="text-headline-sm font-bold text-on-primary text-balance">
                 أهلًا بك! كيف يمكنني مساعدتك؟
               </h2>
               <p className="mt-2 text-sm leading-7 text-on-primary/90">
@@ -104,7 +104,7 @@ export default function AssistantPanel() {
             </form>
           </section>
           <aside className="min-w-0 rounded-2xl border border-border-default bg-surface-card p-4">
-            <h2 className="font-bold text-on-surface">أسئلة سريعة</h2>
+            <h2 className="font-bold text-on-surface text-balance">أسئلة سريعة</h2>
             <p className="mt-1 text-xs text-text-secondary">
               اختر سؤالًا لبدء المحادثة
             </p>

@@ -99,7 +99,7 @@ async function EventDetailContent({ params }: { params: Promise<{ slug: string }
               <Link href={`/events?faculty=${encodeURIComponent(event.faculty.slug)}`} className="rounded-lg bg-surface-subtle px-3 py-1.5 text-primary hover:underline">{event.faculty.name}</Link>
               <span className="rounded-lg border border-border-default bg-surface-card px-3 py-1.5 text-text-secondary">{event.category.name}</span>
             </div>
-            <h1 className="mb-4 text-3xl font-bold text-on-surface">{event.title}</h1>
+            <h1 className="mb-4 text-headline-lg font-bold text-on-surface text-balance">{event.title}</h1>
             {event.summary && <p className="mb-6 text-lg text-text-secondary">{event.summary}</p>}
 
             <div className="mb-6 grid grid-cols-1 gap-4 border-y border-border-subtle py-5 sm:grid-cols-2">
@@ -118,9 +118,9 @@ async function EventDetailContent({ params }: { params: Promise<{ slug: string }
           </div>
         </article>
 
-        {event.images.length > 0 && <section className="mt-8"><h2 className="mb-4 text-2xl font-bold">معرض الصور</h2><div className="grid grid-cols-2 gap-4 md:grid-cols-4">{event.images.map((image) => <div key={image.id} className="relative aspect-square"><Image src={image.url} alt={image.altText || event.title} fill sizes="(min-width: 768px) 22vw, 50vw" className="rounded-lg object-cover" /></div>)}</div></section>}
+        {event.images.length > 0 && <section className="mt-8"><h2 className="mb-4 text-headline-md font-bold text-balance">معرض الصور</h2><div className="grid grid-cols-2 gap-4 md:grid-cols-4">{event.images.map((image) => <div key={image.id} className="relative aspect-square"><Image src={image.url} alt={image.altText || event.title} fill sizes="(min-width: 768px) 22vw, 50vw" className="rounded-lg object-cover" /></div>)}</div></section>}
 
-        {related.length > 0 && <section className="mt-12"><h2 className="mb-6 text-2xl font-bold">فعاليات في المجال نفسه</h2><div className="grid grid-cols-1 gap-6 md:grid-cols-3">{related.map((relatedEvent) => <Link key={relatedEvent.id} href={`/events/${relatedEvent.slug}`} className="group overflow-hidden rounded-xl border border-border-default bg-surface-card transition hover:shadow-md"><Image src={relatedEvent.coverImageUrl} alt={relatedEvent.title} width={400} height={225} sizes="(min-width: 1024px) 304px, (min-width: 768px) 31vw, 100vw" className="object-cover" /><div className="p-4"><h3 className="line-clamp-2 font-bold group-hover:text-primary">{relatedEvent.title}</h3><p className="mt-2 text-sm text-text-secondary">{relatedEvent.faculty?.name}</p></div></Link>)}</div></section>}
+        {related.length > 0 && <section className="mt-12"><h2 className="mb-6 text-headline-md font-bold text-balance">فعاليات في المجال نفسه</h2><div className="grid grid-cols-1 gap-6 md:grid-cols-3">{related.map((relatedEvent) => <Link key={relatedEvent.id} href={`/events/${relatedEvent.slug}`} className="group overflow-hidden rounded-xl border border-border-default bg-surface-card transition hover:shadow-md"><Image src={relatedEvent.coverImageUrl} alt={relatedEvent.title} width={400} height={225} sizes="(min-width: 1024px) 304px, (min-width: 768px) 31vw, 100vw" className="object-cover" /><div className="p-4"><h3 className="line-clamp-2 font-bold group-hover:text-primary">{relatedEvent.title}</h3><p className="mt-2 text-sm text-text-secondary">{relatedEvent.faculty?.name}</p></div></Link>)}</div></section>}
       </div>
     </main>
   )
