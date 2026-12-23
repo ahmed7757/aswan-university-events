@@ -3,55 +3,33 @@
 @tailwind utilities;
 
 :root {
-  --color-surface: #f0fbff;
-  --color-surface-page: #FAF9F6;
+  --color-surface-page: #F7F3E8;
   --color-surface-card: #FFFFFF;
-  --color-surface-subtle: #F1F4F2;
-  --color-surface-dim: #ccdde2;
-  --color-surface-bright: #f0fbff;
-  --color-surface-container-lowest: #ffffff;
-  --color-surface-container-low: #e6f7fc;
-  --color-surface-container: #e0f1f6;
-  --color-surface-container-high: #daebf0;
-  --color-surface-container-highest: #d5e5ea;
-  --color-surface-variant: #d5e5ea;
-  --color-on-surface: #0f1e22;
-  --color-on-surface-variant: #3e4949;
-  --color-inverse-surface: #243337;
-  --color-inverse-on-surface: #e3f4f9;
+  --color-surface-subtle: #E9ECDF;
+  --color-on-surface: #173D32;
+  --color-on-surface-variant: #39584D;
   --color-scrim: 0 0 0;
   --color-on-scrim: #ffffff;
-  --color-primary: 0 100 103;
-  --color-primary-container: #087f82;
-  --color-brand-primary-hover: #066D70;
-  --color-brand-deep-teal: #07565B;
+  --color-primary: 8 122 85;
+  --color-primary-container: #087A55;
+  --color-brand-primary-hover: #064B3A;
+  --color-brand-deep-teal: #173D32;
   --color-on-primary: 255 255 255;
-  --color-on-primary-container: #e0ffff;
-  --color-secondary: #26638c;
-  --color-secondary-container: #98cffd;
-  --color-on-secondary: #ffffff;
-  --color-on-secondary-container: #185981;
-  --color-tertiary: #765300;
-  --color-tertiary-container: #956a00;
-  --color-on-tertiary: #ffffff;
-  --color-on-tertiary-container: #fff7f0;
   --color-error: 186 26 26;
-  --color-on-error: #ffffff;
   --color-error-container: 255 218 214;
-  --color-on-error-container: #93000a;
-  --color-outline: #6e7979;
-  --color-outline-variant: #bdc9c9;
-  --color-surface-tint: #00696c;
-  --color-text-secondary: 101 116 119;
-  --color-text-primary: #253438;
-  --color-border-default: #E1E8E5;
-  --color-border-subtle: #EEF2F0;
-  --color-state-success: 36 122 85;
+  --color-text-secondary: 78 102 91;
+  --color-text-primary: #173D32;
+  --color-border-default: #A8BFA2;
+  --color-border-subtle: #E4E9DC;
+  --color-state-success: 8 122 85;
   --color-on-state-success: #ffffff;
-  --color-state-warning: 154 100 0;
-  --color-state-error: #B42318;
-  --color-home-hero-start: 234 244 247;
-  --color-home-hero-mid: 243 249 249;
+  --color-state-warning: 140 90 15;
+  --color-home-hero-start: 223 231 217;
+  --color-home-hero-mid: 237 238 226;
+  --color-skeleton-sheen: 255 255 255;
+  --color-accent: 212 154 39;
+  --color-accent-hover: 234 185 68;
+  --color-on-accent: #173D32;
 }
 
 /* Custom base styles */
@@ -70,17 +48,51 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
+  /* One keyboard-focus ring for every interactive element. The outline
+     follows the element's own border radius; mouse focus gets no ring. */
+  :focus-visible {
+    outline: 2px solid rgb(var(--color-primary));
+    outline-offset: 2px;
+  }
+
+  [data-surface="dark"] :focus-visible,
+  [data-surface="dark"]:focus-visible {
+    outline-color: rgb(var(--color-on-primary));
+  }
+
+  html {
+    scroll-padding-block-start: 5rem;
+  }
+
+  /* 16px floor so iOS Safari does not zoom on focus */
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-cairo), var(--font-plex-arabic), sans-serif;
     font-weight: 700;
     color: var(--color-text-primary);
     line-height: 1.2;
-    letter-spacing: -0.02em;
+    letter-spacing: 0;
   }
 }
 
 /* Components using Tailwind's @layer components */
 @layer components {
+  /* The one page gutter, paired with max-w-container-page. */
+  .page-gutter {
+    @apply px-4 sm:px-6 lg:px-8;
+  }
+
+  /* Tighter strip on the section scale (counter strip, footer). */
+  .py-section-half {
+    padding-top: calc(theme(spacing.section) / 2);
+    padding-bottom: calc(theme(spacing.section) / 2);
+  }
+
   .navbar-brand-title {
     @apply truncate text-sm font-bold leading-normal text-brand-deep-teal sm:text-xl;
     font-family: var(--font-plex-arabic), var(--font-cairo), sans-serif;
@@ -100,6 +112,11 @@
     line-height: 1rem;
   }
 
+  .status-badge--approved { background: rgb(var(--color-state-success) / 0.10); color: rgb(var(--color-state-success)); border: 1px solid rgb(var(--color-state-success) / 0.25); }
+  .status-badge--pending { background: rgb(var(--color-state-warning) / 0.10); color: rgb(var(--color-state-warning)); border: 1px solid rgb(var(--color-state-warning) / 0.25); }
+  .status-badge--rejected { background: rgb(var(--color-error-container) / 0.40); color: rgb(var(--color-error)); border: 1px solid rgb(var(--color-error) / 0.25); }
+  .status-badge--draft { background: var(--color-surface-subtle); color: rgb(var(--color-text-secondary)); border: 1px solid var(--color-border-default); }
+
   /* Loading skeletons: a soft shimmer that sweeps in the reading direction
      (right-to-left), matching the shape of the content being loaded. */
   .skeleton {
@@ -116,7 +133,7 @@
     background: linear-gradient(
       90deg,
       transparent,
-      rgba(255, 255, 255, 0.65),
+      rgb(var(--color-skeleton-sheen) / 0.65),
       transparent
     );
     animation: skeleton-shimmer 1.6s ease-in-out infinite;
@@ -133,7 +150,7 @@
   @keyframes page-enter {
     from {
       opacity: 0;
-      transform: translateY(6px);
+      transform: translateY(8px);
     }
     to {
       opacity: 1;
@@ -142,7 +159,7 @@
   }
 
   .animate-page-enter {
-    animation: page-enter 220ms ease-out;
+    animation: page-enter 240ms ease-out;
   }
 
   /* Top navigation progress bar (see NavigationProgress). */
@@ -166,7 +183,34 @@
     .navigation-progress {
       transition: none;
     }
+
+    .animate-slide-down,
+    .stagger-enter > *,
+    .animate-spin {
+      animation: none;
+    }
   }
+
+  @keyframes grid-enter {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .stagger-enter > *:nth-child(-n + 6) {
+    animation: grid-enter 300ms ease-out both;
+  }
+
+  .stagger-enter > *:nth-child(2) { animation-delay: 100ms; }
+  .stagger-enter > *:nth-child(3) { animation-delay: 200ms; }
+  .stagger-enter > *:nth-child(4) { animation-delay: 300ms; }
+  .stagger-enter > *:nth-child(5) { animation-delay: 400ms; }
+  .stagger-enter > *:nth-child(6) { animation-delay: 500ms; }
 
   /* Mobile menu animation */
   @keyframes slide-down {

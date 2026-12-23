@@ -16,7 +16,7 @@ import { getActor } from "@/server/auth/actor";
  *
  * Cache Components (Phase 6A): the actor read touches cookies, so the
  * role-dependent chrome streams inside Suspense and never enters a
- * cached scope. The fallback is the anonymous chrome.
+ * cached scope. The fallback is the anonymous chrome around the same children, so content and the assistant pill never blank while the actor streams (P2-11).
  */
 async function RoleChrome({ children }: { children: React.ReactNode }) {
   const actor = await getActor();
@@ -34,7 +34,7 @@ export default function PublicLayout({
   children: React.ReactNode;
 }) {
   return (
-    <Suspense fallback={<PublicChrome role={null} />}>
+    <Suspense fallback={<PublicChrome role={null}>{children}</PublicChrome>}>
       <RoleChrome>{children}</RoleChrome>
     </Suspense>
   );

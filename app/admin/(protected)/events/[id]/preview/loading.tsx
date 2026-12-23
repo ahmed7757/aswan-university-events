@@ -1,5 +1,5 @@
-import { EventDetailSkeleton } from "@/features/loading/ui/skeletons";
+import { EventPreviewSkeleton } from "@/features/loading/ui/skeletons";
 
 export default function Loading() {
-  return <EventDetailSkeleton />;
+  return <EventPreviewSkeleton />;
 }

@@ -2,10 +2,12 @@ import Image from 'next/image'
 import { connection } from "next/server";
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { loadCachedPublishedEvent, loadCachedRelatedPublishedEvents, formatCairoDateRange, resolvePublicEventSlug } from '@/server/public-events/detail'
+import { loadCachedPublishedEvent, loadCachedRelatedPublishedEvents, resolvePublicEventSlug } from '@/server/public-events/detail'
 import { Suspense } from 'react'
 import { EventDetailSkeleton } from '@/features/loading/ui/skeletons'
 import { siteName, siteUrl } from '@/lib/site'
+import { EventCard } from '@/features/events/ui/EventCard'
+import { EventDetail } from '@/features/events/ui/EventDetail'
 
 
 
@@ -57,7 +59,6 @@ async function EventDetailContent({ params }: { params: Promise<{ slug: string }
   if (!event) notFound()
 
   const related = await loadCachedRelatedPublishedEvents(event.category.slug, event.id)
-  const dateRange = formatCairoDateRange(event.startAt, event.endAt)
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Event',
@@ -77,12 +78,17 @@ async function EventDetailContent({ params }: { params: Promise<{ slug: string }
   }
 
   return (
-    <main dir="rtl" className="min-h-screen bg-surface-page py-8">
-      <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-6 flex items-center gap-2 text-sm text-text-secondary">
-          <Link href="/events" className="text-primary hover:underline">الفعاليات</Link>
-          <span>/</span><span>{event.title}</span>
-        </div>
+    <main dir="rtl" className="min-h-screen bg-surface-page py-section">
+      <div className="mx-auto max-w-5xl page-gutter">
+        <nav aria-label="مسار التنقل" className="mb-6">
+          <ol className="flex flex-wrap items-center gap-2 text-sm text-text-secondary">
+            <li>
+              <Link href="/events" className="-ms-2 inline-flex min-h-11 items-center px-2 text-primary hover:underline">الفعاليات</Link>
+            </li>
+            <li aria-hidden="true">/</li>
+            <li aria-current="page" className="min-w-0 break-words">{event.title}</li>
+          </ol>
+        </nav>
 
         <script
           type="application/ld+json"
@@ -90,37 +96,14 @@ async function EventDetailContent({ params }: { params: Promise<{ slug: string }
             __html: JSON.stringify(jsonLd).replace(/</g, '\u003c'),
           }}
         />
-        <article className="overflow-hidden rounded-2xl border border-border-default bg-surface-card shadow-sm">
-          <div className="relative aspect-video w-full overflow-hidden">
-            <Image src={event.coverImageUrl} alt={event.title} fill priority sizes="(min-width: 1024px) 960px, (min-width: 640px) calc(100vw - 48px), calc(100vw - 32px)" className="object-cover" />
-          </div>
-          <div className="p-6 sm:p-8">
-            <div className="mb-4 flex flex-wrap gap-2 text-sm">
-              <Link href={`/events?faculty=${encodeURIComponent(event.faculty.slug)}`} className="rounded-lg bg-surface-subtle px-3 py-1.5 text-primary hover:underline">{event.faculty.name}</Link>
-              <Link href={`/events?domain=${encodeURIComponent(event.category.slug)}`} className="rounded-lg bg-surface-subtle px-3 py-1.5 text-primary hover:underline">{event.category.name}</Link>
-            </div>
-            <h1 className="mb-4 text-3xl font-bold text-on-surface">{event.title}</h1>
-            {event.summary && <p className="mb-6 text-lg text-text-secondary">{event.summary}</p>}
+        <EventDetail
+          event={event}
+          facultyHref={`/events?faculty=${encodeURIComponent(event.faculty.slug)}`}
+        />
 
-            <div className="mb-6 grid grid-cols-1 gap-4 border-y border-border-subtle py-5 sm:grid-cols-2">
-              <div><span className="block text-xs text-text-secondary">التاريخ والوقت</span><span className="font-semibold">{dateRange}</span></div>
-              {event.venue && <div><span className="block text-xs text-text-secondary">المكان</span><span className="font-semibold">{event.venue}</span></div>}
-              {event.organizer && <div><span className="block text-xs text-text-secondary">المنظم</span><span className="font-semibold">{event.organizer}</span></div>}
-              {event.beneficiaries != null && <div><span className="block text-xs text-text-secondary">المستفيدون</span><span className="font-semibold">{event.beneficiaries}</span></div>}
-            </div>
+        {event.images.length > 0 && <section className="mt-8"><h2 className="mb-4 text-headline-md font-bold text-balance">معرض الصور</h2><div className="grid grid-cols-2 gap-4 md:grid-cols-4">{event.images.map((image) => <div key={image.id} className="relative aspect-square"><Image src={image.url} alt={image.altText || event.title} fill sizes="(min-width: 768px) 22vw, 50vw" className="rounded-lg object-cover" /></div>)}</div></section>}
 
-            <div className="mb-6 whitespace-pre-wrap leading-relaxed text-text-secondary">{event.description}</div>
-
-            {(event.registrationUrl || (event.onlineUrl && event.format === 'ONLINE')) && <div className="flex flex-wrap gap-3">
-              {event.registrationUrl && <a href={event.registrationUrl} target="_blank" rel="noopener noreferrer" className="rounded-xl bg-primary-container px-5 py-3 font-semibold text-on-primary hover:bg-brand-primary-hover">التسجيل في الفعالية</a>}
-              {event.onlineUrl && event.format === 'ONLINE' && <a href={event.onlineUrl} target="_blank" rel="noopener noreferrer" className="rounded-xl border border-border-default px-5 py-3 text-text-secondary hover:border-primary hover:text-primary">الانضمام للاجتماع</a>}
-            </div>}
-          </div>
-        </article>
-
-        {event.images.length > 0 && <section className="mt-8"><h2 className="mb-4 text-2xl font-bold">معرض الصور</h2><div className="grid grid-cols-2 gap-4 md:grid-cols-4">{event.images.map((image) => <div key={image.id} className="relative aspect-square"><Image src={image.url} alt={image.altText || event.title} fill sizes="(min-width: 768px) 22vw, 50vw" className="rounded-lg object-cover" /></div>)}</div></section>}
-
-        {related.length > 0 && <section className="mt-12"><h2 className="mb-6 text-2xl font-bold">فعاليات في المجال نفسه</h2><div className="grid grid-cols-1 gap-6 md:grid-cols-3">{related.map((relatedEvent) => <Link key={relatedEvent.id} href={`/events/${relatedEvent.slug}`} className="group overflow-hidden rounded-xl border border-border-default bg-surface-card hover:shadow-lg"><Image src={relatedEvent.coverImageUrl} alt={relatedEvent.title} width={400} height={225} sizes="(min-width: 1024px) 304px, (min-width: 768px) 31vw, 100vw" className="object-cover" /><div className="p-4"><h3 className="line-clamp-2 font-bold group-hover:text-primary">{relatedEvent.title}</h3><p className="mt-2 text-sm text-text-secondary">{relatedEvent.faculty?.name}</p></div></Link>)}</div></section>}
+        {related.length > 0 && <section className="mt-12"><h2 className="mb-6 max-w-full break-words text-headline-md font-bold leading-relaxed">فعاليات في المجال نفسه</h2><div className="grid grid-cols-1 gap-6 md:grid-cols-3">{related.map((relatedEvent) => <EventCard key={relatedEvent.id} event={relatedEvent} showDate={false} compact sizes="(min-width: 1024px) 304px, (min-width: 768px) 31vw, 100vw" />)}</div></section>}
       </div>
     </main>
   )

@@ -1,8 +1,14 @@
 "use client";
 
+import { buttonClassName } from "@/features/ui/Button";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { PageHeading } from "@/features/admin/ui/PageHeading";
+import Link from "next/link";
+import { ClipboardCheck } from "lucide-react";
+import { EmptyState, Spinner } from "@/features/ui/EmptyState";
+import { AdminCardRow } from "@/features/admin/ui/AdminCardRow";
+import { ConfirmDialog } from "@/features/admin/ui/ConfirmDialog";
 
 type ReviewEvent = {
   id: string;
@@ -22,22 +28,16 @@ export default function ReviewQueue({
   const router = useRouter();
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [decisionTarget, setDecisionTarget] = useState<{
+    event: ReviewEvent;
+    decision: "approve" | "reject";
+  } | null>(null);
 
-  const decide = async (event: ReviewEvent, decision: "approve" | "reject") => {
-    const action = decision === "approve" ? "اعتماد" : "رفض";
-    if (!window.confirm(`هل تريد ${action} الفعالية "${event.title}"؟`)) return;
-
-    let reviewNote: string | undefined;
-    if (decision === "approve") {
-      reviewNote =
-        window.prompt("ملاحظة الاعتماد (اختياري):")?.trim() || undefined;
-    } else {
-      reviewNote = window.prompt("سبب الرفض (مطلوب):")?.trim() || undefined;
-      if (!reviewNote) {
-        setError("يجب إدخال سبب غير فارغ للرفض.");
-        return;
-      }
-    }
+  const decide = async (
+    event: ReviewEvent,
+    decision: "approve" | "reject",
+    reviewNote: string | undefined,
+  ) => {
 
     setPendingId(event.id);
     setError(null);
@@ -68,8 +68,44 @@ export default function ReviewQueue({
       );
     } finally {
       setPendingId(null);
+      setDecisionTarget(null);
     }
   };
+
+  const renderActions = (event: ReviewEvent) => (
+    <div className="flex flex-wrap gap-2">
+      <Link
+        href={`/admin/events/${event.id}/preview`}
+        aria-label={`معاينة الفعالية ${event.title}`}
+        className="inline-flex min-h-11 items-center rounded-lg border border-border-default px-3 py-1.5 text-sm font-medium text-text-secondary hover:bg-surface-subtle"
+      >
+        معاينة
+      </Link>
+      <button
+        type="button"
+        disabled={pendingId !== null}
+        aria-label={`اعتماد الفعالية ${event.title}`}
+        onClick={() => setDecisionTarget({ event, decision: "approve" })}
+        className={buttonClassName({ size: "sm" })}
+      >
+        {pendingId === event.id
+          ? <span className="inline-flex items-center gap-2"><Spinner />جارٍ التنفيذ...</span>
+          : "اعتماد"}
+      </button>
+      <button
+        type="button"
+        disabled={pendingId !== null}
+        aria-label={`رفض الفعالية ${event.title}`}
+        onClick={() => setDecisionTarget({ event, decision: "reject" })}
+        className="inline-flex min-h-11 items-center rounded-lg border border-error px-3 py-1.5 text-sm text-error disabled:opacity-60"
+      >
+        رفض
+      </button>
+    </div>
+  );
+
+  const submittedLabel = (event: ReviewEvent) =>
+    event.submittedAt ? new Date(event.submittedAt).toLocaleString("ar-EG") : "—";
 
   return (
     <div dir="rtl">
@@ -84,21 +120,33 @@ export default function ReviewQueue({
         </p>
       )}
 
-      <section className="overflow-hidden rounded-2xl border border-border-default bg-surface-card shadow-sm">
+      <section className="overflow-hidden rounded-2xl border border-border-default bg-surface-card">
         {events.length === 0 ? (
-          <div className="p-12 text-center text-text-secondary">
-            لا توجد فعاليات قيد المراجعة
-          </div>
+<EmptyState icon={ClipboardCheck} message="لا توجد فعاليات قيد المراجعة" action={<Link href="/admin/events" className="inline-flex min-h-11 items-center rounded-lg border border-border-default px-4 py-2 text-sm font-semibold text-primary">عرض كل الفعاليات</Link>} />
         ) : (
-          <div className="overflow-x-auto">
-            <table className="min-w-full text-right">
+          <>
+          <ul className="divide-y divide-border-default md:hidden">
+            {events.map((event) => (
+              <AdminCardRow
+                key={event.id}
+                title={event.title}
+                meta={`${event.faculty.name} · ${event.category.name}`}
+                badge={<span className="status-badge status-badge--pending">قيد المراجعة</span>}
+                extra={<span className="text-xs tabular-nums text-text-secondary">{submittedLabel(event)}</span>}
+                actions={renderActions(event)}
+              />
+            ))}
+          </ul>
+          <div className="hidden overflow-x-auto md:block">
+            <table className="min-w-full text-start">
+              <caption className="sr-only">الفعاليات قيد المراجعة</caption>
               <thead className="border-b border-border-default text-sm text-text-secondary">
                 <tr>
-                  <th className="p-4">العنوان</th>
-                  <th className="p-4">الكلية</th>
-                  <th className="p-4">الفئة</th>
-                  <th className="p-4">وقت الإرسال</th>
-                  <th className="p-4">الإجراءات</th>
+                  <th scope="col" className="p-4">العنوان</th>
+                  <th scope="col" className="p-4">الكلية</th>
+                  <th scope="col" className="p-4">الفئة</th>
+                  <th scope="col" className="p-4">وقت الإرسال</th>
+                  <th scope="col" className="p-4">الإجراءات</th>
                 </tr>
               </thead>
               <tbody>
@@ -107,43 +155,52 @@ export default function ReviewQueue({
                     key={event.id}
                     className="border-b border-border-default last:border-0"
                   >
-                    <td className="p-4 font-medium">{event.title}</td>
+                    <td className="p-4 font-medium"><span className="break-words">{event.title}</span></td>
                     <td className="p-4">{event.faculty.name}</td>
                     <td className="p-4">{event.category.name}</td>
-                    <td className="p-4 text-sm text-text-secondary">
-                      {event.submittedAt
-                        ? new Date(event.submittedAt).toLocaleString("ar-EG")
-                        : "—"}
+                    <td className="p-4 text-sm tabular-nums text-text-secondary">
+                      {submittedLabel(event)}
                     </td>
-                    <td className="p-4">
-                      <div className="flex gap-2">
-                        <button
-                          type="button"
-                          disabled={pendingId !== null}
-                          onClick={() => void decide(event, "approve")}
-                          className="rounded-lg bg-state-success px-3 py-1.5 text-sm text-on-state-success disabled:opacity-60"
-                        >
-                          {pendingId === event.id
-                            ? "جارٍ التنفيذ..."
-                            : "اعتماد"}
-                        </button>
-                        <button
-                          type="button"
-                          disabled={pendingId !== null}
-                          onClick={() => void decide(event, "reject")}
-                          className="rounded-lg border border-error px-3 py-1.5 text-sm text-error disabled:opacity-60"
-                        >
-                          رفض
-                        </button>
-                      </div>
-                    </td>
+                    <td className="p-4">{renderActions(event)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
+          </>
         )}
       </section>
+
+      {decisionTarget && (
+        <ConfirmDialog
+          title={
+            decisionTarget.decision === "approve"
+              ? "اعتماد الفعالية"
+              : "رفض الفعالية"
+          }
+          description={`هل تريد ${
+            decisionTarget.decision === "approve" ? "اعتماد" : "رفض"
+          } الفعالية "${decisionTarget.event.title}"؟`}
+          confirmLabel={
+            decisionTarget.decision === "approve" ? "اعتماد" : "رفض"
+          }
+          tone={decisionTarget.decision === "reject" ? "danger" : "primary"}
+          reason={
+            decisionTarget.decision === "approve"
+              ? { label: "ملاحظة الاعتماد (اختياري)" }
+              : { label: "سبب الرفض", required: true }
+          }
+          pending={pendingId !== null}
+          onClose={() => setDecisionTarget(null)}
+          onConfirm={(reviewNote) =>
+            void decide(
+              decisionTarget.event,
+              decisionTarget.decision,
+              reviewNote,
+            )
+          }
+        />
+      )}
 
       {totalCount > events.length && (
         <p className="mt-4 text-sm text-text-secondary">

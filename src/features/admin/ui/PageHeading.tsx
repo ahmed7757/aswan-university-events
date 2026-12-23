@@ -17,14 +17,14 @@ export function PageHeading({ title, description, action, back = false }: PageHe
         {back && (
           <Link
             href="/admin/events"
-            className="mb-3 inline-flex items-center gap-1 text-sm font-medium text-text-secondary hover:text-primary"
+            className="-ms-2 mb-3 inline-flex min-h-11 items-center gap-1 px-2 text-sm font-medium text-text-secondary hover:text-primary"
           >
             <Icon icon={ArrowRight} size={18} />
-            العودة إلى الأحداث
+            العودة إلى الفعاليات
           </Link>
         )}
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-3xl font-bold text-on-surface">{title}</h1>
+          <h1 className="text-headline-lg font-bold text-on-surface text-balance">{title}</h1>
         </div>
         {description && <p className="mt-2 text-text-secondary">{description}</p>}
       </div>

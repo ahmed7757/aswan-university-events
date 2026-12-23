@@ -1,5 +1,6 @@
 "use client";
 
+import { buttonClassName } from "@/features/ui/Button";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useEventsStore } from "@/store/events/events.store";
@@ -7,14 +8,22 @@ import type { Event } from "@/features/events/types/event.types";
 import { formatCairoDate } from "@/lib/dates";
 import { getEventStatusLabel } from "@/features/events/lib/status-labels";
 import { PageHeading } from "@/features/admin/ui/PageHeading";
+import { CalendarDays } from "lucide-react";
+import { EmptyState, ErrorState, Spinner } from "@/features/ui/EmptyState";
 import { EventThumbnail } from "@/features/admin/ui/EventThumbnail";
+import { AdminCardRow } from "@/features/admin/ui/AdminCardRow";
 import { DataTableSkeleton, ADMIN_EVENT_TABLE_COLUMNS } from "@/features/loading/ui/skeletons";
+import { ConfirmDialog } from "@/features/admin/ui/ConfirmDialog";
 
 
 export default function AdminEventsPage() {
   const { events, pagination, isLoading, error, fetchEvents } = useEventsStore();
   const [pendingAction, setPendingAction] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [confirmTarget, setConfirmTarget] = useState<{
+    event: Event;
+    action: "delete" | "submit";
+  } | null>(null);
 
   const loadEvents = useCallback(
     (page: number) => fetchEvents(page, { pageSize: "10" }),
@@ -27,7 +36,6 @@ export default function AdminEventsPage() {
 
   const handleDelete = async (event: Event) => {
     if (event.status !== "DRAFT") return;
-    if (!window.confirm(`هل تريد حذف الفعالية "${event.title}"؟`)) return;
 
     setPendingAction(`delete:${event.id}`);
     setActionError(null);
@@ -46,12 +54,12 @@ export default function AdminEventsPage() {
       );
     } finally {
       setPendingAction(null);
+      setConfirmTarget(null);
     }
   };
 
   const handleSubmit = async (event: Event) => {
     if (event.status !== "DRAFT") return;
-    if (!window.confirm(`هل تريد إرسال الفعالية "${event.title}" للمراجعة؟`)) return;
 
     setPendingAction(`submit:${event.id}`);
     setActionError(null);
@@ -68,18 +76,62 @@ export default function AdminEventsPage() {
       );
     } finally {
       setPendingAction(null);
+      setConfirmTarget(null);
     }
   };
 
+  const renderActions = (event: Event) => (
+    <div className="flex flex-wrap gap-2">
+  <Link
+    href={`/admin/events/${event.id}/preview`}
+    aria-label={`معاينة الفعالية ${event.title}`}
+    className="inline-flex min-h-11 items-center rounded-lg border border-border-default px-3 py-1.5 text-sm text-text-secondary hover:bg-surface-subtle"
+  >
+    معاينة
+  </Link>
+  {(event.status === "DRAFT" || event.status === "REJECTED") && (
+    <Link
+      href={`/admin/events/${event.id}/edit`}
+      aria-label={`تعديل الفعالية ${event.title}`}
+      className={buttonClassName({ size: "sm" })}
+    >
+      تعديل
+    </Link>
+  )}
+  {event.status === "DRAFT" && (
+    <>
+      <button
+        type="button"
+        disabled={pendingAction !== null}
+        aria-label={`حذف الفعالية ${event.title}`}
+        onClick={() => setConfirmTarget({ event, action: "delete" })}
+        className="inline-flex min-h-11 items-center rounded-lg border border-error px-3 py-1.5 text-sm text-error disabled:opacity-60"
+      >
+        {pendingAction === `delete:${event.id}` ? <span className="inline-flex items-center gap-2"><Spinner />جاري الحذف...</span> : "حذف"}
+      </button>
+      <button
+        type="button"
+        disabled={pendingAction !== null}
+        aria-label={`إرسال الفعالية ${event.title} للمراجعة`}
+        onClick={() => setConfirmTarget({ event, action: "submit" })}
+        className="inline-flex min-h-11 items-center rounded-lg border border-primary px-3 py-1.5 text-sm text-primary disabled:opacity-60"
+      >
+        {pendingAction === `submit:${event.id}` ? <span className="inline-flex items-center gap-2"><Spinner />جاري الإرسال...</span> : "إرسال للمراجعة"}
+      </button>
+    </>
+  )}
+</div>
+  );
+
   return (
-    <div dir="rtl" className="min-h-screen bg-surface-page p-6 text-on-surface sm:p-8">
-      <div className="mx-auto max-w-7xl">
+    <div dir="rtl" className="min-h-screen bg-surface-page text-on-surface">
+      <div className="mx-auto max-w-container-page">
         <PageHeading
-          title="الأحداث"
-          description="إدارة الأحداث بحسب صلاحيات حسابك"
+          title="الفعاليات"
+          description="إدارة الفعاليات بحسب صلاحيات حسابك"
           action={<Link
             href="/admin/events/create"
-            className="inline-flex items-center justify-center rounded-lg bg-primary-container px-4 py-2 font-semibold text-on-primary hover:bg-brand-primary-hover"
+            className={buttonClassName()}
           >
             إنشاء حدث جديد
           </Link>}
@@ -91,88 +143,81 @@ export default function AdminEventsPage() {
           </p>
         )}
 
-        <section className="overflow-hidden rounded-2xl border border-border-default bg-surface-card shadow-sm">
+        <section className="overflow-hidden rounded-2xl border border-border-default bg-surface-card">
           {isLoading ? (
-            <DataTableSkeleton columns={ADMIN_EVENT_TABLE_COLUMNS} label="جارٍ تحميل الأحداث…" />
+            <DataTableSkeleton columns={ADMIN_EVENT_TABLE_COLUMNS} label="جارٍ تحميل الفعاليات…" />
           ) : error ? (
-            <div className="p-12 text-center text-error" role="alert">
-              تعذر تحميل الأحداث. يرجى المحاولة مرة أخرى.
-            </div>
+            <ErrorState
+              message="تعذر تحميل الفعاليات. يرجى المحاولة مرة أخرى."
+              action={<button type="button" onClick={() => void loadEvents(1)} className={buttonClassName({ variant: "secondary", className: "text-text-secondary" })}>المحاولة مرة أخرى</button>}
+            />
           ) : events.length === 0 ? (
-            <div className="p-12 text-center text-text-secondary">لا توجد فعاليات ضمن النطاق المسموح لحسابك.</div>
+            <EmptyState icon={CalendarDays} message="لا توجد فعاليات ضمن النطاق المسموح لحسابك." action={<Link href="/admin/events/create" className={buttonClassName()}>إنشاء حدث جديد</Link>} />
           ) : (
-            <div className="overflow-x-auto">
+            <>
+            <ul className="divide-y divide-border-default md:hidden">
+              {events.map((event) => (
+                <AdminCardRow
+                  key={event.id}
+                  thumbnail={<EventThumbnail src={event.coverImageUrl} alt={event.title} />}
+                  title={event.title}
+                  meta={event.faculty?.name || "—"}
+                  badge={
+                    <span className={`status-badge ${getEventStatusLabel(event.status).className}`}>
+                      {getEventStatusLabel(event.status).label}
+                    </span>
+                  }
+                  extra={
+                    <>
+                      <span className="text-xs tabular-nums text-text-secondary">{formatCairoDate(event.startAt)}</span>
+                      {event.status === "REJECTED" && event.reviewNote && (
+                        <span className="w-full text-xs text-error">سبب الرفض: {event.reviewNote}</span>
+                      )}
+                    </>
+                  }
+                  actions={renderActions(event)}
+                />
+              ))}
+            </ul>
+            <div className="hidden overflow-x-auto md:block">
               <table className="min-w-full table-fixed text-start">
+                <caption className="sr-only">الفعاليات</caption>
                 <thead className="border-b border-border-default text-sm text-text-secondary">
                     <tr className="text-start">
-                      <th className="w-20 p-4 text-start">الصورة</th><th className="w-1/4 p-4 text-start">العنوان</th><th className="w-1/6 p-4 text-start">الكلية</th><th className="w-1/6 p-4 text-start">الفئة</th><th className="w-1/6 px-4 py-4 text-center">حالة النشر</th><th className="w-1/6 p-4 text-start">التوقيت</th><th className="w-48 p-4 text-start">الإجراءات</th>
+                      <th scope="col" className="hidden w-20 p-4 text-start lg:table-cell">الصورة</th><th scope="col" className="w-1/4 p-4 text-start">العنوان</th><th scope="col" className="w-1/6 p-4 text-start">الكلية</th><th scope="col" className="hidden w-1/6 p-4 text-start lg:table-cell">الفئة</th><th scope="col" className="w-1/6 px-4 py-4 text-center">حالة النشر</th><th scope="col" className="hidden w-1/6 p-4 text-start lg:table-cell">التوقيت</th><th scope="col" className="w-48 p-4 text-start">الإجراءات</th>
                   </tr>
                 </thead>
                 <tbody>
                   {events.map((event) => (
                     <tr key={event.id} className="border-b border-border-default last:border-0">
-                      <td className="p-4">
+                      <td className="hidden p-4 lg:table-cell">
                         <EventThumbnail src={event.coverImageUrl} alt={event.title} />
                       </td>
                       <td className="p-4 text-start">
-                        <span className="max-w-xs truncate font-medium">{event.title}</span>
+                        <span className="break-words font-medium">{event.title}</span>
                       </td>
                       <td className="p-4 text-start">{event.faculty?.name || "—"}</td>
-                      <td className="p-4 text-start">{event.category?.name || "—"}</td>
+                      <td className="hidden p-4 text-start lg:table-cell">{event.category?.name || "—"}</td>
                       <td className="px-4 py-4 text-center">
-                        <span className={`rounded-full px-3 py-1 text-sm ${getEventStatusLabel(event.status).className}`}>
+                        <span className={`status-badge ${getEventStatusLabel(event.status).className}`}>
                           {getEventStatusLabel(event.status).label}
                         </span>
                       </td>
-                      <td className="p-4 text-start">
-                        <div className="text-xs text-text-secondary">{formatCairoDate(event.startAt)}</div>
+                      <td className="hidden p-4 text-start lg:table-cell">
+                        <div className="text-xs tabular-nums text-text-secondary">{formatCairoDate(event.startAt)}</div>
                         {event.status === "REJECTED" && event.reviewNote && (
                           <div className="mt-1 text-xs text-error">سبب الرفض: {event.reviewNote}</div>
                         )}
                       </td>
                       <td className="p-4 text-start">
-                        <div className="flex flex-wrap gap-2">
-                          <Link
-                            href={`/admin/events/${event.id}/preview`}
-                            className="rounded-lg border border-border-default px-3 py-1.5 text-sm text-text-secondary hover:bg-surface-subtle"
-                          >
-                            معاينة
-                          </Link>
-                          {(event.status === "DRAFT" || event.status === "REJECTED") && (
-                            <Link
-                              href={`/admin/events/${event.id}/edit`}
-                              className="rounded-lg bg-primary-container px-3 py-1.5 text-sm text-on-primary hover:bg-brand-primary-hover"
-                            >
-                              تعديل
-                            </Link>
-                          )}
-                          {event.status === "DRAFT" && (
-                            <>
-                              <button
-                                type="button"
-                                disabled={pendingAction !== null}
-                                onClick={() => void handleDelete(event)}
-                                className="rounded-lg border border-error px-3 py-1.5 text-sm text-error disabled:opacity-60"
-                              >
-                                {pendingAction === `delete:${event.id}` ? "جاري الحذف..." : "حذف"}
-                              </button>
-                              <button
-                                type="button"
-                                disabled={pendingAction !== null}
-                                onClick={() => void handleSubmit(event)}
-                                className="rounded-lg border border-primary px-3 py-1.5 text-sm text-primary disabled:opacity-60"
-                              >
-                                {pendingAction === `submit:${event.id}` ? "جاري الإرسال..." : "إرسال للمراجعة"}
-                              </button>
-                            </>
-                          )}
-                        </div>
+                        {renderActions(event)}
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
+            </>
           )}
         </section>
 
@@ -182,7 +227,7 @@ export default function AdminEventsPage() {
               type="button"
               disabled={pagination.page <= 1 || isLoading}
               onClick={() => void loadEvents(pagination.page - 1)}
-              className="rounded-lg border border-border-default px-4 py-2 disabled:opacity-50"
+              className="inline-flex min-h-11 items-center rounded-lg border border-border-default px-4 py-2 disabled:opacity-50"
             >
               السابق
             </button>
@@ -193,11 +238,30 @@ export default function AdminEventsPage() {
               type="button"
               disabled={pagination.page >= pagination.totalPages || isLoading}
               onClick={() => void loadEvents(pagination.page + 1)}
-              className="rounded-lg border border-border-default px-4 py-2 disabled:opacity-50"
+              className="inline-flex min-h-11 items-center rounded-lg border border-border-default px-4 py-2 disabled:opacity-50"
             >
               التالي
             </button>
           </div>
+        )}
+        {confirmTarget && (
+          <ConfirmDialog
+            title={confirmTarget.action === "delete" ? "حذف الفعالية" : "إرسال للمراجعة"}
+            description={
+              confirmTarget.action === "delete"
+                ? `هل تريد حذف الفعالية "${confirmTarget.event.title}"؟`
+                : `هل تريد إرسال الفعالية "${confirmTarget.event.title}" للمراجعة؟`
+            }
+            confirmLabel={confirmTarget.action === "delete" ? "حذف" : "إرسال للمراجعة"}
+            tone={confirmTarget.action === "delete" ? "danger" : "primary"}
+            pending={pendingAction !== null}
+            onClose={() => setConfirmTarget(null)}
+            onConfirm={() =>
+              void (confirmTarget.action === "delete"
+                ? handleDelete(confirmTarget.event)
+                : handleSubmit(confirmTarget.event))
+            }
+          />
         )}
       </div>
     </div>

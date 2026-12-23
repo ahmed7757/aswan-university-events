@@ -10,7 +10,13 @@ import {
   publishedCountForFaculty,
 } from "@/features/faculties/presentation";
 import Icon from '@/features/ui/Icon'
+import { Button, ButtonLink } from "@/features/ui/Button"
+import { Input } from "@/features/ui/Input"
+import { Card } from "@/features/ui/Card"
+import { EmptyState, ErrorState } from "@/features/ui/EmptyState"
+import { Landmark } from "lucide-react"
 import { logger } from '@/lib/logger'
+import { FacultiesSkeleton } from "@/features/loading/ui/skeletons";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -26,7 +32,7 @@ export default function FacultiesPage({
   searchParams: Promise<{ q?: string | string[] }>;
 }) {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<FacultiesSkeleton />}>
       <FacultiesContent searchParams={searchParams} />
     </Suspense>
   );
@@ -55,8 +61,13 @@ async function FacultiesContent({
 
   if (!data) {
     return (
-      <main dir="rtl" className="p-8 text-center text-error">
-        تعذر تحميل دليل الكليات. يرجى المحاولة مرة أخرى.
+      <main dir="rtl" className="mx-auto max-w-container-page page-gutter py-section">
+        <Card>
+          <ErrorState
+            message="تعذر تحميل دليل الكليات. يرجى المحاولة مرة أخرى."
+            action={<ButtonLink href="/faculties" variant="secondary">المحاولة مرة أخرى</ButtonLink>}
+          />
+        </Card>
       </main>
     );
   }
@@ -67,56 +78,53 @@ async function FacultiesContent({
   );
 
   return (
-    <main dir="rtl" className="min-h-screen bg-surface-page py-10">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <h1 className="text-3xl font-bold text-on-surface">كليات الجامعة</h1>
-              <p className="mt-2 text-text-secondary">
+    <main dir="rtl" className="min-h-screen bg-surface-page">
+        <section data-surface="dark" className="bg-brand-deep-teal py-section">
+          <div className="mx-auto max-w-container-page page-gutter">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <h1 className="text-headline-lg font-bold text-on-primary text-balance">كليات الجامعة</h1>
+                <p className="mt-2 text-on-primary/80">
                 استكشف الفعاليات المنشورة حسب الكلية
               </p>
             </div>
-            <Link href="/events" className="text-primary hover:underline">
-              العودة إلى الفعاليات
-            </Link>
-          </div>
-          <form method="get" className="mb-8 flex gap-2">
-            <input
-              name="q"
-              defaultValue={query}
-              placeholder="ابحث باسم الكلية"
-              className="h-11 min-w-0 flex-1 rounded-lg border border-border-default bg-surface-card px-4"
-            />
-            <button
-              type="submit"
-              className="rounded-lg bg-primary-container px-5 font-semibold text-on-primary"
-            >
-              بحث
-            </button>
-          </form>
-          {visibleFaculties.length === 0 ? (
-            <div className="rounded-xl border border-border-default bg-surface-card p-12 text-center text-text-secondary">
-              <p>لم نعثر على كلية بهذا الاسم.</p>
-              <Link href="/faculties" className="mt-3 inline-block text-primary underline">
-                عرض جميع الكليات
+              <Link href="/events" className="inline-flex min-h-11 items-center px-2 text-on-primary hover:underline">
+                العودة إلى الفعاليات
               </Link>
             </div>
+          </div>
+        </section>
+        <div className="mx-auto max-w-container-page page-gutter py-section">
+          <form method="get" className="mb-8 flex gap-2">
+            <label htmlFor="faculties-search" className="sr-only">ابحث باسم الكلية</label>
+            <Input id="faculties-search" name="q" defaultValue={query} placeholder="ابحث باسم الكلية" className="min-w-0 flex-1 bg-surface-card" />
+            <Button type="submit" className="shrink-0 px-5">بحث</Button>
+          </form>
+          {visibleFaculties.length === 0 ? (
+            <Card>
+              <EmptyState
+                icon={Landmark}
+                message="لم نعثر على كلية بهذا الاسم."
+                action={<ButtonLink href="/faculties" variant="secondary">عرض جميع الكليات</ButtonLink>}
+              />
+            </Card>
           ) : (
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {visibleFaculties.map((faculty) => (
                 <Link
                   key={faculty.slug}
                   href={facultyEventsHref(faculty.slug)}
-                  className="group rounded-2xl border border-border-default bg-surface-card p-6 shadow-sm transition hover:border-primary/40 hover:shadow-lg"
+                  className="group flex items-start gap-3 rounded-xl border border-border-default bg-surface-card px-6 py-5 transition hover:border-primary/40 hover:shadow-md"
                 >
-                  <Icon icon={facultyIcon(faculty.slug)} size={36} className="mb-5 text-primary" />
-                  <h2 className="text-lg font-bold text-on-surface group-hover:text-primary">
-                    {faculty.name}
-                  </h2>
-                  <p className="mt-2 text-sm text-text-secondary">
-                    {publishedCountForFaculty(faculty.id, publishedCounts)}{" "}
-                    فعالية منشورة
-                  </p>
+                  <div className="min-w-0 flex-1">
+                    <h2 className="text-lg font-bold text-on-surface group-hover:text-primary text-balance">
+                      {faculty.name}
+                    </h2>
+                    <p className="mt-2 text-sm text-text-secondary">
+                      <bdi className="tabular-nums">{publishedCountForFaculty(faculty.id, publishedCounts)}</bdi>{" "}فعالية منشورة
+                    </p>
+                  </div>
+                  <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center text-primary"><Icon icon={facultyIcon(faculty.slug)} size={36} /></span>
                 </Link>
               ))}
             </div>

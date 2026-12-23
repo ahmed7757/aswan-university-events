@@ -1,3 +1,4 @@
+import { buttonClassName } from "@/features/ui/Button";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PageHeading } from "@/features/admin/ui/PageHeading";
@@ -6,6 +7,9 @@ import { AuthError, requireActor, type Actor } from "@/server/auth/actor";
 import { Calendar, CalendarDays, CircleAlert, CircleCheck } from 'lucide-react'
 import Icon from '@/features/ui/Icon'
 import { DashboardEventsTable } from "./dashboard-events-table";
+import { Card } from "@/features/ui/Card"
+import { ErrorState } from "@/features/ui/EmptyState"
+import { ButtonLink } from "@/features/ui/Button"
 import { logger } from '@/lib/logger'
 
 
@@ -22,7 +26,7 @@ export default async function AdminDashboard() {
     throw error;
   }
 
-  let stats = { total: 0, published: 0, draft: 0, today: 0 };
+  let stats: { total: number; published: number; draft: number; today: number } | null = null;
 
   try {
     stats = await loadAdminStats(actor);
@@ -34,73 +38,82 @@ export default async function AdminDashboard() {
       <div dir="rtl">
         <PageHeading
           title="نظرة عامة"
-          description="إدارة الأحداث بحسب صلاحيات حسابك"
-          action={<Link href="/admin/events/create" className="inline-flex items-center gap-2 rounded-lg bg-primary-container px-4 py-2 font-semibold text-on-primary">إنشاء حدث جديد</Link>}
+          description="إدارة الفعاليات بحسب صلاحيات حسابك"
+          action={<Link href="/admin/events/create" className={buttonClassName()}>إنشاء حدث جديد</Link>}
         />
         {/* Stats Cards */}
+        {stats === null ? (
+          <Card className="mb-8">
+            <ErrorState
+              message="تعذر تحميل إحصائيات لوحة التحكم. يرجى المحاولة مرة أخرى."
+              action={<ButtonLink href="/admin/dashboard" variant="secondary">المحاولة مرة أخرى</ButtonLink>}
+            />
+          </Card>
+        ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
           {/* Total Events Card */}
-          <div className="bg-surface-card rounded-xl border border-border-default p-6 shadow-sm hover:shadow-lg transition-all duration-200">
+          <Card className="p-6">
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                <Icon icon={CalendarDays} size={24} />
-              </div>
-              <div>
+              <div className="min-w-0 flex-1">
                 <p className="text-text-secondary text-sm">إجمالي الفعاليات</p>
-                <p className="text-3xl font-bold text-on-surface">
-                  {stats.total || 0}
+                <p className="text-headline-lg font-bold tabular-nums text-on-surface">
+                  {stats?.total ?? 0}
                 </p>
               </div>
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center">
+                <Icon icon={CalendarDays} size={24} />
+              </span>
             </div>
-          </div>
+          </Card>
 
           {/* Published Events Card */}
-          <div className="bg-surface-card rounded-xl border border-border-default p-6 shadow-sm hover:shadow-lg transition-all duration-200">
+          <Card className="p-6">
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-lg bg-state-success/10 flex items-center justify-center">
-                <Icon icon={CircleCheck} size={24} />
-              </div>
-              <div>
+              <div className="min-w-0 flex-1">
                 <p className="text-text-secondary text-sm">
                   الفعاليات المنشورة
                 </p>
-                <p className="text-3xl font-bold text-on-surface">
-                  {stats.published || 0}
+                <p className="text-headline-lg font-bold tabular-nums text-on-surface">
+                  {stats?.published ?? 0}
                 </p>
               </div>
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center">
+                <Icon icon={CircleCheck} size={24} />
+              </span>
             </div>
-          </div>
+          </Card>
 
           {/* Draft Events Card */}
-          <div className="bg-surface-card rounded-xl border border-border-default p-6 shadow-sm hover:shadow-lg transition-all duration-200">
+          <Card className="p-6">
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-lg bg-state-warning/10 flex items-center justify-center">
-                <Icon icon={CircleAlert} size={24} />
-              </div>
-              <div>
+              <div className="min-w-0 flex-1">
                 <p className="text-text-secondary text-sm">الفعاليات المسودة</p>
-                <p className="text-3xl font-bold text-on-surface">
-                  {stats.draft || 0}
+                <p className="text-headline-lg font-bold tabular-nums text-on-surface">
+                  {stats?.draft ?? 0}
                 </p>
               </div>
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center">
+                <Icon icon={CircleAlert} size={24} />
+              </span>
             </div>
-          </div>
+          </Card>
 
           {/* Today's Events Card */}
-          <div className="bg-surface-card rounded-xl border border-border-default p-6 shadow-sm hover:shadow-lg transition-all duration-200">
+          <Card className="p-6">
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                <Icon icon={Calendar} size={24} />
-              </div>
-              <div>
+              <div className="min-w-0 flex-1">
                 <p className="text-text-secondary text-sm">الفعاليات اليوم</p>
-                <p className="text-3xl font-bold text-on-surface">
-                  {stats.today || 0}
+                <p className="text-headline-lg font-bold tabular-nums text-on-surface">
+                  {stats?.today ?? 0}
                 </p>
               </div>
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center">
+                <Icon icon={Calendar} size={24} />
+              </span>
             </div>
-          </div>
+          </Card>
         </div>
+        )}
 
         <DashboardEventsTable />
       </div>

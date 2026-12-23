@@ -8,6 +8,8 @@ import {
   matchAssistantReply,
   replyForQuickQuestion,
 } from "./assistant-data";
+import { Button } from "@/features/ui/Button";
+import { Input } from "@/features/ui/Input";
 
 type Message = { text: string; who: "bot" | "user" };
 
@@ -19,9 +21,12 @@ export default function AssistantPanel() {
   const logRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
     logRef.current?.scrollTo({
       top: logRef.current.scrollHeight,
-      behavior: "smooth",
+      behavior: reduceMotion ? "auto" : "smooth",
     });
   }, [messages]);
 
@@ -45,11 +50,11 @@ export default function AssistantPanel() {
   }
 
   return (
-    <main dir="rtl" className="min-h-screen bg-surface-page py-10">
-      <div className="mx-auto min-w-0 max-w-5xl px-4 sm:px-6 lg:px-8">
+    <main dir="rtl" className="bg-surface-page py-section">
+      <div className="mx-auto min-w-0 max-w-5xl page-gutter">
         <div className="mb-8 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <h1 className="text-3xl font-bold text-on-surface">
+            <h1 className="text-headline-lg font-bold text-on-surface text-balance">
               مساعد Community
             </h1>
             <p className="mt-2 text-text-secondary">
@@ -57,10 +62,10 @@ export default function AssistantPanel() {
             </p>
           </div>
         </div>
-        <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
-          <section className="min-w-0 rounded-2xl border border-border-default bg-surface-card p-4 shadow-sm">
-            <div className="mb-4 rounded-xl bg-brand-deep-teal p-5 text-on-primary">
-              <h2 className="text-xl font-bold text-on-primary">
+        <div className="grid min-w-0 grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
+          <section className="flex min-h-0 min-w-0 flex-col rounded-2xl border border-border-default bg-surface-card p-4">
+            <div className="mb-4 rounded-lg bg-brand-deep-teal p-5 text-on-primary">
+              <h2 className="text-headline-sm font-bold text-on-primary text-balance">
                 أهلًا بك! كيف يمكنني مساعدتك؟
               </h2>
               <p className="mt-2 text-sm leading-7 text-on-primary/90">
@@ -70,41 +75,46 @@ export default function AssistantPanel() {
             </div>
             <div
               ref={logRef}
-              className="h-[20rem] max-h-[28rem] space-y-3 overflow-y-auto p-2"
-              aria-live="polite"
+              className="relative h-[14rem] max-h-[50dvh] min-h-0 shrink-0 space-y-3 overflow-y-auto p-2 sm:h-[20rem] sm:max-h-[28rem]"
+              role="log"
               aria-label="سجل المحادثة"
             >
               {messages.map((message, index) => (
                 <div
                   key={`${message.who}-${index}`}
-                  className={`max-w-[90%] whitespace-pre-wrap break-words rounded-xl px-4 py-3 text-sm leading-7 ${message.who === "user" ? "mr-auto bg-primary-container text-on-primary" : "ml-auto bg-surface-subtle text-on-surface"}`}
+                  className={`w-fit max-w-[90%] whitespace-pre-wrap break-words rounded-xl px-4 py-3 text-sm leading-7 [content-visibility:auto] ${message.who === "user" ? "ms-auto bg-primary-container text-on-primary" : "me-auto bg-surface-subtle text-on-surface"}`}
                 >
+                  <span className="sr-only">
+                    {message.who === "user" ? "أنت: " : "المساعد: "}
+                  </span>
                   {message.text}
                 </div>
               ))}
             </div>
+            <p role="status" aria-live="polite" className="sr-only">
+              {messages.length > 1
+                ? `المساعد: ${messages[messages.length - 1].who === "bot" ? messages[messages.length - 1].text : ""}`
+                : ""}
+            </p>
             <form onSubmit={submit} className="mt-4 flex min-w-0 gap-2">
               <label htmlFor="assistant-input" className="sr-only">
                 اكتب سؤالك
               </label>
-              <input
+              <Input
                 id="assistant-input"
                 value={input}
                 onChange={(event) => setInput(event.target.value)}
                 placeholder="اكتب سؤالك هنا..."
                 autoComplete="off"
-                className="h-11 min-w-0 flex-1 rounded-lg border border-border-default bg-surface-page px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                className="min-w-0 flex-1 px-3 text-base"
               />
-              <button
-                type="submit"
-                className="shrink-0 rounded-lg bg-primary-container px-4 font-semibold text-on-primary focus:outline-none focus:ring-2 focus:ring-primary sm:px-5"
-              >
+              <Button type="submit" className="shrink-0 sm:px-5">
                 إرسال
-              </button>
+              </Button>
             </form>
           </section>
           <aside className="min-w-0 rounded-2xl border border-border-default bg-surface-card p-4">
-            <h2 className="font-bold text-on-surface">أسئلة سريعة</h2>
+            <h2 className="font-bold text-on-surface text-balance">أسئلة سريعة</h2>
             <p className="mt-1 text-xs text-text-secondary">
               اختر سؤالًا لبدء المحادثة
             </p>
@@ -120,7 +130,7 @@ export default function AssistantPanel() {
                       { text: replyForQuickQuestion(question.key), who: "bot" },
                     ]);
                   }}
-                  className="w-full whitespace-normal rounded-lg border border-border-default px-3 py-2 text-right text-sm leading-6 text-on-surface transition hover:border-primary focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="min-h-11 w-full whitespace-normal rounded-lg border border-border-default px-3 py-2 text-start text-sm leading-6 text-on-surface transition hover:border-primary"
                 >
                   {question.label}
                 </button>

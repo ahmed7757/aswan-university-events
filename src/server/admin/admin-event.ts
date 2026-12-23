@@ -28,6 +28,7 @@ export async function loadAdminEventForActor(actor: Actor, id: string) {
       coverImageUrl: true,
       coverImagePublicId: true,
       registrationUrl: true,
+      beneficiaries: true,
       status: true,
       createdAt: true,
       updatedAt: true,

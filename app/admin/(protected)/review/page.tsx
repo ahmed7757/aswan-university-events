@@ -1,3 +1,4 @@
+import { buttonClassName } from "@/features/ui/Button";
 import { requireActor } from "@/server/auth/actor";
 import { prisma } from "@/lib/prisma";
 import ReviewQueue from "./review-queue";
@@ -33,19 +34,20 @@ export default async function ReviewPage() {
     return (
       <div dir="rtl" className="rounded-2xl border border-border-default bg-surface-card p-8 text-center">
         <p className="text-on-surface">هذه الصفحة متاحة لمسؤول القطاع فقط.</p>
-        <a href="/admin/events" className="mt-4 inline-flex rounded-lg bg-primary-container px-4 py-2 font-semibold text-on-primary">العودة إلى الأحداث</a>
+        <a href="/admin/events" className={buttonClassName({ className: "mt-4" })}>العودة إلى الفعاليات</a>
       </div>
     );
   }
 
   if (loadError) {
     return (
-      <main
+      <div
         dir="rtl"
+        role="alert"
         className="rounded-2xl border border-error/20 bg-error-container/10 p-8 text-error"
       >
         تعذر تحميل قائمة المراجعة. يرجى المحاولة مرة أخرى.
-      </main>
+      </div>
     );
   }
 

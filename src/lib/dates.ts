@@ -208,8 +208,8 @@ export function formatCairoDateRange(start: Date | string, end: Date | string) {
   const endParts = cairoDateTimeParts(end)
   const startDate = `${startParts.year}-${startParts.month}-${startParts.day}`
   const endDate = `${endParts.year}-${endParts.month}-${endParts.day}`
-  const startTime = `${startParts.hour}:${startParts.minute}`
-  const endTime = `${endParts.hour}:${endParts.minute}`
+  const startTime = `${startParts.hour}:${startParts.minute} ${startParts.dayPeriod ?? ''}`.trim()
+  const endTime = `${endParts.hour}:${endParts.minute} ${endParts.dayPeriod ?? ''}`.trim()
 
   if (startDate === endDate) {
     return `${startParts.day} ${startParts.month} ${startParts.year}، ${startTime} - ${endTime}`
