@@ -45,8 +45,8 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
         ? `font-bold text-primary${mobile ? " bg-surface-page" : ""}`
         : `text-text-secondary hover:text-on-surface${mobile ? " hover:bg-surface-page" : ""}`
     }`;
-  const navLabel = (href: string, label: string) => (
-    <span className={isNavActive(href) ? "border-b-2 border-accent pb-0.5" : undefined}>{label}</span>
+  const navLabel = (href: string, label: string, mobile = false) => (
+    <span className={isNavActive(href) && !mobile ? "border-b-2 border-accent pb-0.5" : undefined}>{label}</span>
   );
 
   // P1-6: Escape closes drawer and account menu (focus returns to the
@@ -264,7 +264,7 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
                 className={navLinkClass("/admin", true)}
                 onClick={() => setMobileMenuOpen(false)}
               >
-                {navLabel("/admin", "لوحة التحكم")}
+                {navLabel("/admin", "لوحة التحكم", true)}
               </Link>
               <Link
                 href="/admin/events"
@@ -272,7 +272,7 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
                 className={navLinkClass("/admin/events", true)}
                 onClick={() => setMobileMenuOpen(false)}
               >
-                {navLabel("/admin/events", "الفعاليات")}
+                {navLabel("/admin/events", "الفعاليات", true)}
               </Link>
               <Link
                 href="/"
@@ -288,7 +288,7 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
                   className={navLinkClass("/admin/review", true)}
                   onClick={() => setMobileMenuOpen(false)}
                 >
-                  {navLabel("/admin/review", "المراجعة")}
+                  {navLabel("/admin/review", "المراجعة", true)}
                 </Link>
               )}
               {session.user?.role === "PLATFORM_ADMIN" && (
@@ -298,7 +298,7 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
                   className={navLinkClass("/admin/users", true)}
                   onClick={() => setMobileMenuOpen(false)}
                 >
-                  {navLabel("/admin/users", "إدارة المستخدمين")}
+                  {navLabel("/admin/users", "إدارة المستخدمين", true)}
                 </Link>
               )}
               <div className="mt-2 border-t border-border-subtle px-4 pt-3">

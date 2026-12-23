@@ -64,11 +64,11 @@ export default function PublicChrome({
     mobile = false,
   ) => {
     const disabled = "disabled" in item && item.disabled;
-    const className = `${isNavigationActive(item.key, active) ? "font-bold text-primary" : "text-text-secondary"} ${disabled ? "cursor-not-allowed opacity-55" : "hover:text-primary"} ${mobile ? "flex min-h-11 items-center px-4 py-3" : "inline-flex min-h-11 items-center px-1"} text-sm transition-colors`;
+    const className = `${isNavigationActive(item.key, active) ? `font-bold text-primary${mobile ? " bg-surface-page" : ""}` : `text-text-secondary${mobile ? " hover:bg-surface-page" : ""}`} ${disabled ? "cursor-not-allowed opacity-55" : "hover:text-on-surface"} ${mobile ? "flex min-h-11 items-center rounded-lg px-4 py-3" : "inline-flex min-h-11 items-center px-1"} text-sm font-medium transition-colors`;
     if (disabled || !item.href)
       return (
         <span key={item.key} aria-disabled="true" className={className}>
-          <span className={isNavigationActive(item.key, active) ? "border-b-2 border-accent pb-0.5" : undefined}>{item.label}</span>
+          <span className={isNavigationActive(item.key, active) && !mobile ? "border-b-2 border-accent pb-0.5" : undefined}>{item.label}</span>
           {mobile && <span className="ms-2 text-xs">(قريبًا)</span>}
         </span>
       );
@@ -80,7 +80,7 @@ export default function PublicChrome({
         className={className}
         onClick={() => setOpen(false)}
       >
-        <span className={isNavigationActive(item.key, active) ? "border-b-2 border-accent pb-0.5" : undefined}>{item.label}</span>
+        <span className={isNavigationActive(item.key, active) && !mobile ? "border-b-2 border-accent pb-0.5" : undefined}>{item.label}</span>
       </Link>
     );
   };
@@ -97,9 +97,9 @@ export default function PublicChrome({
               height={342}
               className="h-16 w-auto shrink-0 object-contain"
             />
-            <span className="navbar-brand-title">
+            <span className="navbar-brand-title min-w-0">
               جامعة أسوان{" "}
-              <span className="navbar-brand-title__secondary">
+              <span className="navbar-brand-title__secondary hidden sm:inline">
                 | بوابة خدمة المجتمع
               </span>
             </span>

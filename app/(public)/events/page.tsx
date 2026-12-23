@@ -91,7 +91,7 @@ async function EventsResults({ searchParams }: { searchParams: Promise<SearchPar
             <label htmlFor="events-search" className="mb-2 block text-sm font-medium text-on-surface-variant">البحث</label>
             <div className="relative">
               <Icon icon={Search} size={18} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary" />
-              <Input id="events-search" name="q" type="search" defaultValue={filters.q} placeholder="ابحث في العنوان أو الملخص" className="ps-10 pe-24" />
+              <Input id="events-search" name="q" type="search" defaultValue={filters.q} placeholder="ابحث بالعنوان أو الملخص" className="ps-10 pe-20" />
               <Button type="submit" className="absolute inset-y-0 end-0 rounded-e-lg rounded-s-none px-5">بحث</Button>
             </div>
           </div>

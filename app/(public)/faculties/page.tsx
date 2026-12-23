@@ -121,8 +121,7 @@ async function FacultiesContent({
                       {faculty.name}
                     </h2>
                     <p className="mt-2 text-sm text-text-secondary">
-                      {publishedCountForFaculty(faculty.id, publishedCounts)}{" "}
-                      فعالية منشورة
+                      <bdi className="tabular-nums">{publishedCountForFaculty(faculty.id, publishedCounts)}</bdi>{" "}فعالية منشورة
                     </p>
                   </div>
                   <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center text-primary"><Icon icon={facultyIcon(faculty.slug)} size={36} /></span>
