@@ -90,4 +90,13 @@ describe('public event filter accessibility', () => {
       scope: 'all',
     })
   })
+
+  it('search with explicit upcoming scope falls back to all periods on no match', () => {
+    const chosen = parsePublicEventFilters(new URLSearchParams('q=workshop&scope=upcoming'))
+    const resolved = resolvePublicEventFilters(chosen, 0, true)
+    expect(resolved.fellBackToAll).toBe(true)
+    expect(resolved.filters.scope).toBe('all')
+    const browsing = parsePublicEventFilters(new URLSearchParams('scope=upcoming'))
+    expect(resolvePublicEventFilters(browsing, 0, true).fellBackToAll).toBe(false)
+  })
 })

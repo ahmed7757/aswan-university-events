@@ -82,7 +82,7 @@ export default function AssistantPanel() {
               {messages.map((message, index) => (
                 <div
                   key={`${message.who}-${index}`}
-                  className={`max-w-[90%] whitespace-pre-wrap break-words rounded-xl px-4 py-3 text-sm leading-7 ${message.who === "user" ? "ms-auto bg-primary-container text-on-primary" : "me-auto bg-surface-subtle text-on-surface"}`}
+                  className={`max-w-[90%] whitespace-pre-wrap break-words rounded-xl px-4 py-3 text-sm leading-7 [content-visibility:auto] ${message.who === "user" ? "ms-auto bg-primary-container text-on-primary" : "me-auto bg-surface-subtle text-on-surface"}`}
                 >
                   <span className="sr-only">
                     {message.who === "user" ? "أنت: " : "المساعد: "}

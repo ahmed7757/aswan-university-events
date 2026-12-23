@@ -46,7 +46,13 @@ export function resolvePublicEventFilters(
   matchingCount: number,
   scopeExplicit: boolean,
 ): { filters: PublicEventFilters; fellBackToAll: boolean } {
-  if (filters.scope !== 'upcoming' || scopeExplicit || matchingCount > 0) {
+  if (filters.scope !== 'upcoming' || matchingCount > 0) {
+    return { filters, fellBackToAll: false }
+  }
+  // An explicit upcoming scope is respected for browsing, but a search
+  // query that matches nothing upcoming falls back to all periods so a
+  // visible past event can always be found by its title.
+  if (scopeExplicit && !filters.q) {
     return { filters, fellBackToAll: false }
   }
   return {
