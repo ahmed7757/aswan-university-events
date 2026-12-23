@@ -360,7 +360,7 @@ export function EditEventForm({ event, categories }: EditEventFormProps) {
                 الحالة
               </label>
               <div className="flex items-center gap-4">
-                <label className="inline-flex items-center gap-2 cursor-pointer">
+                <label className="-ms-2 inline-flex min-h-11 items-center gap-2 px-2 cursor-pointer">
                   <input
                     type="radio"
                     {...register("status")}
@@ -384,10 +384,10 @@ export function EditEventForm({ event, categories }: EditEventFormProps) {
             )}
 
             {/* Actions */}
-            <div className="flex items-center justify-end gap-4 pt-6 border-t border-border-default">
+            <div className="flex flex-col-reverse gap-3 pt-6 border-t border-border-default sm:flex-row sm:items-center sm:justify-end sm:gap-4">
               <Link
                 href="/admin/events"
-                className="inline-flex min-h-11 items-center gap-2 px-4 py-2 rounded-lg border border-border-default text-text-secondary hover:bg-surface-subtle text-sm font-medium transition-colors"
+                className="inline-flex min-h-11 w-full items-center justify-center gap-2 px-4 py-2 rounded-lg border border-border-default text-text-secondary hover:bg-surface-subtle text-sm font-medium transition-colors sm:w-auto"
               >
                 <Icon icon={X} size={16} />
                 إلغاء
@@ -395,7 +395,7 @@ export function EditEventForm({ event, categories }: EditEventFormProps) {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="inline-flex min-h-11 min-w-44 items-center justify-center gap-2 px-6 py-2.5 rounded-lg bg-primary-container text-on-primary font-semibold [-webkit-tap-highlight-color:transparent] transition-[background-color,transform] duration-150 ease-out hover:bg-brand-primary-hover enabled:active:scale-96 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="inline-flex min-h-11 w-full items-center justify-center gap-2 px-6 py-2.5 sm:w-auto sm:min-w-44 rounded-lg bg-primary-container text-on-primary font-semibold [-webkit-tap-highlight-color:transparent] transition-[background-color,transform] duration-150 ease-out hover:bg-brand-primary-hover enabled:active:scale-96 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isSubmitting ? (
                   <>

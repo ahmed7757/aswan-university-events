@@ -58,7 +58,7 @@ async function FacultiesContent({
     return (
       <main dir="rtl" className="p-8 text-center text-error" role="alert">
         <p>تعذر تحميل دليل الكليات. يرجى المحاولة مرة أخرى.</p>
-        <Link href="/" className="mt-3 inline-block text-primary underline">العودة إلى الرئيسية</Link>
+        <Link href="/" className="mt-3 inline-flex min-h-11 items-center px-2 text-primary underline">العودة إلى الرئيسية</Link>
       </main>
     );
   }
@@ -79,7 +79,7 @@ async function FacultiesContent({
                 استكشف الفعاليات المنشورة حسب الكلية
               </p>
             </div>
-              <Link href="/events" className="text-on-primary hover:underline">
+              <Link href="/events" className="inline-flex min-h-11 items-center px-2 text-on-primary hover:underline">
                 العودة إلى الفعاليات
               </Link>
             </div>

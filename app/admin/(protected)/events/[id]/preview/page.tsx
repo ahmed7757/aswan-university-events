@@ -44,7 +44,7 @@ export default async function EventPreviewPage({
           </p>
           <Link
             href="/admin/events"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-primary-container text-on-primary font-semibold hover:bg-brand-primary-hover transition-colors"
+            className="inline-flex min-h-11 items-center gap-2 px-6 py-3 rounded-lg bg-primary-container text-on-primary font-semibold hover:bg-brand-primary-hover transition-colors"
           >
             <Icon icon={ArrowLeft} size={20} />
             العودة إلى القائمة
@@ -69,7 +69,7 @@ export default async function EventPreviewPage({
         </h1>
         <Link
           href="/admin/events"
-          className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-text-secondary hover:text-primary"
+          className="inline-flex min-h-11 shrink-0 items-center gap-1 px-2 text-sm font-medium text-text-secondary hover:text-primary"
         >
           <Icon icon={ArrowRight} size={18} />
           العودة إلى الفعاليات

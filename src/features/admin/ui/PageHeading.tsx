@@ -17,7 +17,7 @@ export function PageHeading({ title, description, action, back = false }: PageHe
         {back && (
           <Link
             href="/admin/events"
-            className="mb-3 inline-flex items-center gap-1 text-sm font-medium text-text-secondary hover:text-primary"
+            className="-ms-2 mb-3 inline-flex min-h-11 items-center gap-1 px-2 text-sm font-medium text-text-secondary hover:text-primary"
           >
             <Icon icon={ArrowRight} size={18} />
             العودة إلى الفعاليات

@@ -1,3 +1,5 @@
+'use client'
+
 import Link from 'next/link'
 import { ChevronDown } from 'lucide-react'
 import Icon from '@/features/ui/Icon'
@@ -20,15 +22,17 @@ type FilterOption = {
  * hidden and the selects are always visible in flow. There is exactly one
  * set of selects, so no field name or id is ever duplicated in the form.
  *
- * `filters` carries the resolved values the selects display (including the
- * no-upcoming-events fallback to scope=all / latest first), while
- * `appliedFilters` carries what the visitor actually asked for; the badge
- * counts only the latter, so an untouched page shows no badge even when
- * the listing fell back.
+ * `appliedFilters` carries what the visitor actually asked for and is what
+ * the selects display, so the form state always matches the URL: an
+ * untouched page shows the form defaults (upcoming / soonest first) even
+ * when the listing fell back to all / latest first, the badge counts only
+ * applied values, and changing one select auto-submits the plain GET form
+ * (progressive enhancement — with JavaScript off the same fields submit
+ * via the search button, same field names either way).
  */
 export default function PublicEventFilterControls({
-  filters,
-  appliedFilters = filters,
+  filters: _resolvedFilters,
+  appliedFilters = _resolvedFilters,
   faculties,
   categories,
 }: {
@@ -61,27 +65,27 @@ export default function PublicEventFilterControls({
       <div className="absolute inset-x-0 top-full z-30 mt-2 hidden grid-cols-1 gap-4 rounded-2xl border border-border-default bg-surface-card p-5 shadow-lg peer-checked:grid md:static md:mt-4 md:grid md:grid-cols-2 md:rounded-none md:border-0 md:p-0 md:shadow-none lg:grid-cols-4">
         <div>
           <label htmlFor="events-filter-faculty" className="mb-2 block text-sm font-medium text-on-surface-variant">الكلية</label>
-          <select id="events-filter-faculty" name="faculty" defaultValue={filters.faculty} className="h-11 w-full rounded-lg border border-border-default bg-surface-page px-3">
+          <select id="events-filter-faculty" name="faculty" defaultValue={appliedFilters.faculty} onChange={(event) => event.currentTarget.form?.requestSubmit()} className="h-11 w-full rounded-lg border border-border-default bg-surface-page px-3">
             <option value="">جميع الكليات والمعاهد</option>
             {faculties.map((faculty) => <option key={faculty.slug} value={faculty.slug}>{faculty.name}</option>)}
           </select>
         </div>
         <div>
           <label htmlFor="events-filter-domain" className="mb-2 block text-sm font-medium text-on-surface-variant">المجال</label>
-          <select id="events-filter-domain" name="domain" defaultValue={filters.domain} className="h-11 w-full rounded-lg border border-border-default bg-surface-page px-3">
+          <select id="events-filter-domain" name="domain" defaultValue={appliedFilters.domain} onChange={(event) => event.currentTarget.form?.requestSubmit()} className="h-11 w-full rounded-lg border border-border-default bg-surface-page px-3">
             <option value="">كل المجالات</option>
             {categories.map((category) => <option key={category.slug} value={category.slug}>{category.name}</option>)}
           </select>
         </div>
         <div>
           <label htmlFor="events-filter-scope" className="mb-2 block text-sm font-medium text-on-surface-variant">الفترة</label>
-          <select id="events-filter-scope" name="scope" defaultValue={filters.scope} className="h-11 w-full rounded-lg border border-border-default bg-surface-page px-3">
+          <select id="events-filter-scope" name="scope" defaultValue={appliedFilters.scope} onChange={(event) => event.currentTarget.form?.requestSubmit()} className="h-11 w-full rounded-lg border border-border-default bg-surface-page px-3">
             {publicScopeValues.map((scope) => <option key={scope} value={scope}>{scope === 'upcoming' ? 'القادمة' : scope === 'past' ? 'السابقة' : 'الكل'}</option>)}
           </select>
         </div>
         <div>
           <label htmlFor="events-filter-sort" className="mb-2 block text-sm font-medium text-on-surface-variant">الترتيب</label>
-          <select id="events-filter-sort" name="sort" defaultValue={filters.sort} className="h-11 w-full rounded-lg border border-border-default bg-surface-page px-3">
+          <select id="events-filter-sort" name="sort" defaultValue={appliedFilters.sort} onChange={(event) => event.currentTarget.form?.requestSubmit()} className="h-11 w-full rounded-lg border border-border-default bg-surface-page px-3">
             {publicSortValues.map((sort) => <option key={sort} value={sort}>{sort === 'title_ASC' ? 'العنوان تصاعديًا' : sort === 'title_DESC' ? 'العنوان تنازليًا' : sort === 'startAt_DESC' ? 'الأحدث أولًا' : 'الأقرب أولًا'}</option>)}
           </select>
         </div>

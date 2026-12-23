@@ -2,7 +2,7 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import PublicEventFilterControls from '@/features/public/ui/PublicEventFilterControls'
-import { parsePublicEventFilters } from '@/server/public-events/filters'
+import { parsePublicEventFilters, resolvePublicEventFilters } from '@/server/public-events/filters'
 
 describe('public event filter accessibility', () => {
   it('renders discoverable labels for all four filters', () => {
@@ -61,5 +61,33 @@ describe('public event filter accessibility', () => {
       categories: [],
     }))
     expect(oneFilter).toMatch(/data-filter-badge[^>]*>1<\/span>/)
+  })
+
+  it('shows applied defaults in the selects so auto-submit keeps the badge honest', () => {
+    const untouched = parsePublicEventFilters(new URLSearchParams())
+    const resolvedFallback = { ...untouched, scope: 'all' as const, sort: 'startAt_DESC' as const }
+    const markup = renderToStaticMarkup(createElement(PublicEventFilterControls, {
+      filters: resolvedFallback,
+      appliedFilters: untouched,
+      faculties: [],
+      categories: [],
+    }))
+    // Selects reflect the URL (form defaults), not the resolved fallback,
+    // so changing one filter submits scope=upcoming/sort=startAt_ASC and
+    // only the chosen filter counts toward the badge.
+    expect(markup).toMatch(/<option value="upcoming" selected/)
+    expect(markup).toMatch(/<option value="startAt_ASC" selected/)
+  })
+
+  it('fallback respects an explicitly chosen faculty/domain/search', () => {
+    const chosen = parsePublicEventFilters(new URLSearchParams('faculty=education&domain=awareness&q=workshop'))
+    const resolved = resolvePublicEventFilters(chosen, 0, false)
+    expect(resolved.fellBackToAll).toBe(true)
+    expect(resolved.filters).toMatchObject({
+      faculty: 'education',
+      domain: 'awareness',
+      q: 'workshop',
+      scope: 'all',
+    })
   })
 })

@@ -79,8 +79,8 @@ async function EventDetailContent({ params }: { params: Promise<{ slug: string }
   return (
     <main dir="rtl" className="min-h-screen bg-surface-page py-section">
       <div className="mx-auto max-w-5xl page-gutter">
-        <div className="mb-6 flex items-center gap-2 text-sm text-text-secondary">
-          <Link href="/events" className="text-primary hover:underline">الفعاليات</Link>
+        <div className="mb-6 flex flex-wrap items-center gap-2 text-sm text-text-secondary">
+          <Link href="/events" className="-ms-2 inline-flex min-h-11 items-center px-2 text-primary hover:underline">الفعاليات</Link>
           <span>/</span><span className="min-w-0 break-words">{event.title}</span>
         </div>
 

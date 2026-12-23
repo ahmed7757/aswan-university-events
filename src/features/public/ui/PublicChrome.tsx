@@ -28,6 +28,25 @@ export default function PublicChrome({
 }) {
   const active = activeProp ?? "";
   const [open, setOpen] = useState(false);
+  const [pillHidden, setPillHidden] = useState(false);
+  useEffect(() => {
+    // Bug 7: the sticky pill covered card content mid-scroll. Fade it out
+    // while the page is moving and bring it back shortly after scrolling
+    // stops; it stays inside the content column, so footer links are
+    // never covered either way (M1 clearance is unchanged).
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const onScroll = () => {
+      if (document.activeElement?.getAttribute("href") === "/assistant") return;
+      setPillHidden(true);
+      clearTimeout(timer);
+      timer = setTimeout(() => setPillHidden(false), 700);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      clearTimeout(timer);
+    };
+  }, []);
   useEffect(() => {
     const close = (event: KeyboardEvent) => {
       if (event.key === "Escape") setOpen(false);
@@ -43,11 +62,11 @@ export default function PublicChrome({
     mobile = false,
   ) => {
     const disabled = "disabled" in item && item.disabled;
-    const className = `${isNavigationActive(item.key, active) ? `font-bold text-primary${mobile ? "" : " border-b-2 border-accent"}` : "text-text-secondary"} ${disabled ? "cursor-not-allowed opacity-55" : "hover:text-primary"} ${mobile ? "block px-4 py-3" : "pb-1.5"} text-sm transition-colors`;
+    const className = `${isNavigationActive(item.key, active) ? "font-bold text-primary" : "text-text-secondary"} ${disabled ? "cursor-not-allowed opacity-55" : "hover:text-primary"} ${mobile ? "flex min-h-11 items-center px-4 py-3" : "inline-flex min-h-11 items-center px-1"} text-sm transition-colors`;
     if (disabled || !item.href)
       return (
         <span key={item.key} aria-disabled="true" className={className}>
-          <span className={mobile && isNavigationActive(item.key, active) ? "border-b-2 border-accent pb-0.5" : undefined}>{item.label}</span>
+          <span className={isNavigationActive(item.key, active) ? "border-b-2 border-accent pb-0.5" : undefined}>{item.label}</span>
           {mobile && <span className="ms-2 text-xs">(قريبًا)</span>}
         </span>
       );
@@ -59,7 +78,7 @@ export default function PublicChrome({
         className={className}
         onClick={() => setOpen(false)}
       >
-        <span className={mobile && isNavigationActive(item.key, active) ? "border-b-2 border-accent pb-0.5" : undefined}>{item.label}</span>
+        <span className={isNavigationActive(item.key, active) ? "border-b-2 border-accent pb-0.5" : undefined}>{item.label}</span>
       </Link>
     );
   };
@@ -85,8 +104,9 @@ export default function PublicChrome({
           <button
             type="button"
             className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg p-2 text-text-secondary md:hidden"
-            aria-label="فتح القائمة"
+            aria-label={open ? "إغلاق القائمة" : "فتح القائمة"}
             aria-expanded={open}
+            aria-controls="public-mobile-nav"
             onClick={() => setOpen((value) => !value)}
           >
             <Icon icon={open ? X : Menu} size={16} />
@@ -100,6 +120,7 @@ export default function PublicChrome({
         </div>
         {open && (
           <nav
+            id="public-mobile-nav"
             className="border-t border-border-default bg-surface-card p-2 md:hidden"
             aria-label="التنقل العام"
           >
@@ -114,7 +135,8 @@ export default function PublicChrome({
             <Link
               href="/assistant"
               aria-label="افتح المساعد الذكي"
-              className="pointer-events-auto inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-primary-container px-4 text-sm font-semibold text-on-primary shadow-lg transition hover:bg-brand-primary-hover"
+              onFocus={() => setPillHidden(false)}
+              className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-primary-container px-4 text-sm font-semibold text-on-primary shadow-lg transition-[opacity,transform,background-color] duration-200 hover:bg-brand-primary-hover ${pillHidden ? "pointer-events-none translate-y-2 opacity-0" : "pointer-events-auto opacity-100"}`}
             >
               المساعد
             </Link>
@@ -126,14 +148,14 @@ export default function PublicChrome({
           <Link
             href="/"
             aria-label="جامعة أسوان"
-            className="flex min-w-0 items-center gap-3"
+            className="flex min-h-11 shrink-0 items-center gap-3"
           >
             <Image
               src="/footer-logo.png"
               alt=""
               width={132}
               height={45}
-              className="h-16 w-auto max-w-[42vw] drop-shadow-md sm:max-w-none"
+              className="h-14 w-auto shrink-0 object-contain drop-shadow-md sm:h-16"
             />
           </Link>
           <nav
@@ -142,19 +164,19 @@ export default function PublicChrome({
           >
             <Link
               href="/events"
-              className="hover:text-on-primary"
+              className="inline-flex min-h-11 items-center px-2 hover:text-on-primary"
             >
               الفعاليات
             </Link>
             <Link
               href="/faculties"
-              className="hover:text-on-primary"
+              className="inline-flex min-h-11 items-center px-2 hover:text-on-primary"
             >
               الكليات
             </Link>
             <Link
               href="/admin/login"
-              className="hover:text-on-primary"
+              className="inline-flex min-h-11 items-center px-2 hover:text-on-primary"
             >
               دخول الموظفين
             </Link>

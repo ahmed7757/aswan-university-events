@@ -83,7 +83,7 @@ async function EventsResults({ searchParams }: { searchParams: Promise<SearchPar
         </div>
       </section>
       <div className="mx-auto max-w-container-page page-gutter py-section">
-        <form method="get" className="relative mb-6 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2 rounded-2xl border border-border-default bg-surface-card p-5">
+        <form method="get" className="relative mb-6 grid grid-cols-1 gap-3 rounded-2xl border border-border-default bg-surface-card p-5">
           <div className="min-w-0">
             <label htmlFor="events-search" className="mb-2 block text-sm font-medium text-on-surface-variant">البحث</label>
             <div className="relative">
