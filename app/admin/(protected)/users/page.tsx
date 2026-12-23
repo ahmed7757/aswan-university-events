@@ -69,7 +69,7 @@ export default async function UsersPage() {
                 }
                 extra={
                   <span className="w-full break-words text-xs text-text-secondary">
-                    ROLE_LABELS[user.role] || user.role
+                    {ROLE_LABELS[user.role] || user.role}
                     {" · "}
                     {user.faculty?.name || "—"}
                     {" · "}
@@ -102,7 +102,7 @@ export default async function UsersPage() {
                     <td className="p-4 text-start font-medium"><span className="break-words">{user.name}</span></td>
                     <td className="p-4 text-start"><span className="break-words [overflow-wrap:anywhere]">{user.email}</span></td>
                     <td className="p-4 text-start">
-                      ROLE_LABELS[user.role] || user.role
+                      {ROLE_LABELS[user.role] || user.role}
                     </td>
                     <td className="p-4 text-start">
                       {user.faculty?.name || "—"}

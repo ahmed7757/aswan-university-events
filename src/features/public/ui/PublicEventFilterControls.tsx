@@ -11,39 +11,54 @@ type FilterOption = {
 /**
  * The four native selects behind a «الفلاتر» toggle on phones.
  *
- * A plain <details> element, so the panel opens with no JavaScript and the
- * GET form still submits all four fields either way. Below `md` the panel
- * drops down over the results (the form is its containing block); from `md`
- * up the toggle is hidden and the selects are always visible in flow, even
- * while the details element itself is closed.
+ * A checkbox + label pair drives the panel with pure CSS, so it opens with
+ * no JavaScript and the GET form still submits all four fields either way.
+ * (A closed <details> cannot do this job: browsers do not paint its
+ * content at any width, so the panel could never be forced visible from
+ * `md` up without JavaScript.) Below `md` the panel drops down over the
+ * results (the form is its containing block); from `md` up the toggle is
+ * hidden and the selects are always visible in flow. There is exactly one
+ * set of selects, so no field name or id is ever duplicated in the form.
+ *
+ * `filters` carries the resolved values the selects display (including the
+ * no-upcoming-events fallback to scope=all / latest first), while
+ * `appliedFilters` carries what the visitor actually asked for; the badge
+ * counts only the latter, so an untouched page shows no badge even when
+ * the listing fell back.
  */
 export default function PublicEventFilterControls({
   filters,
+  appliedFilters = filters,
   faculties,
   categories,
 }: {
   filters: PublicEventFilters
+  appliedFilters?: PublicEventFilters
   faculties: FilterOption[]
   categories: FilterOption[]
 }) {
   const activeCount =
-    (filters.faculty ? 1 : 0) +
-    (filters.domain ? 1 : 0) +
-    (filters.scope !== 'upcoming' ? 1 : 0) +
-    (filters.sort !== 'startAt_ASC' ? 1 : 0)
+    (appliedFilters.faculty ? 1 : 0) +
+    (appliedFilters.domain ? 1 : 0) +
+    (appliedFilters.scope !== 'upcoming' ? 1 : 0) +
+    (appliedFilters.sort !== 'startAt_ASC' ? 1 : 0)
 
   return (
-    <details className="group shrink-0 md:col-span-2">
-      <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg border border-border-default bg-surface-page px-4 text-sm font-semibold text-on-surface [&::-webkit-details-marker]:hidden md:hidden">
+    <div className="shrink-0 md:col-span-2">
+      <input id="events-filters-toggle" type="checkbox" className="peer sr-only md:hidden" />
+      <label
+        htmlFor="events-filters-toggle"
+        className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-border-default bg-surface-page px-4 text-sm font-semibold text-on-surface peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary peer-checked:[&>[data-filter-badge]]:hidden peer-checked:[&>svg]:rotate-180 md:hidden"
+      >
         الفلاتر
         {activeCount > 0 && (
-          <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-primary-container px-1.5 text-xs font-bold tabular-nums text-on-primary group-open:hidden">
+          <span data-filter-badge className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-primary-container px-1.5 text-xs font-bold tabular-nums text-on-primary">
             {activeCount}
           </span>
         )}
-        <Icon icon={ChevronDown} size={16} className="transition-transform group-open:rotate-180" />
-      </summary>
-      <div className="absolute inset-x-0 top-full z-30 mt-2 hidden grid-cols-1 group-open:grid md:grid gap-4 rounded-2xl border border-border-default bg-surface-card p-5 shadow-lg md:static md:mt-4 md:grid-cols-2 md:rounded-none md:border-0 md:p-0 md:shadow-none lg:grid-cols-4">
+        <Icon icon={ChevronDown} size={16} className="transition-transform" />
+      </label>
+      <div className="absolute inset-x-0 top-full z-30 mt-2 hidden grid-cols-1 gap-4 rounded-2xl border border-border-default bg-surface-card p-5 shadow-lg peer-checked:grid md:static md:mt-4 md:grid md:grid-cols-2 md:rounded-none md:border-0 md:p-0 md:shadow-none lg:grid-cols-4">
         <div>
           <label htmlFor="events-filter-faculty" className="mb-2 block text-sm font-medium text-on-surface-variant">الكلية</label>
           <select id="events-filter-faculty" name="faculty" defaultValue={filters.faculty} className="h-11 w-full rounded-lg border border-border-default bg-surface-page px-3">
@@ -76,6 +91,6 @@ export default function PublicEventFilterControls({
           </Link>
         </div>
       </div>
-    </details>
+    </div>
   )
 }
