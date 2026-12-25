@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import bcrypt from "bcrypt";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireActor } from "@/server/auth/actor";
@@ -12,6 +13,7 @@ const patchSchema = z
     role: z.enum(["PLATFORM_ADMIN", "FACULTY_OFFICER"]).optional(),
     facultyId: z.string().nullable().optional(),
     isActive: z.boolean().optional(),
+    password: z.string().min(8, "كلمة المرور يجب ألا تقل عن 8 أحرف").optional(),
   })
   .strict();
 
@@ -71,6 +73,7 @@ export async function PATCH(
         role: nextRole,
         facultyId,
         isActive: nextActive,
+        ...(body.password ? { passwordHash: await bcrypt.hash(body.password, 10) } : {}),
       },
       select: { id: true, name: true, email: true, role: true, facultyId: true, isActive: true },
     });

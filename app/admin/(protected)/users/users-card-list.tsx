@@ -71,6 +71,7 @@ function EditUserDialog({
   const [role, setRole] = useState(user.role);
   const [facultyId, setFacultyId] = useState(user.facultyId ?? "");
   const [isActive, setIsActive] = useState(user.isActive);
+  const [password, setPassword] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const titleId = useId();
@@ -95,6 +96,7 @@ function EditUserDialog({
         role,
         facultyId: role === "FACULTY_OFFICER" ? facultyId || null : null,
         isActive,
+        ...(password ? { password } : {}),
       });
       onSaved();
     } catch (err) {
@@ -166,6 +168,20 @@ function EditUserDialog({
             </select>
           </div>
         )}
+        <div>
+          <label htmlFor="edit-user-password" className="mb-1 block text-sm font-medium">
+            كلمة مرور جديدة (اختياري)
+          </label>
+          <Input
+            id="edit-user-password"
+            type="password"
+            autoComplete="new-password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            placeholder="اتركها فارغة للإبقاء على الحالية"
+          />
+          <p className="mt-1 text-xs text-text-secondary">8 أحرف على الأقل عند تغييرها.</p>
+        </div>
         <label className="flex min-h-11 items-center gap-2 text-sm font-medium">
           <input
             type="checkbox"
@@ -381,6 +397,131 @@ export function UsersCardList({
           onConfirm={() => setActive(deactivating, false)}
           onClose={() => setDeactivating(null)}
         />
+      )}
+    </>
+  );
+}
+
+export function CreateUserButton({ faculties }: { faculties: { id: string; name: string }[] }) {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [role, setRole] = useState("FACULTY_OFFICER");
+  const [facultyId, setFacultyId] = useState("");
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const nameRef = useRef<HTMLInputElement>(null);
+  const titleId = useId();
+
+  useEffect(() => {
+    if (!open) return;
+    const dialog = dialogRef.current;
+    if (dialog && !dialog.open) dialog.showModal();
+    nameRef.current?.focus();
+  }, [open]);
+
+  const close = () => {
+    dialogRef.current?.close();
+    setOpen(false);
+    setError(null);
+  };
+
+  const save = async () => {
+    setPending(true);
+    setError(null);
+    try {
+      const response = await fetch("/api/admin/users", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name,
+          email,
+          password,
+          role,
+          facultyId: role === "FACULTY_OFFICER" ? facultyId || null : null,
+        }),
+      });
+      if (!response.ok) {
+        const data = await response.json().catch(() => null);
+        throw new Error(data?.error?.message || "تعذر إنشاء الحساب");
+      }
+      close();
+      setName(""); setEmail(""); setPassword(""); setFacultyId("");
+      router.refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "تعذر إنشاء الحساب");
+    } finally {
+      setPending(false);
+    }
+  };
+
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)} className={buttonClassName({ className: "min-h-11 shrink-0" })}>
+        إنشاء حساب
+      </button>
+      {open && (
+        <dialog
+          ref={dialogRef}
+          aria-labelledby={titleId}
+          onCancel={(event) => { event.preventDefault(); if (!pending) close(); }}
+          className="w-[min(92vw,26rem)] rounded-2xl border border-border-default bg-surface-card p-5 text-on-surface backdrop:bg-scrim/50"
+        >
+          <h2 id={titleId} className="text-headline-sm">إنشاء حساب</h2>
+          <div className="mt-4 space-y-4">
+            <div>
+              <label htmlFor="create-user-name" className="mb-1 block text-sm font-medium">الاسم</label>
+              <Input id="create-user-name" ref={nameRef} value={name} onChange={(e) => setName(e.target.value)} />
+            </div>
+            <div>
+              <label htmlFor="create-user-email" className="mb-1 block text-sm font-medium">البريد الإلكتروني</label>
+              <Input id="create-user-email" type="email" dir="ltr" value={email} onChange={(e) => setEmail(e.target.value)} />
+            </div>
+            <div>
+              <label htmlFor="create-user-password" className="mb-1 block text-sm font-medium">كلمة المرور الأولية</label>
+              <Input id="create-user-password" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+              <p className="mt-1 text-xs text-text-secondary">8 أحرف على الأقل.</p>
+            </div>
+            <div>
+              <label htmlFor="create-user-role" className="mb-1 block text-sm font-medium">الدور</label>
+              <select
+                id="create-user-role"
+                value={role}
+                onChange={(e) => { setRole(e.target.value); if (e.target.value === "PLATFORM_ADMIN") setFacultyId(""); }}
+                className="min-h-11 w-full rounded-lg border border-border-default bg-surface-card px-3 text-sm"
+              >
+                {Object.entries(ROLE_LABELS).map(([value, label]) => (
+                  <option key={value} value={value}>{label}</option>
+                ))}
+              </select>
+            </div>
+            {role === "FACULTY_OFFICER" && (
+              <div>
+                <label htmlFor="create-user-faculty" className="mb-1 block text-sm font-medium">الكلية</label>
+                <select
+                  id="create-user-faculty"
+                  required
+                  value={facultyId}
+                  onChange={(e) => setFacultyId(e.target.value)}
+                  className="min-h-11 w-full rounded-lg border border-border-default bg-surface-card px-3 text-sm"
+                >
+                  <option value="">اختر الكلية</option>
+                  {faculties.map((faculty) => (
+                    <option key={faculty.id} value={faculty.id}>{faculty.name}</option>
+                  ))}
+                </select>
+              </div>
+            )}
+            {error && <p role="alert" className="text-sm text-error">{error}</p>}
+          </div>
+          <div className="mt-5 flex gap-2">
+            <button type="button" onClick={save} disabled={pending} className={buttonClassName({ className: "min-h-11" })}>إنشاء</button>
+            <button type="button" onClick={close} disabled={pending} className={buttonClassName({ variant: "secondary", className: "min-h-11" })}>إلغاء</button>
+          </div>
+        </dialog>
       )}
     </>
   );

@@ -1,4 +1,5 @@
 jest.mock('server-only', () => ({}))
+jest.mock('bcrypt', () => ({ hash: jest.fn(async () => 'hashed'), compare: jest.fn(async () => true) }))
 jest.mock('next/server', () => {
   const actual = jest.requireActual('next/server')
   return { ...actual, connection: jest.fn(async () => {}) }
