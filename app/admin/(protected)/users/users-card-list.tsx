@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ConfirmDialog } from "@/features/admin/ui/ConfirmDialog";
 import { buttonClassName } from "@/features/ui/Button";
 import { Input } from "@/features/ui/Input";
+import { MoreVertical } from "lucide-react";
 
 export interface StaffUser {
   id: string;
@@ -22,7 +23,21 @@ const ROLE_LABELS: Record<string, string> = {
   FACULTY_OFFICER: "مسؤول كلية",
 };
 
-const normalize = (value: string) => value.replace(/\s+/g, " ").trim();
+
+
+export function relativeLastLogin(lastLoginAt: Date | string | null): string {
+  if (!lastLoginAt) return "لم يسجل الدخول";
+  const minutes = Math.floor((Date.now() - new Date(lastLoginAt).getTime()) / 60000);
+  if (minutes < 1) return "آخر دخول الآن";
+  if (minutes < 60) return `آخر دخول قبل ${minutes} دقيقة`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return hours === 1 ? "آخر دخول قبل ساعة" : `آخر دخول قبل ${hours} ساعة`;
+  const days = Math.floor(hours / 24);
+  if (days === 1) return "آخر دخول أمس";
+  if (days < 30) return `آخر دخول قبل ${days} يوم`;
+  const months = Math.floor(days / 30);
+  return months === 1 ? "آخر دخول قبل شهر" : `آخر دخول قبل ${months} شهر`;
+}
 
 async function patchUser(id: string, body: Record<string, unknown>) {
   const response = await fetch(`/api/admin/users/${id}`, {
@@ -200,6 +215,13 @@ export function UsersCardList({
   const [deactivating, setDeactivating] = useState<StaffUser | null>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
+  const menuButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+
+  const closeMenu = (userId: string) => {
+    setOpenMenuId(null);
+    menuButtonRefs.current[userId]?.focus();
+  };
 
   const refresh = () => {
     setEditing(null);
@@ -228,79 +250,115 @@ export function UsersCardList({
           {error}
         </p>
       )}
-      <ul className="divide-y divide-border-default md:hidden">
+      <ul className="divide-y divide-border-subtle md:hidden">
         {users.map((user) => {
           const roleLabel = ROLE_LABELS[user.role] || user.role;
-          const showRole = !normalize(user.name).includes(normalize(roleLabel));
-          const showFaculty =
-            !!user.faculty?.name &&
-            !normalize(user.name).includes(normalize(user.faculty.name));
+          const meta = [user.faculty?.name, relativeLastLogin(user.lastLoginAt)]
+            .filter(Boolean)
+            .join(" · ");
+          const menuOpen = openMenuId === user.id;
           return (
-            <li key={user.id} className="p-3">
-              <div className="flex flex-wrap items-center gap-2">
-                <p className="min-w-0 break-words font-medium text-on-surface">
-                  {user.name}
-                </p>
-                <span
-                  className={`status-badge shrink-0 ${user.isActive ? "status-badge--approved" : "status-badge--draft"}`}
-                >
-                  {user.isActive ? "نشط" : "غير نشط"}
+            <li key={user.id} className="relative flex min-h-[76px] items-center gap-3 px-3 py-2">
+              <span
+                aria-hidden="true"
+                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[15px] font-semibold ${
+                  user.role === "PLATFORM_ADMIN"
+                    ? "bg-primary-container text-on-primary"
+                    : "bg-surface-subtle text-on-surface-variant"
+                }`}
+              >
+                {user.name.trim().charAt(0)}
+              </span>
+              <button
+                type="button"
+                onClick={() => setEditing(user)}
+                aria-label={`تعديل حساب ${user.name}`}
+                className="min-w-0 flex-1 text-start"
+              >
+                <span className="flex flex-wrap items-center gap-2">
+                  <span className="truncate text-[15px] font-semibold text-on-surface">
+                    {user.name}
+                  </span>
+                  <span className="rounded-full bg-surface-subtle px-2 py-0.5 text-[11px] font-medium text-text-secondary">
+                    {roleLabel}
+                  </span>
+                  {!user.isActive && (
+                    <span className="rounded-full bg-error-container px-2 py-0.5 text-[11px] font-medium text-error">
+                      موقوف
+                    </span>
+                  )}
                 </span>
-              </div>
-              <p className="mt-1 text-sm text-text-secondary [overflow-wrap:anywhere]">
-                <span dir="ltr">{user.email}</span>
-              </p>
-              <div className="mt-1.5 space-y-1">
-                {(showRole || showFaculty) && (
-                  <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-text-secondary">
-                    {showRole && (
-                      <span className="rounded-full bg-surface-subtle px-2.5 py-1 font-medium text-on-surface-variant">
-                        {roleLabel}
-                      </span>
-                    )}
-                    {showFaculty && <span>{user.faculty?.name}</span>}
-                  </p>
+                <span dir="ltr" className="mt-0.5 block truncate text-start text-[13px] text-text-secondary">
+                  {user.email}
+                </span>
+                {meta && (
+                  <span className="mt-0.5 block truncate text-xs text-text-secondary">
+                    {meta}
+                  </span>
                 )}
-                <p className="text-xs tabular-nums text-text-secondary">
-                  آخر دخول:{" "}
-                  {user.lastLoginAt
-                    ? new Date(user.lastLoginAt).toLocaleString("ar-EG", {
-                        dateStyle: "medium",
-                        timeStyle: "short",
-                      })
-                    : "لم يسجل الدخول"}
-                </p>
-              </div>
-              <div className="mt-3 flex gap-2 border-t border-border-subtle pt-3">
-                <button
-                  type="button"
-                  onClick={() => setEditing(user)}
-                  aria-label={`تعديل حساب ${user.name}`}
-                  className="inline-flex min-h-11 items-center rounded-lg border border-border-default px-4 text-sm font-medium text-text-secondary transition-colors hover:bg-surface-subtle"
+              </button>
+              <button
+                type="button"
+                ref={(el) => {
+                  menuButtonRefs.current[user.id] = el;
+                }}
+                onClick={() => setOpenMenuId(menuOpen ? null : user.id)}
+                aria-label={`إجراءات حساب ${user.name}`}
+                aria-haspopup="menu"
+                aria-expanded={menuOpen}
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-text-secondary transition-colors hover:bg-surface-subtle"
+              >
+                <MoreVertical aria-hidden="true" className="h-5 w-5" />
+              </button>
+              {menuOpen && (
+                <div
+                  role="menu"
+                  aria-label={`إجراءات حساب ${user.name}`}
+                  onKeyDown={(event) => {
+                    if (event.key === "Escape") closeMenu(user.id);
+                  }}
+                  className="absolute end-3 top-full z-20 w-40 rounded-xl border border-border-default bg-surface-card p-1 shadow-lg"
                 >
-                  تعديل
-                </button>
-                {user.isActive ? (
                   <button
                     type="button"
-                    onClick={() => setDeactivating(user)}
-                    aria-label={`تعطيل حساب ${user.name}`}
-                    className="inline-flex min-h-11 items-center rounded-lg border border-error px-4 text-sm font-medium text-error transition-colors hover:bg-error-container"
+                    role="menuitem"
+                    autoFocus
+                    onClick={() => {
+                      setOpenMenuId(null);
+                      setEditing(user);
+                    }}
+                    className="flex min-h-11 w-full items-center rounded-lg px-3 text-start text-sm font-medium text-on-surface hover:bg-surface-subtle"
                   >
-                    تعطيل
+                    تعديل
                   </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => setActive(user, true)}
-                    disabled={pending}
-                    aria-label={`تفعيل حساب ${user.name}`}
-                    className="inline-flex min-h-11 items-center rounded-lg border border-border-default px-4 text-sm font-medium text-primary transition-colors hover:bg-surface-subtle"
-                  >
-                    تفعيل
-                  </button>
-                )}
-              </div>
+                  {user.isActive ? (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setOpenMenuId(null);
+                        setDeactivating(user);
+                      }}
+                      className="flex min-h-11 w-full items-center rounded-lg px-3 text-start text-sm font-medium text-error hover:bg-error-container"
+                    >
+                      تعطيل
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      disabled={pending}
+                      onClick={() => {
+                        setOpenMenuId(null);
+                        setActive(user, true);
+                      }}
+                      className="flex min-h-11 w-full items-center rounded-lg px-3 text-start text-sm font-medium text-primary hover:bg-surface-subtle"
+                    >
+                      تفعيل
+                    </button>
+                  )}
+                </div>
+              )}
             </li>
           );
         })}
