@@ -133,7 +133,7 @@ export default function AdminEventsPage() {
             href="/admin/events/create"
             className={buttonClassName()}
           >
-            إنشاء حدث جديد
+            إنشاء فعالية جديدة
           </Link>}
         />
 
@@ -152,14 +152,14 @@ export default function AdminEventsPage() {
               action={<button type="button" onClick={() => void loadEvents(1)} className={buttonClassName({ variant: "secondary", className: "text-text-secondary" })}>المحاولة مرة أخرى</button>}
             />
           ) : events.length === 0 ? (
-            <EmptyState icon={CalendarDays} message="لا توجد فعاليات ضمن النطاق المسموح لحسابك." action={<Link href="/admin/events/create" className={buttonClassName()}>إنشاء حدث جديد</Link>} />
+            <EmptyState icon={CalendarDays} message="لا توجد فعاليات ضمن النطاق المسموح لحسابك." action={<Link href="/admin/events/create" className={buttonClassName()}>إنشاء فعالية جديدة</Link>} />
           ) : (
             <>
             <ul className="divide-y divide-border-default md:hidden">
               {events.map((event) => (
                 <AdminCardRow
                   key={event.id}
-                  thumbnail={<EventThumbnail src={event.coverImageUrl} alt={event.title} />}
+                  thumbnail={<EventThumbnail src={event.coverImageUrl} alt="" />}
                   title={event.title}
                   meta={event.faculty?.name || "—"}
                   badge={
@@ -191,7 +191,7 @@ export default function AdminEventsPage() {
                   {events.map((event) => (
                     <tr key={event.id} className="border-b border-border-default last:border-0">
                       <td className="hidden p-4 lg:table-cell">
-                        <EventThumbnail src={event.coverImageUrl} alt={event.title} />
+                        <EventThumbnail src={event.coverImageUrl} alt="" />
                       </td>
                       <td className="p-4 text-start">
                         <span className="break-words font-medium">{event.title}</span>

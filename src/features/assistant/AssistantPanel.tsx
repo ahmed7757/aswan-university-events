@@ -55,7 +55,7 @@ export default function AssistantPanel() {
         <div className="mb-8 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <h1 className="text-headline-lg font-bold text-on-surface text-balance">
-              مساعد Community
+              المساعد الذكي
             </h1>
             <p className="mt-2 text-text-secondary">
               مساعد تجريبي يعتمد على ردود معدة مسبقًا.

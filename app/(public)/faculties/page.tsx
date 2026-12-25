@@ -117,7 +117,7 @@ async function FacultiesContent({
                   className="group flex items-start gap-3 rounded-xl border border-border-default bg-surface-card px-6 py-5 transition hover:border-primary/40 hover:shadow-md"
                 >
                   <div className="min-w-0 flex-1">
-                    <h2 className="text-lg font-bold text-on-surface group-hover:text-primary text-balance">
+                    <h2 className="text-headline-sm text-on-surface group-hover:text-primary text-balance">
                       {faculty.name}
                     </h2>
                     <p className="mt-2 text-sm text-text-secondary">

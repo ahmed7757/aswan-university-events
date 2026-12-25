@@ -48,7 +48,7 @@ export function EventCard({
     >
       <Image
         src={event.coverImageUrl}
-        alt={event.title}
+        alt=""
         width={400}
         height={225}
         sizes={sizes}

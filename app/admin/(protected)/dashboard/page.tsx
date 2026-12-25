@@ -39,7 +39,7 @@ export default async function AdminDashboard() {
         <PageHeading
           title="نظرة عامة"
           description="إدارة الفعاليات بحسب صلاحيات حسابك"
-          action={<Link href="/admin/events/create" className={buttonClassName()}>إنشاء حدث جديد</Link>}
+          action={<Link href="/admin/events/create" className={buttonClassName()}>إنشاء فعالية جديدة</Link>}
         />
         {/* Stats Cards */}
         {stats === null ? (
@@ -61,7 +61,7 @@ export default async function AdminDashboard() {
                 </p>
               </div>
               <span className="flex h-10 w-10 shrink-0 items-center justify-center">
-                <Icon icon={CalendarDays} size={24} />
+                <Icon icon={CalendarDays} size={24} className="text-primary" />
               </span>
             </div>
           </Card>
@@ -78,7 +78,7 @@ export default async function AdminDashboard() {
                 </p>
               </div>
               <span className="flex h-10 w-10 shrink-0 items-center justify-center">
-                <Icon icon={CircleCheck} size={24} />
+                <Icon icon={CircleCheck} size={24} className="text-primary" />
               </span>
             </div>
           </Card>
@@ -93,7 +93,7 @@ export default async function AdminDashboard() {
                 </p>
               </div>
               <span className="flex h-10 w-10 shrink-0 items-center justify-center">
-                <Icon icon={CircleAlert} size={24} />
+                <Icon icon={CircleAlert} size={24} className="text-primary" />
               </span>
             </div>
           </Card>
@@ -108,7 +108,7 @@ export default async function AdminDashboard() {
                 </p>
               </div>
               <span className="flex h-10 w-10 shrink-0 items-center justify-center">
-                <Icon icon={Calendar} size={24} />
+                <Icon icon={Calendar} size={24} className="text-primary" />
               </span>
             </div>
           </Card>

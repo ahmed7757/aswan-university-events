@@ -287,7 +287,7 @@ export function EventForm(props: EventFormProps) {
     <>
         <div className="max-w-3xl mx-auto">
           <PageHeading
-            title={isEdit ? "تعديل الفعالية" : "إنشاء حدث جديد"}
+            title={isEdit ? "تعديل الفعالية" : "إنشاء فعالية جديدة"}
             description={isEdit ? "حدث تغييرات على الفعالية ثم احفظ التغييرات" : "املأ النموذج أدناه لإنشاء فعالية جديدة"}
             back
           />

@@ -127,14 +127,14 @@ export function DashboardEventsTable() {
               label="جارٍ تحميل الفعاليات…"
             /></div>
           ) : events.length === 0 ? (
-            <EmptyState icon={CalendarDays} message="لا توجد فعاليات لعرضها" action={<Link href="/admin/events/create" className={buttonClassName()}>إنشاء حدث جديد</Link>} />
+            <EmptyState icon={CalendarDays} message="لا توجد فعاليات لعرضها" action={<Link href="/admin/events/create" className={buttonClassName()}>إنشاء فعالية جديدة</Link>} />
           ) : (
           <>
           <ul className="divide-y divide-border-default md:hidden">
             {events.map((event: Event) => (
               <AdminCardRow
                 key={event.id}
-                thumbnail={<EventThumbnail src={event.coverImageUrl} alt={event.title} />}
+                thumbnail={<EventThumbnail src={event.coverImageUrl} alt="" />}
                 title={event.title}
                 meta={[event.faculty?.name, event.category?.name].filter(Boolean).join(" · ") || "—"}
                 badge={
@@ -162,7 +162,7 @@ export function DashboardEventsTable() {
                       className="border-b border-border-default hover:bg-surface-subtle"
                     >
                       <td className="hidden p-4 lg:table-cell">
-                        <EventThumbnail src={event.coverImageUrl} alt={event.title} />
+                        <EventThumbnail src={event.coverImageUrl} alt="" />
                       </td>
                       <td className="p-4 text-start">
                         <span className="break-words font-medium">{event.title}</span>

@@ -144,9 +144,9 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
               >
                 <Image
                   src="/aswan%20header%20logo.png"
-                  alt="شعار جامعة أسوان"
-                  width={40}
-                  height={40}
+                  alt=""
+                  width={274}
+                  height={342}
                   className="h-16 w-auto shrink-0 object-contain"
                 />
                 <span className="navbar-brand-title hidden sm:inline">

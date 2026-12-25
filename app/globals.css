@@ -19,7 +19,7 @@
   --color-error-container: 255 218 214;
   --color-text-secondary: 78 102 91;
   --color-text-primary: #173D32;
-  --color-border-default: #A8BFA2;
+  --color-border-default: #6E9468;
   --color-border-subtle: #E4E9DC;
   --color-state-success: 8 122 85;
   --color-on-state-success: #ffffff;
@@ -27,7 +27,7 @@
   --color-home-hero-start: 223 231 217;
   --color-home-hero-mid: 237 238 226;
   --color-skeleton-sheen: 255 255 255;
-  --color-accent: 212 154 39;
+  --color-accent: 181 127 26;
   --color-accent-hover: 234 185 68;
   --color-on-accent: #173D32;
 }
@@ -182,6 +182,10 @@
 
     .navigation-progress {
       transition: none;
+    }
+
+    *, *::before, *::after {
+      transition-duration: 0.01ms !important;
     }
 
     .animate-slide-down,
