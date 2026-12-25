@@ -251,14 +251,14 @@ export function UsersCardList({
         </p>
       )}
       <ul className="divide-y divide-border-subtle md:hidden">
-        {users.map((user) => {
+        {users.map((user, index) => {
           const roleLabel = ROLE_LABELS[user.role] || user.role;
           const meta = [user.faculty?.name, relativeLastLogin(user.lastLoginAt)]
             .filter(Boolean)
             .join(" · ");
           const menuOpen = openMenuId === user.id;
           return (
-            <li key={user.id} className="relative flex min-h-[76px] items-center gap-3 px-3 py-1.5">
+            <li key={user.id} className={`relative flex min-h-[76px] items-center gap-3 px-3 py-1.5 ${menuOpen ? "z-30" : ""}`}>
               <span
                 aria-hidden="true"
                 className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[15px] font-semibold ${
@@ -317,7 +317,7 @@ export function UsersCardList({
                   onKeyDown={(event) => {
                     if (event.key === "Escape") closeMenu(user.id);
                   }}
-                  className="absolute end-3 top-full z-20 w-40 rounded-xl border border-border-default bg-surface-card p-1 shadow-lg"
+                  className={`absolute end-3 z-30 w-40 rounded-xl border border-border-default bg-surface-card p-1 shadow-lg ${index === users.length - 1 && users.length > 1 ? "bottom-full mb-1" : "top-full mt-1"}`}
                 >
                   <button
                     type="button"
