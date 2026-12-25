@@ -22,7 +22,7 @@ export function AdminCardRow({
   actions?: ReactNode;
 }) {
   return (
-    <li className="flex gap-3 p-4">
+    <li className="flex gap-3 p-3 transition-colors hover:bg-surface-page/70">
       {thumbnail}
       <div className="min-w-0 flex-1">
         <p className="break-words font-medium">{title}</p>
@@ -31,13 +31,13 @@ export function AdminCardRow({
             {meta}
           </p>
         )}
-        {(badge || extra) && (
+        {(badge || extra || actions) && (
           <div className="mt-2 flex flex-wrap items-center gap-2">
             {badge}
             {extra}
+            {actions && <span className="ms-auto">{actions}</span>}
           </div>
         )}
-        {actions && <div className="mt-3">{actions}</div>}
       </div>
     </li>
   );

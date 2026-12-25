@@ -138,9 +138,9 @@ export default function ReviewQueue({
             ))}
           </ul>
           <div className="hidden overflow-x-auto md:block">
-            <table className="min-w-full text-start">
+            <table className="admin-table">
               <caption className="sr-only">الفعاليات قيد المراجعة</caption>
-              <thead className="border-b border-border-default text-sm text-text-secondary">
+              <thead>
                 <tr>
                   <th scope="col" className="p-4">العنوان</th>
                   <th scope="col" className="p-4">الكلية</th>

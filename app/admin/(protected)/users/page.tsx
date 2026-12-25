@@ -80,7 +80,7 @@ export default async function UsersPage() {
                     {user.faculty?.name || "—"}
                     {" · "}
                     {user.lastLoginAt
-                      ? new Date(user.lastLoginAt).toLocaleString("ar-EG")
+                      ? new Date(user.lastLoginAt).toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" })
                       : "لم يسجل الدخول"}
                   </span>
                 }
@@ -88,16 +88,16 @@ export default async function UsersPage() {
             ))}
           </ul>
           <div className="hidden overflow-x-auto md:block">
-            <table className="min-w-full table-fixed text-start">
+            <table className="admin-table table-fixed">
               <caption className="sr-only">دليل حسابات فريق العمل</caption>
-              <thead className="border-b border-border-default text-sm text-text-secondary">
+              <thead>
                 <tr className="text-start">
-                  <th scope="col" className="w-[15%] p-4 text-start">الاسم</th>
-                  <th scope="col" className="w-[25%] p-4 text-start">البريد الإلكتروني</th>
-                  <th scope="col" className="w-[15%] p-4 text-start">الدور</th>
-                  <th scope="col" className="hidden w-[15%] p-4 text-start lg:table-cell">الكلية</th>
-                  <th scope="col" className="w-[10%] p-4 text-start">الحالة</th>
-                  <th scope="col" className="hidden w-[20%] p-4 text-start lg:table-cell">آخر تسجيل دخول</th>
+                  <th scope="col" className="w-[15%] text-start">الاسم</th>
+                  <th scope="col" className="w-[25%] text-start">البريد الإلكتروني</th>
+                  <th scope="col" className="w-[15%] text-start">الدور</th>
+                  <th scope="col" className="hidden w-[15%] text-start lg:table-cell">الكلية</th>
+                  <th scope="col" className="w-[10%] text-start">الحالة</th>
+                  <th scope="col" className="hidden w-[20%] text-start lg:table-cell">آخر تسجيل دخول</th>
                 </tr>
               </thead>
               <tbody>
@@ -111,7 +111,7 @@ export default async function UsersPage() {
                     <td className="p-4 text-start">
                       {ROLE_LABELS[user.role] || user.role}
                     </td>
-                    <td className="hidden p-4 text-start lg:table-cell">
+                    <td className="hidden text-start lg:table-cell">
                       {user.faculty?.name || "—"}
                     </td>
                     <td className="p-4 text-start">
@@ -119,9 +119,9 @@ export default async function UsersPage() {
                         {user.isActive ? "نشط" : "غير نشط"}
                       </span>
                     </td>
-                    <td className="hidden p-4 text-start text-sm text-text-secondary lg:table-cell">
+                    <td className="hidden text-start text-sm text-text-secondary lg:table-cell">
                       {user.lastLoginAt
-                        ? new Date(user.lastLoginAt).toLocaleString("ar-EG")
+                        ? new Date(user.lastLoginAt).toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" })
                         : "لم يسجل الدخول"}
                     </td>
                   </tr>

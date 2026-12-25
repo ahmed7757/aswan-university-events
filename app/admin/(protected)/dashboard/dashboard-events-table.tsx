@@ -148,11 +148,11 @@ export function DashboardEventsTable() {
             ))}
           </ul>
           <div className="hidden overflow-x-auto px-6 pb-6 md:block">
-            <table className="min-w-full table-fixed bg-surface-card rounded-lg">
+            <table className="admin-table table-fixed">
               <caption className="sr-only">أحدث الفعاليات</caption>
               <thead>
                 <tr className="border-b border-border-default text-start text-sm text-text-secondary">
-                  <th scope="col" className="hidden w-20 p-4 text-start lg:table-cell">الصورة</th><th scope="col" className="w-1/4 p-4 text-start">العنوان</th><th scope="col" className="w-1/6 p-4 text-start">الكلية</th><th scope="col" className="hidden w-1/6 p-4 text-start lg:table-cell">الفئة</th><th scope="col" className="w-1/6 px-4 py-4 text-center">الحالة</th><th scope="col" className="hidden w-1/6 p-4 text-start lg:table-cell">التاريخ</th><th scope="col" className="w-48 p-4 text-start">الإجراءات</th>
+                  <th scope="col" className="hidden w-20 text-start lg:table-cell">الصورة</th><th scope="col" className="w-1/4 text-start">العنوان</th><th scope="col" className="w-1/6 text-start">الكلية</th><th scope="col" className="hidden w-1/6 text-start lg:table-cell">الفئة</th><th scope="col" className="w-1/6 text-center">الحالة</th><th scope="col" className="hidden w-1/6 text-start lg:table-cell">التاريخ</th><th scope="col" className="w-48 text-start">الإجراءات</th>
                 </tr>
               </thead>
               <tbody>
@@ -161,25 +161,25 @@ export function DashboardEventsTable() {
                       key={event.id}
                       className="border-b border-border-default hover:bg-surface-subtle"
                     >
-                      <td className="hidden p-4 lg:table-cell">
+                      <td className="hidden lg:table-cell">
                         <EventThumbnail src={event.coverImageUrl} alt="" />
                       </td>
                       <td className="p-4 text-start">
                         <span className="break-words font-medium">{event.title}</span>
                       </td>
                       <td className="p-4 text-start">{event.faculty?.name || "—"}</td>
-                      <td className="hidden p-4 text-start lg:table-cell">{event.category?.name || "—"}</td>
+                      <td className="hidden text-start lg:table-cell">{event.category?.name || "—"}</td>
                       <td className="px-4 py-4 text-center">
                         <span
                           className={cn(
-                            "status-badge",
+                           "status-badge",
                             getEventStatusLabel(event.status).className,
                           )}
                         >
                           {getEventStatusLabel(event.status).label}
                         </span>
                       </td>
-                      <td className="hidden p-4 text-start lg:table-cell">
+                      <td className="hidden text-start lg:table-cell">
                         <span className="text-sm tabular-nums">
                           {formatCairoDate(event.startAt)}
                         </span>
