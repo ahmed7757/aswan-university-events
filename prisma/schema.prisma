@@ -10,12 +10,10 @@ datasource db {
 
 // Staff roles for the Community Connect demo:
 // - PLATFORM_ADMIN = مدير المنصة
-// - SECTOR_OFFICER = مسؤول قطاع
 // - FACULTY_OFFICER = مسؤول كلية
 // There is no student role and no public signup: a visitor reads the public site without an account.
 enum Role {
   PLATFORM_ADMIN
-  SECTOR_OFFICER
   FACULTY_OFFICER
 }
 
@@ -27,8 +25,8 @@ enum EventStatus {
   REJECTED
 }
 
-// A user with role FACULTY_OFFICER must have a facultyId, and a SECTOR_OFFICER
-// or PLATFORM_ADMIN has none; this constraint is enforced in application code.
+// A user with role FACULTY_OFFICER must have a facultyId, and a
+// PLATFORM_ADMIN has none; this constraint is enforced in application code.
 model User {
   id           String    @id @default(cuid())
   name         String

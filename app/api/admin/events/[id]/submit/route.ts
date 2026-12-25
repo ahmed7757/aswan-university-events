@@ -13,16 +13,14 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
-    const actor = await requireActor(['FACULTY_OFFICER'])
+    const actor = await requireActor(['PLATFORM_ADMIN', 'FACULTY_OFFICER'])
 
-    if (!actor.facultyId) {
+    if (actor.role === 'FACULTY_OFFICER' && !actor.facultyId) {
       throw new AuthError(403, 'غير مسموح')
     }
-
-    const facultyId = actor.facultyId
     const { id } = await params
     const result = await prisma.event.updateMany({
-      where: { id, facultyId, status: 'DRAFT' },
+      where: { id, ...facultyScope(actor), status: 'DRAFT' },
       data: { status: 'PENDING', submittedAt: new Date() },
     })
 

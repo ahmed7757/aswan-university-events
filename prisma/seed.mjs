@@ -13,7 +13,6 @@ function getRequiredEnv(name) {
 
 async function main() {
   const platformAdminPassword = getRequiredEnv('DEMO_PLATFORM_ADMIN_PASSWORD')
-  const sectorOfficerPassword = getRequiredEnv('DEMO_SECTOR_OFFICER_PASSWORD')
   const facultyOfficerPassword = getRequiredEnv('DEMO_FACULTY_OFFICER_PASSWORD')
 
   console.log('Starting Community Connect demo seed...')
@@ -78,13 +77,6 @@ async function main() {
       role: 'PLATFORM_ADMIN',
       facultyId: null,
       password: platformAdminPassword,
-    },
-    {
-      email: 'sector@aswan.edu.eg',
-      name: 'مسؤول قطاع خدمة المجتمع',
-      role: 'SECTOR_OFFICER',
-      facultyId: null,
-      password: sectorOfficerPassword,
     },
     {
       email: 'officer@aswan.edu.eg',

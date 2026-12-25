@@ -33,10 +33,10 @@ through review. Live at https://aswan-university-events.vercel.app/
 
 ## Roles and workflow
 
-Three roles (`Role` enum in `prisma/schema.prisma`):
+Two roles (`Role` enum in `prisma/schema.prisma`):
 
-- `PLATFORM_ADMIN` — platform administrator
-- `SECTOR_OFFICER` — sector officer; reviews submitted events
+- `PLATFORM_ADMIN` — platform administrator; reviews submitted events and
+  creates and edits events for any faculty
 - `FACULTY_OFFICER` — faculty officer, tied to one faculty; creates and edits
   that faculty's events
 

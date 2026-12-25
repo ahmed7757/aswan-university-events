@@ -13,7 +13,7 @@ export const staffDirectorySelect = {
 
 export function getStaffDirectory(prisma: PrismaClient) {
   return prisma.user.findMany({
-    where: { role: { in: ['PLATFORM_ADMIN', 'SECTOR_OFFICER', 'FACULTY_OFFICER'] } },
+    where: { role: { in: ['PLATFORM_ADMIN', 'FACULTY_OFFICER'] } },
     orderBy: { name: 'asc' },
     select: staffDirectorySelect,
   })

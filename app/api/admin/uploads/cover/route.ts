@@ -29,9 +29,9 @@ function hasSignature(bytes: Uint8Array, type: string) {
 
 export async function POST(request: Request) {
   try {
-    const actor = await requireActor(['FACULTY_OFFICER'])
+    const actor = await requireActor(['PLATFORM_ADMIN', 'FACULTY_OFFICER'])
 
-    if (!actor.facultyId) {
+    if (actor.role === 'FACULTY_OFFICER' && !actor.facultyId) {
       throw new AuthError(403, 'غير مسموح')
     }
 
@@ -73,7 +73,7 @@ export async function POST(request: Request) {
       url: uploaded.secure_url,
       publicId: uploaded.public_id,
       userId: actor.id,
-      facultyId: actor.facultyId,
+      facultyId: actor.role === 'FACULTY_OFFICER' ? actor.facultyId : String(formData.get('facultyId') || ''),
     })
 
     if (!receipt) {

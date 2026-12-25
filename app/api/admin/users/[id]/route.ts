@@ -9,7 +9,7 @@ const SEEDED_ADMIN_EMAIL = "admin@aswan.edu.eg";
 const patchSchema = z
   .object({
     name: z.string().trim().min(1).optional(),
-    role: z.enum(["PLATFORM_ADMIN", "SECTOR_OFFICER", "FACULTY_OFFICER"]).optional(),
+    role: z.enum(["PLATFORM_ADMIN", "FACULTY_OFFICER"]).optional(),
     facultyId: z.string().nullable().optional(),
     isActive: z.boolean().optional(),
   })

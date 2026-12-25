@@ -11,7 +11,7 @@ const privateHeaders = {
 export async function GET() {
   await connection()
   try {
-    const actor = await requireActor(['FACULTY_OFFICER'])
+    const actor = await requireActor(['PLATFORM_ADMIN', 'FACULTY_OFFICER'])
     const options = await loadEventOptions(actor)
 
     return NextResponse.json(

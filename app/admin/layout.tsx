@@ -30,8 +30,7 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
 
   const roleLabels: Record<string, string> = {
     PLATFORM_ADMIN: "مدير المنصة",
-    SECTOR_OFFICER: "مسؤول قطاع",
-    FACULTY_OFFICER: "مسؤول كلية",
+      FACULTY_OFFICER: "مسؤول كلية",
   };
   const roleLabel = roleLabels[session?.user?.role || ""] || "الحساب";
 
@@ -174,7 +173,7 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
                 >
                   {navLabel("/admin/events", "الفعاليات")}
                 </Link>
-                {session.user?.role === "SECTOR_OFFICER" && (
+                {session.user?.role === "PLATFORM_ADMIN" && (
                   <Link
                     href="/admin/review"
                     aria-current={isNavActive("/admin/review") ? "page" : undefined}
@@ -281,7 +280,7 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
               >
                 الموقع العام
               </Link>
-              {session.user?.role === "SECTOR_OFFICER" && (
+              {session.user?.role === "PLATFORM_ADMIN" && (
                 <Link
                   href="/admin/review"
                   aria-current={isNavActive("/admin/review") ? "page" : undefined}

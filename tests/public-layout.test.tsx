@@ -66,13 +66,13 @@ describe('public route-group layout chrome', () => {
     expect(markup).toMatch(/href="\/faculties"[^>]*aria-current="page"|aria-current="page"[^>]*href="\/faculties"/)
   })
 
-  it('renders platform-admin navigation without the faculty create link on home', async () => {
+  it('renders platform-admin navigation with the create link on home', async () => {
     mockedAuth.mockResolvedValue({ user: { id: accounts.platform.id } })
     mockedUser.mockResolvedValue(accounts.platform)
     const markup = await renderLayout('/')
 
     expect(markup).toContain('href="/admin"')
-    expect(markup).not.toContain('href="/admin/events/create"')
+    expect(markup).toContain('href="/admin/events/create"')
     expect(markup).toMatch(/href="\/"[^>]*aria-current="page"|aria-current="page"[^>]*href="\/"/)
   })
 

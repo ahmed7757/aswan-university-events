@@ -43,7 +43,7 @@ const mockedRevalidateTag = revalidateTag as jest.Mock
 
 const accounts = {
   facultyA: { id: 'faculty-officer-a', email: 'a@example.test', name: 'Faculty A', role: 'FACULTY_OFFICER', facultyId: 'faculty-a', isActive: true },
-  sector: { id: 'sector-officer', email: 'sector@example.test', name: 'Sector', role: 'SECTOR_OFFICER', facultyId: null, isActive: true },
+  sector: { id: 'platform-admin-2', email: 'platform2@example.test', name: 'Platform Two', role: 'PLATFORM_ADMIN', facultyId: null, isActive: true },
   platform: { id: 'platform-admin', email: 'platform@example.test', name: 'Platform', role: 'PLATFORM_ADMIN', facultyId: null, isActive: true },
 }
 
@@ -166,11 +166,15 @@ describe('admin event route handlers', () => {
     })
   })
 
-  it('denies non-faculty submitters before any write', async () => {
+  it('allows platform admin submitters cross-faculty', async () => {
     useAccount(accounts.platform)
+    mockedEvent.updateMany.mockResolvedValue({ count: 1 })
     const response = await submit({} as never, params('event-a'))
-    expect(response.status).toBe(403)
-    expect(mockedEvent.updateMany).not.toHaveBeenCalled()
+    expect(response.status).toBe(200)
+    expect(mockedEvent.updateMany).toHaveBeenCalledWith({
+      where: { id: 'event-a', status: 'DRAFT' },
+      data: { status: 'PENDING', submittedAt: expect.any(Date) },
+    })
     expect(mockedRevalidateTag).not.toHaveBeenCalled()
   })
 })
@@ -198,7 +202,7 @@ describe('admin stats Cairo day boundaries', () => {
 })
 
 describe('review decision route handlers', () => {
-  it('allows sector approval with PENDING condition and publication metadata', async () => {
+  it('allows platform admin approval with PENDING condition and publication metadata', async () => {
     useAccount(accounts.sector)
     mockedEvent.updateMany.mockResolvedValue({ count: 1 })
     const response = await approve(jsonRequest({ reviewNote: 'Approved' }), params('event-a'))
@@ -206,11 +210,11 @@ describe('review decision route handlers', () => {
     expect(mockedRevalidateTag).toHaveBeenCalledWith('events', { expire: 0 })
     expect(mockedEvent.updateMany).toHaveBeenCalledWith(expect.objectContaining({
       where: { id: 'event-a', status: 'PENDING' },
-      data: expect.objectContaining({ status: 'PUBLISHED', reviewedById: 'sector-officer', publishedAt: expect.any(Date), reviewedAt: expect.any(Date) }),
+      data: expect.objectContaining({ status: 'PUBLISHED', reviewedById: 'platform-admin-2', publishedAt: expect.any(Date), reviewedAt: expect.any(Date) }),
     }))
   })
 
-  it('allows sector rejection with PENDING condition and review metadata', async () => {
+  it('allows platform admin rejection with PENDING condition and review metadata', async () => {
     useAccount(accounts.sector)
     mockedEvent.updateMany.mockResolvedValue({ count: 1 })
     const response = await reject(jsonRequest({ reviewNote: 'Needs correction' }), params('event-a'))
@@ -218,12 +222,12 @@ describe('review decision route handlers', () => {
     expect(mockedRevalidateTag).not.toHaveBeenCalled()
     expect(mockedEvent.updateMany).toHaveBeenCalledWith(expect.objectContaining({
       where: { id: 'event-a', status: 'PENDING' },
-      data: expect.objectContaining({ status: 'REJECTED', reviewedById: 'sector-officer', reviewedAt: expect.any(Date) }),
+      data: expect.objectContaining({ status: 'REJECTED', reviewedById: 'platform-admin-2', reviewedAt: expect.any(Date) }),
     }))
   })
 
-  it('denies platform approval and performs no write', async () => {
-    useAccount(accounts.platform)
+  it('denies faculty officer approval and performs no write', async () => {
+    useAccount(accounts.facultyA)
     const response = await approve(jsonRequest({}), params('event-a'))
     expect(response.status).toBe(403)
     expect(mockedEvent.updateMany).not.toHaveBeenCalled()

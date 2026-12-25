@@ -47,14 +47,14 @@ describe('PATCH /api/admin/users/[id] protections', () => {
 
   it('refuses changing the seeded admin role', async () => {
     asActor({ ...admin, id: 'admin-2', email: 'other@aswan.edu.eg' })
-    const res = await PATCH(req({ role: 'SECTOR_OFFICER' }), params(admin.id))
+    const res = await PATCH(req({ role: 'FACULTY_OFFICER', facultyId: 'fac-1' }), params(admin.id))
     expect(res.status).toBe(403)
   })
 
   it('refuses changing own role or active state', async () => {
     asActor(admin)
     expect((await PATCH(req({ isActive: false }), params(admin.id))).status).toBe(403)
-    expect((await PATCH(req({ role: 'SECTOR_OFFICER' }), params(admin.id))).status).toBe(403)
+    expect((await PATCH(req({ role: 'FACULTY_OFFICER', facultyId: 'fac-1' }), params(admin.id))).status).toBe(403)
   })
 
   it('refuses demoting the last active platform admin', async () => {
@@ -64,7 +64,7 @@ describe('PATCH /api/admin/users/[id] protections', () => {
       where.id === other.id ? other : { ...admin, email: 'second@aswan.edu.eg' },
     )
     user.count.mockResolvedValue(1)
-    const res = await PATCH(req({ role: 'SECTOR_OFFICER' }), params(admin.id))
+    const res = await PATCH(req({ role: 'FACULTY_OFFICER', facultyId: 'fac-1' }), params(admin.id))
     expect(res.status).toBe(403)
   })
 

@@ -50,9 +50,9 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
-    const actor = await requireActor(['FACULTY_OFFICER'])
+    const actor = await requireActor(['PLATFORM_ADMIN', 'FACULTY_OFFICER'])
 
-    if (!actor.facultyId) {
+    if (actor.role === 'FACULTY_OFFICER' && !actor.facultyId) {
       throw new AuthError(403, 'غير مسموح')
     }
 
@@ -152,7 +152,7 @@ export async function PATCH(
     const validated = eventCreateSchema.parse({ ...merged, coverReceipt: undefined })
 
     const updateResult = await prisma.event.updateMany({
-      where: { id, facultyId: actor.facultyId, status: { in: ['DRAFT', 'REJECTED'] } },
+      where: { id, ...facultyScope(actor), status: { in: ['DRAFT', 'REJECTED'] } },
       data: {
         title: validated.title,
         description: validated.description,
@@ -207,13 +207,12 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
-    const actor = await requireActor(['FACULTY_OFFICER'])
+    const actor = await requireActor(['PLATFORM_ADMIN', 'FACULTY_OFFICER'])
 
-    if (!actor.facultyId) {
+    if (actor.role === 'FACULTY_OFFICER' && !actor.facultyId) {
       throw new AuthError(403, 'غير مسموح')
     }
 
-    const facultyId = actor.facultyId
 
     const { id } = await params
     const existingEvent = await prisma.event.findFirst({
@@ -238,7 +237,7 @@ export async function DELETE(
     try {
       await prisma.$transaction(async (transaction) => {
         const eligibleEvent = await transaction.event.findFirst({
-          where: { id, facultyId, status: 'DRAFT' },
+          where: { id, ...facultyScope(actor), status: 'DRAFT' },
           select: { id: true },
         })
 
@@ -249,7 +248,7 @@ export async function DELETE(
         await transaction.eventImage.deleteMany({ where: { eventId: eligibleEvent.id } })
 
         const deleted = await transaction.event.deleteMany({
-          where: { id: eligibleEvent.id, facultyId, status: 'DRAFT' },
+          where: { id: eligibleEvent.id, ...facultyScope(actor), status: 'DRAFT' },
         })
 
         if (deleted.count !== 1) {

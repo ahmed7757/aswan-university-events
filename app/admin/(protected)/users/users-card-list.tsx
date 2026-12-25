@@ -19,7 +19,6 @@ export interface StaffUser {
 
 const ROLE_LABELS: Record<string, string> = {
   PLATFORM_ADMIN: "مدير المنصة",
-  SECTOR_OFFICER: "مسؤول قطاع",
   FACULTY_OFFICER: "مسؤول كلية",
 };
 

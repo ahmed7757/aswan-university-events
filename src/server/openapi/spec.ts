@@ -52,8 +52,8 @@ export const openApiSpec = {
     '/api/admin/stats': {
       get: {
         tags: ['Admin support'], summary: 'Read dashboard event counts',
-        description: 'Requires active staff. FACULTY_OFFICER counts are restricted to the current faculty; PLATFORM_ADMIN and SECTOR_OFFICER retain cross-faculty access.',
-        operationId: 'getAdminStats', 'x-required-roles': ['PLATFORM_ADMIN', 'SECTOR_OFFICER', 'FACULTY_OFFICER'],
+        description: 'Requires active staff. FACULTY_OFFICER counts are restricted to the current faculty; PLATFORM_ADMIN retains cross-faculty access.',
+        operationId: 'getAdminStats', 'x-required-roles': ['PLATFORM_ADMIN', 'FACULTY_OFFICER'],
         responses: {
           '200': { description: 'Event counts', content: { 'application/json': { schema: { $ref: '#/components/schemas/AdminStats' } } } },
           '401': { $ref: '#/components/responses/Unauthorized' }, '403': { $ref: '#/components/responses/Forbidden' }, '500': { $ref: '#/components/responses/InternalError' },
@@ -63,8 +63,8 @@ export const openApiSpec = {
     '/api/admin/events': {
       get: {
         tags: ['Admin events'], summary: 'List admin events',
-        description: 'Requires active staff. FACULTY_OFFICER reads are restricted to the current faculty; PLATFORM_ADMIN and SECTOR_OFFICER retain cross-faculty access.',
-        operationId: 'listAdminEvents', 'x-required-roles': ['PLATFORM_ADMIN', 'SECTOR_OFFICER', 'FACULTY_OFFICER'],
+        description: 'Requires active staff. FACULTY_OFFICER reads are restricted to the current faculty; PLATFORM_ADMIN retains cross-faculty access.',
+        operationId: 'listAdminEvents', 'x-required-roles': ['PLATFORM_ADMIN', 'FACULTY_OFFICER'],
         parameters: [
           { $ref: '#/components/parameters/Title' }, { $ref: '#/components/parameters/FacultySlug' },
           { $ref: '#/components/parameters/CategorySlug' }, { $ref: '#/components/parameters/Status' },
@@ -91,7 +91,7 @@ export const openApiSpec = {
       get: {
         tags: ['Admin events'], summary: 'Read one scoped admin event',
         description: 'Requires active staff. A FACULTY_OFFICER can read only current-faculty events; missing and out-of-scope events both return 404.',
-        operationId: 'getAdminEvent', 'x-required-roles': ['PLATFORM_ADMIN', 'SECTOR_OFFICER', 'FACULTY_OFFICER'],
+        operationId: 'getAdminEvent', 'x-required-roles': ['PLATFORM_ADMIN', 'FACULTY_OFFICER'],
         parameters: [{ $ref: '#/components/parameters/Id' }],
         responses: {
           '200': { description: 'Scoped event', content: { 'application/json': { schema: { $ref: '#/components/schemas/Event' } } } },
@@ -135,8 +135,8 @@ export const openApiSpec = {
     '/api/admin/events/{id}/approve': {
       post: {
         tags: ['Admin review'], summary: 'Approve a pending event',
-        description: 'Documented only; Try it out is disabled. Requires an active SECTOR_OFFICER. Accepts only an optional trimmed review note and changes a PENDING event to PUBLISHED across faculties.',
-        operationId: 'approveAdminEvent', 'x-required-roles': ['SECTOR_OFFICER'],
+        description: 'Documented only; Try it out is disabled. Requires an active PLATFORM_ADMIN. Accepts only an optional trimmed review note and changes a PENDING event to PUBLISHED across faculties.',
+        operationId: 'approveAdminEvent', 'x-required-roles': ['PLATFORM_ADMIN'],
         parameters: [{ $ref: '#/components/parameters/Id' }],
         requestBody: { required: false, content: { 'application/json': { schema: { $ref: '#/components/schemas/ApproveEventRequest' } } } },
         responses: {
@@ -148,8 +148,8 @@ export const openApiSpec = {
     '/api/admin/events/{id}/reject': {
       post: {
         tags: ['Admin review'], summary: 'Reject a pending event',
-        description: 'Documented only; Try it out is disabled. Requires an active SECTOR_OFFICER. Requires a non-blank trimmed review note and changes a PENDING event to REJECTED across faculties.',
-        operationId: 'rejectAdminEvent', 'x-required-roles': ['SECTOR_OFFICER'],
+        description: 'Documented only; Try it out is disabled. Requires an active PLATFORM_ADMIN. Requires a non-blank trimmed review note and changes a PENDING event to REJECTED across faculties.',
+        operationId: 'rejectAdminEvent', 'x-required-roles': ['PLATFORM_ADMIN'],
         parameters: [{ $ref: '#/components/parameters/Id' }],
         requestBody: { required: true, content: { 'application/json': { schema: { $ref: '#/components/schemas/RejectEventRequest' } } } },
         responses: {

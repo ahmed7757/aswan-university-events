@@ -16,7 +16,7 @@ export default async function EditEventPage({
   let options: Awaited<ReturnType<typeof loadEventOptions>> | null = null
 
   try {
-    const actor = await requireActor(["FACULTY_OFFICER"])
+    const actor = await requireActor(["PLATFORM_ADMIN", "FACULTY_OFFICER"])
     ;[event, options] = await Promise.all([
       loadAdminEventForActor(actor, id),
       loadEventOptions(actor),

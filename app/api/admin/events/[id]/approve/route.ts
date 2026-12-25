@@ -13,7 +13,7 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
-    const actor = await requireActor(['SECTOR_OFFICER'])
+    const actor = await requireActor(['PLATFORM_ADMIN'])
     const { id } = await params
     const body = await request.json().catch(() => ({}))
     const parsed = approveEventSchema.parse(body)

@@ -10,15 +10,16 @@ import { handleAdminRouteError } from '@/server/http/errors'
 
 export async function POST(request: NextRequest) {
   try {
-    const actor = await requireActor(['FACULTY_OFFICER'])
-    if (!actor.facultyId) {
+    const actor = await requireActor(['PLATFORM_ADMIN', 'FACULTY_OFFICER'])
+    if (actor.role === 'FACULTY_OFFICER' && !actor.facultyId) {
       throw new AuthError(403, 'غير مسموح')
     }
 
     const body = await request.json()
     const validatedData = eventCreateSchema.parse(body)
 
-    if (validatedData.facultyId !== actor.facultyId) {
+    const targetFacultyId = actor.role === 'FACULTY_OFFICER' ? actor.facultyId : validatedData.facultyId
+    if (actor.role === 'FACULTY_OFFICER' && validatedData.facultyId !== actor.facultyId) {
       return NextResponse.json(
         {
           error: {
@@ -51,7 +52,7 @@ export async function POST(request: NextRequest) {
 
     const coverReceipt = verifyCoverReceipt(validatedData.coverReceipt || '')
 
-    if (!coverReceipt || coverReceipt.userId !== actor.id || coverReceipt.facultyId !== actor.facultyId) {
+    if (!coverReceipt || coverReceipt.userId !== actor.id || coverReceipt.facultyId !== targetFacultyId) {
       return NextResponse.json(
         {
           error: {
@@ -72,7 +73,7 @@ export async function POST(request: NextRequest) {
         slug,
         description: validatedData.description,
         summary: validatedData.summary,
-        faculty: { connect: { id: actor.facultyId } },
+        faculty: { connect: { id: targetFacultyId } },
         category: { connect: { id: validatedData.categoryId } },
         organizer: validatedData.organizer,
         format: validatedData.format,
