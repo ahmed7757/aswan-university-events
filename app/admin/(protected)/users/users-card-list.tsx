@@ -86,7 +86,13 @@ export function RoleChip({ role }: { role: string }) {
 }
 
 export function StatusChip({ isActive }: { isActive: boolean }) {
-  if (isActive) return null;
+  if (isActive)
+    return (
+      <span className="inline-flex items-center gap-1.5 text-xs text-text-secondary">
+        <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-primary" />
+        نشط
+      </span>
+    );
   return (
     <span className="rounded-full bg-error-container px-2 py-0.5 text-[11px] font-medium text-error">
       موقوف
@@ -424,7 +430,7 @@ export function UsersCardList({
           );
         })}
       </ul>
-      <div className="hidden overflow-x-auto md:block">
+      <div className="hidden md:block">
         <table className="w-full table-fixed text-start">
           <caption className="sr-only">دليل حسابات فريق العمل</caption>
           <thead>
