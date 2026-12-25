@@ -6,7 +6,7 @@ import { PageHeading } from "@/features/admin/ui/PageHeading";
 import Link from "next/link";
 import { UserCog } from "lucide-react";
 import { EmptyState } from "@/features/ui/EmptyState";
-import { AdminCardRow } from "@/features/admin/ui/AdminCardRow";
+import { UsersCardList } from "./users-card-list";
 
 const ROLE_LABELS: Record<string, string> = {
   PLATFORM_ADMIN: "مدير المنصة",
@@ -17,10 +17,12 @@ const ROLE_LABELS: Record<string, string> = {
 export default async function UsersPage() {
   let users: Awaited<ReturnType<typeof getStaffDirectory>> | null = null;
   let failedToLoad = false;
+  let faculties: { id: string; name: string }[] = [];
 
   try {
     await requireActor(["PLATFORM_ADMIN"]);
     users = await getStaffDirectory(prisma);
+    faculties = await prisma.faculty.findMany({ select: { id: true, name: true }, orderBy: { name: "asc" } });
   } catch (error) {
     if (
       error instanceof Error &&
@@ -62,36 +64,7 @@ export default async function UsersPage() {
 <EmptyState icon={UserCog} message="لا يوجد مستخدمون لعرضهم" />
         ) : (
           <>
-          <ul className="divide-y divide-border-default md:hidden">
-            {users.map((user) => (
-              <AdminCardRow
-                key={user.email}
-                title={
-                  <span className="flex items-center justify-between gap-3">
-                    <span className="min-w-0 break-words">{user.name}</span>
-                    <span className={`status-badge shrink-0 ${user.isActive ? "status-badge--approved" : "status-badge--draft"}`}>
-                      {user.isActive ? "نشط" : "غير نشط"}
-                    </span>
-                  </span>
-                }
-                meta={<span dir="ltr" className="block text-start">{user.email}</span>}
-                extra={
-                  <span className="flex w-full flex-wrap items-center gap-x-3 gap-y-1 text-xs text-text-secondary">
-                    <span className="rounded-full bg-surface-subtle px-2.5 py-1 font-medium text-on-surface-variant">
-                      {ROLE_LABELS[user.role] || user.role}
-                    </span>
-                    {user.faculty?.name && <span>{user.faculty.name}</span>}
-                    <span className="tabular-nums">
-                      آخر دخول:{" "}
-                      {user.lastLoginAt
-                        ? new Date(user.lastLoginAt).toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" })
-                        : "لم يسجل الدخول"}
-                    </span>
-                  </span>
-                }
-              />
-            ))}
-          </ul>
+          <UsersCardList users={users} faculties={faculties} />
           <div className="hidden overflow-x-auto md:block">
             <table className="admin-table table-fixed">
               <caption className="sr-only">دليل حسابات فريق العمل</caption>

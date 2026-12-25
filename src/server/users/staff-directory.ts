@@ -1,7 +1,9 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 
 export const staffDirectorySelect = {
+  id: true,
   name: true,
+  facultyId: true,
   email: true,
   role: true,
   isActive: true,
