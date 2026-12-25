@@ -66,22 +66,27 @@ export default async function UsersPage() {
             {users.map((user) => (
               <AdminCardRow
                 key={user.email}
-                title={user.name}
-                meta={user.email}
-                badge={
-                  <span className={`status-badge ${user.isActive ? "status-badge--approved" : "status-badge--draft"}`}>
-                    {user.isActive ? "نشط" : "غير نشط"}
+                title={
+                  <span className="flex items-center justify-between gap-3">
+                    <span className="min-w-0 break-words">{user.name}</span>
+                    <span className={`status-badge shrink-0 ${user.isActive ? "status-badge--approved" : "status-badge--draft"}`}>
+                      {user.isActive ? "نشط" : "غير نشط"}
+                    </span>
                   </span>
                 }
+                meta={<span dir="ltr" className="block text-start">{user.email}</span>}
                 extra={
-                  <span className="w-full break-words text-xs text-text-secondary">
-                    {ROLE_LABELS[user.role] || user.role}
-                    {" · "}
-                    {user.faculty?.name || "—"}
-                    {" · "}
-                    {user.lastLoginAt
-                      ? new Date(user.lastLoginAt).toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" })
-                      : "لم يسجل الدخول"}
+                  <span className="flex w-full flex-wrap items-center gap-x-3 gap-y-1 text-xs text-text-secondary">
+                    <span className="rounded-full bg-surface-subtle px-2.5 py-1 font-medium text-on-surface-variant">
+                      {ROLE_LABELS[user.role] || user.role}
+                    </span>
+                    {user.faculty?.name && <span>{user.faculty.name}</span>}
+                    <span className="tabular-nums">
+                      آخر دخول:{" "}
+                      {user.lastLoginAt
+                        ? new Date(user.lastLoginAt).toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" })
+                        : "لم يسجل الدخول"}
+                    </span>
                   </span>
                 }
               />
