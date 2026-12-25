@@ -50,7 +50,7 @@ export function EventDetail({
       <div className="relative aspect-video w-full overflow-hidden">
         <Image
           src={event.coverImageUrl}
-          alt={event.title}
+          alt=""
           fill
           priority
           sizes="(min-width: 1024px) 960px, (min-width: 640px) calc(100vw - 48px), calc(100vw - 32px)"
@@ -111,7 +111,7 @@ export function EventDetail({
           )}
         </div>
 
-        <div className="mb-6 whitespace-pre-wrap leading-relaxed text-text-secondary">
+        <div className="mb-6 max-w-prose whitespace-pre-wrap text-body-md leading-relaxed text-text-secondary">
           {event.description}
         </div>
 
@@ -125,7 +125,7 @@ export function EventDetail({
                 rel="noopener noreferrer"
                 size="lg"
               >
-                التسجيل في الفعالية
+                التسجيل في الفعالية<span className="sr-only"> (يفتح في نافذة جديدة)</span>
               </ButtonLink>
             )}
             {event.onlineUrl && event.format === "ONLINE" && (
@@ -137,7 +137,7 @@ export function EventDetail({
                 size="lg"
                 className="text-text-secondary hover:border-primary hover:text-primary"
               >
-                الانضمام للاجتماع
+                الانضمام للاجتماع<span className="sr-only"> (يفتح في نافذة جديدة)</span>
               </ButtonLink>
             )}
           </div>

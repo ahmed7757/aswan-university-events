@@ -55,7 +55,7 @@ const mockedUploadCover = uploadCover as jest.Mock
 const accounts = {
   facultyA: { id: 'faculty-officer-a', email: 'a@example.test', name: 'Faculty A', role: 'FACULTY_OFFICER', facultyId: 'faculty-a', isActive: true },
   facultyNoFaculty: { id: 'faculty-officer-none', email: 'none@example.test', name: 'No Faculty', role: 'FACULTY_OFFICER', facultyId: null, isActive: true },
-  sector: { id: 'sector-officer', email: 'sector@example.test', name: 'Sector', role: 'SECTOR_OFFICER', facultyId: null, isActive: true },
+  sector: { id: 'platform-admin-2', email: 'platform2@example.test', name: 'Platform Two', role: 'PLATFORM_ADMIN', facultyId: null, isActive: true },
   platform: { id: 'platform-admin', email: 'platform@example.test', name: 'Platform', role: 'PLATFORM_ADMIN', facultyId: null, isActive: true },
   inactive: { id: 'inactive-user', email: 'inactive@example.test', name: 'Inactive', role: 'PLATFORM_ADMIN', facultyId: null, isActive: false },
 }
@@ -199,8 +199,8 @@ describe('admin handlers keep identical responses and permission decisions', () 
     expect(consoleError).toHaveBeenCalledWith('[admin-route] Error fetching stats:', expect.objectContaining({ name: 'Error' }))
   })
 
-  it('denies platform approval and faculty submission by the wrong role before any write', async () => {
-    useAccount(accounts.platform)
+  it('denies faculty approval and submission by the wrong role before any write', async () => {
+    useAccount(accounts.facultyA)
     const approval = await approve({ json: async () => ({}) } as never, params('event-a'))
     expect(approval.status).toBe(403)
     expect(approval.headers.get('cache-control')).toBe('private, no-store')
@@ -208,7 +208,7 @@ describe('admin handlers keep identical responses and permission decisions', () 
     expect(mockedPrisma.event.updateMany).not.toHaveBeenCalled()
 
     jest.clearAllMocks()
-    useAccount(accounts.sector)
+    useAccount(accounts.facultyNoFaculty)
     const submission = await submit({} as never, params('event-a'))
     expect(submission.status).toBe(403)
     expect(mockedPrisma.event.updateMany).not.toHaveBeenCalled()

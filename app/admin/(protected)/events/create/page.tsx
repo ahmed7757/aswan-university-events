@@ -6,11 +6,12 @@ import { CreateEventForm } from "./create-event-form"
 export default async function CreateEventPage() {
   let faculty: { id: string; name: string; slug: string } | null = null
   let categories: Array<{ id: string; name: string; slug: string }> = []
+  let faculties: Array<{ id: string; name: string; slug: string }> = []
   let optionsError: string | null = null
 
   try {
-    const actor = await requireActor(["FACULTY_OFFICER"])
-    ;({ faculty, categories } = await loadEventOptions(actor))
+    const actor = await requireActor(["PLATFORM_ADMIN", "FACULTY_OFFICER"])
+    ;({ faculty, faculties, categories } = await loadEventOptions(actor))
   } catch (error) {
     if (error instanceof AuthError && error.status === 401) {
       redirect("/admin/login")
@@ -26,6 +27,7 @@ export default async function CreateEventPage() {
   return (
     <CreateEventForm
       faculty={faculty}
+      faculties={faculties}
       categories={categories}
       optionsError={optionsError}
     />

@@ -8,7 +8,8 @@ import type { Event } from "@/features/events/types/event.types";
 import { formatCairoDate } from "@/lib/dates";
 import { getEventStatusLabel } from "@/features/events/lib/status-labels";
 import { PageHeading } from "@/features/admin/ui/PageHeading";
-import { CalendarDays } from "lucide-react";
+import { CalendarDays, Eye } from "lucide-react";
+import Icon from "@/features/ui/Icon";
 import { EmptyState, ErrorState, Spinner } from "@/features/ui/EmptyState";
 import { EventThumbnail } from "@/features/admin/ui/EventThumbnail";
 import { AdminCardRow } from "@/features/admin/ui/AdminCardRow";
@@ -85,8 +86,9 @@ export default function AdminEventsPage() {
   <Link
     href={`/admin/events/${event.id}/preview`}
     aria-label={`معاينة الفعالية ${event.title}`}
-    className="inline-flex min-h-11 items-center rounded-lg border border-border-default px-3 py-1.5 text-sm text-text-secondary hover:bg-surface-subtle"
+    className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-border-default px-3 py-1.5 text-sm font-medium text-text-secondary transition-colors hover:bg-surface-subtle"
   >
+    <Icon icon={Eye} size={16} />
     معاينة
   </Link>
   {(event.status === "DRAFT" || event.status === "REJECTED") && (
@@ -133,7 +135,7 @@ export default function AdminEventsPage() {
             href="/admin/events/create"
             className={buttonClassName()}
           >
-            إنشاء حدث جديد
+            إنشاء فعالية جديدة
           </Link>}
         />
 
@@ -152,14 +154,14 @@ export default function AdminEventsPage() {
               action={<button type="button" onClick={() => void loadEvents(1)} className={buttonClassName({ variant: "secondary", className: "text-text-secondary" })}>المحاولة مرة أخرى</button>}
             />
           ) : events.length === 0 ? (
-            <EmptyState icon={CalendarDays} message="لا توجد فعاليات ضمن النطاق المسموح لحسابك." action={<Link href="/admin/events/create" className={buttonClassName()}>إنشاء حدث جديد</Link>} />
+            <EmptyState icon={CalendarDays} message="لا توجد فعاليات ضمن النطاق المسموح لحسابك." action={<Link href="/admin/events/create" className={buttonClassName()}>إنشاء فعالية جديدة</Link>} />
           ) : (
             <>
             <ul className="divide-y divide-border-default md:hidden">
               {events.map((event) => (
                 <AdminCardRow
                   key={event.id}
-                  thumbnail={<EventThumbnail src={event.coverImageUrl} alt={event.title} />}
+                  thumbnail={<EventThumbnail src={event.coverImageUrl} alt="" />}
                   title={event.title}
                   meta={event.faculty?.name || "—"}
                   badge={
@@ -180,30 +182,30 @@ export default function AdminEventsPage() {
               ))}
             </ul>
             <div className="hidden overflow-x-auto md:block">
-              <table className="min-w-full table-fixed text-start">
+              <table className="admin-table table-fixed">
                 <caption className="sr-only">الفعاليات</caption>
-                <thead className="border-b border-border-default text-sm text-text-secondary">
+                <thead>
                     <tr className="text-start">
-                      <th scope="col" className="hidden w-20 p-4 text-start lg:table-cell">الصورة</th><th scope="col" className="w-1/4 p-4 text-start">العنوان</th><th scope="col" className="w-1/6 p-4 text-start">الكلية</th><th scope="col" className="hidden w-1/6 p-4 text-start lg:table-cell">الفئة</th><th scope="col" className="w-1/6 px-4 py-4 text-center">حالة النشر</th><th scope="col" className="hidden w-1/6 p-4 text-start lg:table-cell">التوقيت</th><th scope="col" className="w-48 p-4 text-start">الإجراءات</th>
+                      <th scope="col" className="hidden w-20 text-start lg:table-cell">الصورة</th><th scope="col" className="w-1/4 text-start">العنوان</th><th scope="col" className="w-1/6 text-start">الكلية</th><th scope="col" className="hidden w-1/6 text-start lg:table-cell">الفئة</th><th scope="col" className="w-1/6 text-center">حالة النشر</th><th scope="col" className="hidden w-1/6 text-start lg:table-cell">التوقيت</th><th scope="col" className="w-48 text-start">الإجراءات</th>
                   </tr>
                 </thead>
                 <tbody>
                   {events.map((event) => (
                     <tr key={event.id} className="border-b border-border-default last:border-0">
-                      <td className="hidden p-4 lg:table-cell">
-                        <EventThumbnail src={event.coverImageUrl} alt={event.title} />
+                      <td className="hidden lg:table-cell">
+                        <EventThumbnail src={event.coverImageUrl} alt="" />
                       </td>
                       <td className="p-4 text-start">
                         <span className="break-words font-medium">{event.title}</span>
                       </td>
                       <td className="p-4 text-start">{event.faculty?.name || "—"}</td>
-                      <td className="hidden p-4 text-start lg:table-cell">{event.category?.name || "—"}</td>
+                      <td className="hidden text-start lg:table-cell">{event.category?.name || "—"}</td>
                       <td className="px-4 py-4 text-center">
                         <span className={`status-badge ${getEventStatusLabel(event.status).className}`}>
                           {getEventStatusLabel(event.status).label}
                         </span>
                       </td>
-                      <td className="hidden p-4 text-start lg:table-cell">
+                      <td className="hidden text-start lg:table-cell">
                         <div className="text-xs tabular-nums text-text-secondary">{formatCairoDate(event.startAt)}</div>
                         {event.status === "REJECTED" && event.reviewNote && (
                           <div className="mt-1 text-xs text-error">سبب الرفض: {event.reviewNote}</div>

@@ -48,7 +48,7 @@ export function EventCard({
     >
       <Image
         src={event.coverImageUrl}
-        alt={event.title}
+        alt=""
         width={400}
         height={225}
         sizes={sizes}
@@ -59,11 +59,6 @@ export function EventCard({
         )}
       />
       <div className={cn("flex flex-1 flex-col", compact ? "p-4" : "p-5")}>
-        {showDate && (
-          <p className="mb-3 text-sm text-text-secondary">
-            {formatCairoDate(event.startAt)}
-          </p>
-        )}
         <Heading className="mb-2 line-clamp-2 font-bold text-on-surface group-hover:text-primary">
           {event.title}
         </Heading>
@@ -72,8 +67,13 @@ export function EventCard({
             {event.summary}
           </p>
         )}
-        <p className="mt-auto pt-3 text-sm text-text-secondary">
-          {event.faculty?.name || "كلية"}
+        <p className="mt-auto flex items-center justify-between gap-3 pt-3 text-sm text-text-secondary">
+          <span>{event.faculty?.name || "كلية"}</span>
+          {showDate && (
+            <span className="shrink-0 tabular-nums">
+              {formatCairoDate(event.startAt)}
+            </span>
+          )}
         </p>
         {showDetailsLink && (
           <span className="mt-4 inline-block text-sm font-semibold text-primary">

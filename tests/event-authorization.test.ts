@@ -49,10 +49,10 @@ beforeEach(() => {
   jest.clearAllMocks()
 })
 
-it('requires an active faculty officer to create, and rejects a different faculty without writing', async () => {
-  setActor('SECTOR_OFFICER')
+it('allows platform admin and faculty officer to create, and rejects a different faculty without writing', async () => {
+  setActor('PLATFORM_ADMIN')
   let response = await createEvent(request())
-  expect(response.status).toBe(403)
+  expect(response.status).not.toBe(403)
   expect(mockedEvent.create).not.toHaveBeenCalled()
 
   setActor('FACULTY_OFFICER', 'faculty-a')
@@ -90,13 +90,13 @@ it('submits only a current-faculty draft and keeps the status transition conditi
   })
 })
 
-it('restricts approval and rejection to sector officers and PENDING events', async () => {
+it('restricts approval and rejection to platform admins and PENDING events', async () => {
   setActor('FACULTY_OFFICER', 'faculty-a')
   let response = await approveEvent(request({}), routeContext())
   expect(response.status).toBe(403)
   expect(mockedEvent.updateMany).not.toHaveBeenCalled()
 
-  setActor('SECTOR_OFFICER')
+  setActor('PLATFORM_ADMIN')
   mockedEvent.updateMany.mockResolvedValueOnce({ count: 0 })
   mockedEvent.findUnique.mockResolvedValueOnce({ status: 'DRAFT' })
   response = await rejectEvent(request({ reviewNote: 'No' }), routeContext())

@@ -6,21 +6,29 @@ import { PageHeading } from "@/features/admin/ui/PageHeading";
 import Link from "next/link";
 import { UserCog } from "lucide-react";
 import { EmptyState } from "@/features/ui/EmptyState";
-import { AdminCardRow } from "@/features/admin/ui/AdminCardRow";
+import { CreateUserButton, UsersCardList } from "./users-card-list";
 
 const ROLE_LABELS: Record<string, string> = {
   PLATFORM_ADMIN: "مدير المنصة",
-  SECTOR_OFFICER: "مسؤول قطاع",
   FACULTY_OFFICER: "مسؤول كلية",
 };
 
-export default async function UsersPage() {
+export default async function UsersPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ role?: string; status?: string }>;
+}) {
+  const params = await searchParams;
+  const roleFilter = params.role === "PLATFORM_ADMIN" || params.role === "FACULTY_OFFICER" ? params.role : "";
+  const statusFilter = params.status === "active" || params.status === "inactive" ? params.status : "";
   let users: Awaited<ReturnType<typeof getStaffDirectory>> | null = null;
   let failedToLoad = false;
+  let faculties: { id: string; name: string }[] = [];
 
   try {
     await requireActor(["PLATFORM_ADMIN"]);
     users = await getStaffDirectory(prisma);
+    faculties = await prisma.faculty.findMany({ select: { id: true, name: true }, orderBy: { name: "asc" } });
   } catch (error) {
     if (
       error instanceof Error &&
@@ -50,85 +58,52 @@ export default async function UsersPage() {
     );
   }
 
+  const filteredUsers = users.filter(
+    (user) =>
+      (!roleFilter || user.role === roleFilter) &&
+      (!statusFilter || user.isActive === (statusFilter === "active")),
+  );
+
   return (
     <div dir="rtl">
-      <PageHeading
-        title="إدارة المستخدمين"
-        description="دليل حسابات فريق العمل"
-      />
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <PageHeading
+          title="إدارة المستخدمين"
+          description="دليل حسابات فريق العمل"
+        />
+        <CreateUserButton faculties={faculties} />
+      </div>
 
-      <section className="overflow-hidden rounded-2xl border border-border-default bg-surface-card">
-        {users.length === 0 ? (
+      <form method="get" className="mb-4 flex flex-wrap items-end gap-3">
+        <div>
+          <label htmlFor="users-role-filter" className="mb-1 block text-sm font-medium">الدور</label>
+          <select id="users-role-filter" name="role" defaultValue={roleFilter} className="min-h-11 rounded-lg border border-border-default bg-surface-card px-3 text-sm">
+            <option value="">كل الأدوار</option>
+            {Object.entries(ROLE_LABELS).map(([value, label]) => (
+              <option key={value} value={value}>{label}</option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="users-status-filter" className="mb-1 block text-sm font-medium">الحالة</label>
+          <select id="users-status-filter" name="status" defaultValue={statusFilter} className="min-h-11 rounded-lg border border-border-default bg-surface-card px-3 text-sm">
+            <option value="">كل الحالات</option>
+            <option value="active">نشط</option>
+            <option value="inactive">موقوف</option>
+          </select>
+        </div>
+        <button type="submit" className={buttonClassName({ variant: "secondary", className: "min-h-11" })}>تطبيق</button>
+        {(roleFilter || statusFilter) && (
+          <Link href="/admin/users" className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline">إعادة تعيين</Link>
+        )}
+      </form>
+
+      <section className="rounded-2xl border border-border-default bg-surface-card">
+        {filteredUsers.length === 0 ? (
 <EmptyState icon={UserCog} message="لا يوجد مستخدمون لعرضهم" />
         ) : (
           <>
-          <ul className="divide-y divide-border-default md:hidden">
-            {users.map((user) => (
-              <AdminCardRow
-                key={user.email}
-                title={user.name}
-                meta={user.email}
-                badge={
-                  <span className={`status-badge ${user.isActive ? "status-badge--approved" : "status-badge--draft"}`}>
-                    {user.isActive ? "نشط" : "غير نشط"}
-                  </span>
-                }
-                extra={
-                  <span className="w-full break-words text-xs text-text-secondary">
-                    {ROLE_LABELS[user.role] || user.role}
-                    {" · "}
-                    {user.faculty?.name || "—"}
-                    {" · "}
-                    {user.lastLoginAt
-                      ? new Date(user.lastLoginAt).toLocaleString("ar-EG")
-                      : "لم يسجل الدخول"}
-                  </span>
-                }
-              />
-            ))}
-          </ul>
-          <div className="hidden overflow-x-auto md:block">
-            <table className="min-w-full table-fixed text-start">
-              <caption className="sr-only">دليل حسابات فريق العمل</caption>
-              <thead className="border-b border-border-default text-sm text-text-secondary">
-                <tr className="text-start">
-                  <th scope="col" className="w-[15%] p-4 text-start">الاسم</th>
-                  <th scope="col" className="w-[25%] p-4 text-start">البريد الإلكتروني</th>
-                  <th scope="col" className="w-[15%] p-4 text-start">الدور</th>
-                  <th scope="col" className="hidden w-[15%] p-4 text-start lg:table-cell">الكلية</th>
-                  <th scope="col" className="w-[10%] p-4 text-start">الحالة</th>
-                  <th scope="col" className="hidden w-[20%] p-4 text-start lg:table-cell">آخر تسجيل دخول</th>
-                </tr>
-              </thead>
-              <tbody>
-                {users.map((user) => (
-                  <tr
-                    key={user.email}
-                    className="border-b border-border-default last:border-0"
-                  >
-                    <td className="p-4 text-start font-medium"><span className="break-words">{user.name}</span></td>
-                    <td className="p-4 text-start"><span className="break-words [overflow-wrap:anywhere]">{user.email}</span></td>
-                    <td className="p-4 text-start">
-                      {ROLE_LABELS[user.role] || user.role}
-                    </td>
-                    <td className="hidden p-4 text-start lg:table-cell">
-                      {user.faculty?.name || "—"}
-                    </td>
-                    <td className="p-4 text-start">
-                      <span className={`status-badge ${user.isActive ? "status-badge--approved" : "status-badge--draft"}`}>
-                        {user.isActive ? "نشط" : "غير نشط"}
-                      </span>
-                    </td>
-                    <td className="hidden p-4 text-start text-sm text-text-secondary lg:table-cell">
-                      {user.lastLoginAt
-                        ? new Date(user.lastLoginAt).toLocaleString("ar-EG")
-                        : "لم يسجل الدخول"}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <UsersCardList users={filteredUsers} faculties={faculties} />
           </>
         )}
       </section>

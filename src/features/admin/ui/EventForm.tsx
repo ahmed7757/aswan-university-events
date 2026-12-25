@@ -48,6 +48,7 @@ export type EventFormProps =
   | {
       mode: "create"
       faculty: FacultyOption | null
+      faculties?: FacultyOption[]
       categories: CategoryOption[]
       optionsError?: string | null
     }
@@ -62,6 +63,7 @@ export function EventForm(props: EventFormProps) {
   const isEdit = props.mode === "edit"
   const event = props.mode === "edit" ? props.event : null
   const { faculty, categories } = props
+  const faculties = props.mode === "create" ? props.faculties ?? [] : []
   const optionsError = props.mode === "create" ? props.optionsError ?? null : null
   const router = useRouter()
   const { addToast } = useUIStore()
@@ -76,6 +78,7 @@ export function EventForm(props: EventFormProps) {
   const {
     register,
     handleSubmit,
+    setValue,
     control,
     formState: { errors },
   } = useForm<EventFormData>({
@@ -105,6 +108,7 @@ export function EventForm(props: EventFormProps) {
   })
 
   const format = useWatch({ control, name: "format" })
+  const watchFacultyId = useWatch({ control, name: "facultyId" })
 
   const handleCoverFile = (file: File | undefined) => {
     if (!file) return
@@ -222,6 +226,7 @@ export function EventForm(props: EventFormProps) {
         setUploadError(null)
         const uploadData = new FormData()
         uploadData.append("file", coverImage)
+        uploadData.append("facultyId", data.facultyId)
         const uploadResponse = await fetch("/api/admin/uploads/cover", {
           method: "POST",
           body: uploadData,
@@ -242,7 +247,7 @@ export function EventForm(props: EventFormProps) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...data,
-          facultyId: faculty?.id || data.facultyId,
+          facultyId: data.facultyId,
           summary: data.summary || undefined,
           organizer: data.organizer || undefined,
           venue: data.venue || undefined,
@@ -287,7 +292,7 @@ export function EventForm(props: EventFormProps) {
     <>
         <div className="max-w-3xl mx-auto">
           <PageHeading
-            title={isEdit ? "تعديل الفعالية" : "إنشاء حدث جديد"}
+            title={isEdit ? "تعديل الفعالية" : "إنشاء فعالية جديدة"}
             description={isEdit ? "حدث تغييرات على الفعالية ثم احفظ التغييرات" : "املأ النموذج أدناه لإنشاء فعالية جديدة"}
             back
           />
@@ -347,11 +352,18 @@ export function EventForm(props: EventFormProps) {
                 <input type="hidden" {...register("facultyId")} />
                 <Select
                   id="facultyId" aria-required="true" aria-invalid={errors.facultyId ? true : undefined} aria-describedby={errors.facultyId ? "facultyId-error" : undefined}
-                  value={event?.facultyId || faculty?.id || ""}
-                  disabled
+                  value={event?.facultyId || watchFacultyId || faculty?.id || ""}
+                  disabled={isEdit || faculties.length <= 1}
+                  onChange={(changeEvent) => setValue("facultyId", changeEvent.target.value)}
                   invalid={Boolean(errors.facultyId)}
                 >
-                  <option value={event?.facultyId || faculty?.id || ""}>{isEdit ? "الكلية المسندة" : faculty?.name || "جارٍ تحميل الكلية..."}</option>
+                  {faculties.length > 1 ? (
+                    faculties.map((option) => (
+                      <option key={option.id} value={option.id}>{option.name}</option>
+                    ))
+                  ) : (
+                    <option value={event?.facultyId || faculty?.id || ""}>{isEdit ? "الكلية المسندة" : faculty?.name || "جارٍ تحميل الكلية..."}</option>
+                  )}
                 </Select>
                 <FieldError id="facultyId-error" message={errors.facultyId?.message} />
               </div>

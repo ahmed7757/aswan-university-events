@@ -8,14 +8,14 @@ export function EventThumbnail({
   alt: string;
 }) {
   return (
-    <div className="h-10 w-16 shrink-0 overflow-hidden rounded-lg bg-surface-subtle">
+    <div className="aspect-video w-24 shrink-0 overflow-hidden rounded-lg bg-surface-subtle">
       {src ? (
         <Image
           src={src}
           alt={alt}
-          width={64}
-          height={40}
-          sizes="64px"
+          width={96}
+          height={54}
+          sizes="96px"
           className="h-full w-full object-cover"
         />
       ) : (

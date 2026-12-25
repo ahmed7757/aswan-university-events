@@ -19,7 +19,7 @@ export default async function ReviewPage() {
   let forbidden = false;
 
   try {
-    await requireActor(["SECTOR_OFFICER"]);
+    await requireActor(["PLATFORM_ADMIN"]);
 
     ({ totalCount, events } = await loadReviewQueue(prisma));
   } catch (error) {
@@ -33,7 +33,7 @@ export default async function ReviewPage() {
   if (forbidden) {
     return (
       <div dir="rtl" className="rounded-2xl border border-border-default bg-surface-card p-8 text-center">
-        <p className="text-on-surface">هذه الصفحة متاحة لمسؤول القطاع فقط.</p>
+        <p className="text-on-surface">هذه الصفحة متاحة لمدير المنصة فقط.</p>
         <a href="/admin/events" className={buttonClassName({ className: "mt-4" })}>العودة إلى الفعاليات</a>
       </div>
     );

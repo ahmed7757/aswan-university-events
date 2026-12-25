@@ -197,7 +197,7 @@ const mockedUser = fixturePrisma.user.findUnique as jest.Mock
 
 const accounts = {
   faculty: { id: 'faculty-officer-a', email: 'a@example.test', name: 'Faculty A', role: 'FACULTY_OFFICER', facultyId: 'faculty-a', isActive: true },
-  sector: { id: 'sector-officer', email: 'sector@example.test', name: 'Sector', role: 'SECTOR_OFFICER', facultyId: null, isActive: true },
+  sector: { id: 'platform-admin-2', email: 'platform2@example.test', name: 'Platform Two', role: 'PLATFORM_ADMIN', facultyId: null, isActive: true },
 }
 
 function useAccount(account: typeof accounts[keyof typeof accounts]) {

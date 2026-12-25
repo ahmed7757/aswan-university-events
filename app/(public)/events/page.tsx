@@ -98,7 +98,7 @@ async function EventsResults({ searchParams }: { searchParams: Promise<SearchPar
           <PublicEventFilterControls filters={filters} appliedFilters={requestedFilters} faculties={faculties} categories={categories} />
         </form>
         {resolved.fellBackToAll && totalCount > 0 && <p className="mb-4 rounded-xl border border-border-default bg-surface-card px-4 py-3 text-sm text-text-secondary" role="status">لا توجد فعاليات قادمة مطابقة حاليًا، لذلك نعرض أحدث الفعاليات المنشورة.</p>}
-        <p className="mb-4 text-sm text-text-secondary">{`${totalCount} فعالية مطابقة`}</p>
+        <p className="mb-4 text-body-sm text-text-secondary" role="status" aria-live="polite">{`${totalCount} فعالية مطابقة`}</p>
         {events.length === 0 ? <Card><EmptyState icon={CalendarDays} title="لا توجد فعاليات مطابقة" message="لم نعثر على فعالية بهذه الشروط. جرّب تغيير الفلاتر أو مسحها وعرض الكل." action={<ButtonLink href="/events" variant="secondary">مسح الفلاتر وعرض الكل</ButtonLink>} /></Card> : <div className="stagger-enter grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">{events.map((event) => <EventCard key={event.id} event={event} showSummary zoomCover headingLevel={2} sizes="(min-width: 1024px) 403px, (min-width: 768px) 48vw, 100vw" />)}</div>}
         {totalPages > 1 && <nav className="mt-8 flex justify-center gap-2" aria-label="صفحات الفعاليات">{filters.page > 1 && <ButtonLink variant="secondary" href={pageHref(filters, filters.page - 1)}>السابق</ButtonLink>}<span className="inline-flex min-h-11 items-center px-4 py-2 text-sm text-text-secondary">صفحة {filters.page} من {totalPages}</span>{filters.page < totalPages && <ButtonLink variant="secondary" href={pageHref(filters, filters.page + 1)}>التالي</ButtonLink>}</nav>}
       </div>

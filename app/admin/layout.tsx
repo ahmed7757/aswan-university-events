@@ -30,8 +30,7 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
 
   const roleLabels: Record<string, string> = {
     PLATFORM_ADMIN: "مدير المنصة",
-    SECTOR_OFFICER: "مسؤول قطاع",
-    FACULTY_OFFICER: "مسؤول كلية",
+      FACULTY_OFFICER: "مسؤول كلية",
   };
   const roleLabel = roleLabels[session?.user?.role || ""] || "الحساب";
 
@@ -144,9 +143,9 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
               >
                 <Image
                   src="/aswan%20header%20logo.png"
-                  alt="شعار جامعة أسوان"
-                  width={40}
-                  height={40}
+                  alt=""
+                  width={274}
+                  height={342}
                   className="h-16 w-auto shrink-0 object-contain"
                 />
                 <span className="navbar-brand-title hidden sm:inline">
@@ -174,7 +173,7 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
                 >
                   {navLabel("/admin/events", "الفعاليات")}
                 </Link>
-                {session.user?.role === "SECTOR_OFFICER" && (
+                {session.user?.role === "PLATFORM_ADMIN" && (
                   <Link
                     href="/admin/review"
                     aria-current={isNavActive("/admin/review") ? "page" : undefined}
@@ -281,7 +280,7 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
               >
                 الموقع العام
               </Link>
-              {session.user?.role === "SECTOR_OFFICER" && (
+              {session.user?.role === "PLATFORM_ADMIN" && (
                 <Link
                   href="/admin/review"
                   aria-current={isNavActive("/admin/review") ? "page" : undefined}

@@ -45,13 +45,13 @@ export const demoEvents = [
   event('demo-education-education-1', 'ورشة مهارات التعلم', 'education', 'education', 'PUBLISHED', 8, { publishedAt: '2026-01-04T13:00:00+02:00' }),
   event('demo-education-awareness-1', 'ندوة الوعي الرقمي', 'education', 'awareness', 'PENDING', 12, { submittedAt: '2026-01-05T09:30:00+02:00' }),
   event('demo-education-volunteering-1', 'يوم التطوع الجامعي', 'education', 'volunteering', 'DRAFT', 16),
-  event('demo-education-environment-1', 'مبادرة تعليم أخضر', 'education', 'environment', 'REJECTED', 20, { submittedAt: '2026-01-05T10:00:00+02:00', reviewedAt: '2026-01-05T14:00:00+02:00', reviewNote: 'بيانات تجريبية مرفوضة للمراجعة.', reviewedById: 'DEMO_SECTOR_OFFICER_ID' }),
+  event('demo-education-environment-1', 'مبادرة تعليم أخضر', 'education', 'environment', 'REJECTED', 20, { submittedAt: '2026-01-05T10:00:00+02:00', reviewedAt: '2026-01-05T14:00:00+02:00', reviewNote: 'بيانات تجريبية مرفوضة للمراجعة.', reviewedById: 'DEMO_PLATFORM_ADMIN_ID' }),
   event('demo-engineering-environment-1', 'هندسة من أجل بيئة أفضل', 'engineering', 'environment', 'PUBLISHED', 10, { publishedAt: '2026-01-05T11:00:00+02:00' }),
   event('demo-engineering-education-1', 'مختبر الابتكار التعليمي', 'engineering', 'education', 'PUBLISHED', 11, { publishedAt: '2026-01-05T12:00:00+02:00' }),
   event('demo-engineering-volunteering-1', 'فريق الهندسة التطوعي', 'engineering', 'volunteering', 'PENDING', 12, { submittedAt: '2026-01-05T11:00:00+02:00' }),
   event('demo-medicine-health-1', 'يوم صحة المجتمع', 'medicine', 'health', 'PUBLISHED', 13, { publishedAt: '2026-01-05T13:00:00+02:00' }),
   event('demo-medicine-awareness-1', 'التوعية بالوقاية الصحية', 'medicine', 'awareness', 'DRAFT', 14),
-  event('demo-commerce-volunteering-1', 'المسؤولية المجتمعية للأعمال', 'commerce', 'volunteering', 'REJECTED', 15, { submittedAt: '2026-01-05T12:00:00+02:00', reviewedAt: '2026-01-05T15:00:00+02:00', reviewNote: 'بيانات تجريبية مرفوضة للمراجعة.', reviewedById: 'DEMO_SECTOR_OFFICER_ID' }),
+  event('demo-commerce-volunteering-1', 'المسؤولية المجتمعية للأعمال', 'commerce', 'volunteering', 'REJECTED', 15, { submittedAt: '2026-01-05T12:00:00+02:00', reviewedAt: '2026-01-05T15:00:00+02:00', reviewNote: 'بيانات تجريبية مرفوضة للمراجعة.', reviewedById: 'DEMO_PLATFORM_ADMIN_ID' }),
   event('demo-agriculture-environment-1', 'جامعتنا خضراء', 'agriculture', 'environment', 'PUBLISHED', 16, { publishedAt: '2026-01-05T14:00:00+02:00' }),
 ]
 

@@ -134,7 +134,7 @@ describe("Phase 15H design-system unification", () => {
     const create = renderToStaticMarkup(
       <EventForm mode="create" faculty={faculty} categories={categories} />,
     );
-    expect(create).toContain("إنشاء حدث جديد");
+    expect(create).toContain("إنشاء فعالية جديدة");
     expect(create).toContain("حفظ الفعالية");
     expect(create).toContain("اضغط أو اسحب الصورة هنا");
     expect(create).toContain("سيتم حفظها كمسودة دائماً");

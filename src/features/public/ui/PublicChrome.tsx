@@ -64,7 +64,7 @@ export default function PublicChrome({
     mobile = false,
   ) => {
     const disabled = "disabled" in item && item.disabled;
-    const className = `${isNavigationActive(item.key, active) ? `font-bold text-primary${mobile ? " bg-surface-page" : ""}` : `text-text-secondary${mobile ? " hover:bg-surface-page" : ""}`} ${disabled ? "cursor-not-allowed opacity-55" : "hover:text-on-surface"} ${mobile ? "flex min-h-11 items-center rounded-lg px-4 py-3" : "inline-flex min-h-11 items-center px-1"} text-sm font-medium transition-colors`;
+    const className = `${isNavigationActive(item.key, active) ? `font-bold text-primary${mobile ? " bg-surface-page" : ""}` : `text-text-secondary${mobile ? " hover:bg-surface-page" : ""}`} ${disabled ? "cursor-not-allowed" : "hover:text-on-surface"} ${mobile ? "flex min-h-11 items-center rounded-lg px-4 py-3" : "inline-flex min-h-11 items-center px-1"} text-sm font-medium transition-colors`;
     if (disabled || !item.href)
       return (
         <span key={item.key} aria-disabled="true" className={className}>
@@ -92,7 +92,7 @@ export default function PublicChrome({
           <Link href="/" className="flex min-w-0 items-center gap-2 sm:gap-3.5">
             <Image
               src="/aswan%20header%20logo.png"
-              alt="شعار جامعة أسوان الرسمي"
+              alt=""
               width={274}
               height={342}
               className="h-16 w-auto shrink-0 object-contain"

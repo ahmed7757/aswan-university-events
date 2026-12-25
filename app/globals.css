@@ -19,7 +19,7 @@
   --color-error-container: 255 218 214;
   --color-text-secondary: 78 102 91;
   --color-text-primary: #173D32;
-  --color-border-default: #A8BFA2;
+  --color-border-default: #6E9468;
   --color-border-subtle: #E4E9DC;
   --color-state-success: 8 122 85;
   --color-on-state-success: #ffffff;
@@ -27,7 +27,7 @@
   --color-home-hero-start: 223 231 217;
   --color-home-hero-mid: 237 238 226;
   --color-skeleton-sheen: 255 255 255;
-  --color-accent: 212 154 39;
+  --color-accent: 181 127 26;
   --color-accent-hover: 234 185 68;
   --color-on-accent: #173D32;
 }
@@ -101,6 +101,13 @@
   .navbar-brand-title__secondary {
     @apply font-medium text-primary-container;
   }
+
+  /* Admin data tables: one shared treatment (dashboard/events/review/users). */
+  .admin-table { @apply min-w-full text-start text-body-sm; }
+  .admin-table thead { @apply border-b border-border-default bg-surface-subtle text-label-sm text-text-secondary; }
+  .admin-table th { @apply px-4 py-3 text-start font-semibold; }
+  .admin-table td { @apply px-4 py-3 align-middle; }
+  .admin-table tbody tr { @apply border-b border-border-subtle transition-colors last:border-0 hover:bg-surface-subtle; }
 
   /* Status badges */
   .status-badge {
@@ -182,6 +189,10 @@
 
     .navigation-progress {
       transition: none;
+    }
+
+    *, *::before, *::after {
+      transition-duration: 0.01ms !important;
     }
 
     .animate-slide-down,
