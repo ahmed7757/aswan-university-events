@@ -20,7 +20,7 @@ const user = prisma.user as unknown as Record<string, jest.Mock>
 const admin = { id: 'admin-1', email: 'admin@aswan.edu.eg', name: 'مدير المنصة', role: 'PLATFORM_ADMIN', facultyId: null, isActive: true }
 const officer = { id: 'officer-1', email: 'officer@aswan.edu.eg', name: 'مسؤول كلية التربية', role: 'FACULTY_OFFICER', facultyId: 'fac-1', isActive: true }
 
-function asActor(actor: typeof admin) {
+function asActor(actor: { id: string; email: string; name: string; role: string; facultyId: string | null; isActive: boolean }) {
   mockedAuth.mockResolvedValue({ user: { id: actor.id } })
   user.findUnique.mockImplementation(async ({ where }: { where: { id: string } }) =>
     where.id === actor.id ? actor : where.id === admin.id ? admin : officer,
