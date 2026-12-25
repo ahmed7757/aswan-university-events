@@ -8,9 +8,9 @@ export const openApiSpec = {
   servers: [{ url: '/', description: 'Same-origin local development server' }],
   tags: [
     { name: 'Public events', description: 'Published events available without sign-in' },
-    { name: 'Admin events', description: 'Authenticated event reads and faculty-officer draft creation' },
+    { name: 'Admin events', description: 'Authenticated event reads and draft creation' },
     { name: 'Admin support', description: 'Authenticated admin statistics and creation options' },
-    { name: 'Admin uploads', description: 'Authenticated faculty-officer cover upload' },
+    { name: 'Admin uploads', description: 'Authenticated cover upload' },
   ],
   paths: {
     '/api/public/events': {
@@ -41,8 +41,8 @@ export const openApiSpec = {
     '/api/admin/event-options': {
       get: {
         tags: ['Admin support'], summary: 'Read faculty-officer creation options',
-        description: 'Requires an active FACULTY_OFFICER with a valid faculty. Returns only the assigned faculty and seeded categories.',
-        operationId: 'getAdminEventOptions', 'x-required-roles': ['FACULTY_OFFICER'],
+        description: 'Requires an active PLATFORM_ADMIN or FACULTY_OFFICER. A faculty officer gets only the assigned faculty; a platform admin gets every faculty. Both get the seeded categories.',
+        operationId: 'getAdminEventOptions', 'x-required-roles': ['PLATFORM_ADMIN', 'FACULTY_OFFICER'],
         responses: {
           '200': { description: 'Assigned faculty and categories', content: { 'application/json': { schema: { $ref: '#/components/schemas/EventOptions' } } } },
           '401': { $ref: '#/components/responses/Unauthorized' }, '403': { $ref: '#/components/responses/Forbidden' }, '500': { $ref: '#/components/responses/InternalError' },
@@ -78,8 +78,8 @@ export const openApiSpec = {
       },
       post: {
         tags: ['Admin events'], summary: 'Create a draft event',
-        description: 'Documented only; Try it out is disabled. Requires FACULTY_OFFICER. The server derives facultyId, verifies coverReceipt, and always stores DRAFT.',
-        operationId: 'createAdminEvent', 'x-required-roles': ['FACULTY_OFFICER'],
+        description: 'Documented only; Try it out is disabled. Requires PLATFORM_ADMIN or FACULTY_OFFICER. A faculty officer creates only for the assigned faculty; a platform admin may create for any faculty. The server verifies coverReceipt and always stores DRAFT.',
+        operationId: 'createAdminEvent', 'x-required-roles': ['PLATFORM_ADMIN', 'FACULTY_OFFICER'],
         requestBody: { required: true, content: { 'application/json': { schema: { $ref: '#/components/schemas/CreateEventRequest' } } } },
         responses: {
           '201': { description: 'Draft event created', content: { 'application/json': { schema: { $ref: '#/components/schemas/Event' } } } },
@@ -100,8 +100,8 @@ export const openApiSpec = {
       },
       patch: {
         tags: ['Admin events'], summary: 'Edit a draft event',
-        description: 'Documented only; Try it out is disabled. Requires an active FACULTY_OFFICER. Only DRAFT events in the officer\'s current faculty can be changed. Faculty, status, slug, cover, and review fields are protected.',
-        operationId: 'updateAdminDraftEvent', 'x-required-roles': ['FACULTY_OFFICER'],
+        description: 'Documented only; Try it out is disabled. Requires an active PLATFORM_ADMIN or FACULTY_OFFICER. Only DRAFT or REJECTED events can be changed, scoped to the officer\'s faculty for faculty officers and cross-faculty for platform admins. Faculty, status, slug, cover, and review fields are protected.',
+        operationId: 'updateAdminDraftEvent', 'x-required-roles': ['PLATFORM_ADMIN', 'FACULTY_OFFICER'],
         parameters: [{ $ref: '#/components/parameters/Id' }],
         requestBody: { required: true, content: { 'application/json': { schema: { $ref: '#/components/schemas/UpdateEventRequest' } } } },
         responses: {
@@ -111,8 +111,8 @@ export const openApiSpec = {
       },
       delete: {
         tags: ['Admin events'], summary: 'Delete a draft event',
-        description: 'Documented only; Try it out is disabled. Requires an active FACULTY_OFFICER with a valid faculty. Only DRAFT events in the officer\'s current faculty can be deleted; related event images are removed in the same transaction.',
-        operationId: 'deleteAdminDraftEvent', 'x-required-roles': ['FACULTY_OFFICER'],
+        description: 'Documented only; Try it out is disabled. Requires an active PLATFORM_ADMIN or FACULTY_OFFICER. Only DRAFT events can be deleted, scoped to the officer\'s faculty for faculty officers and cross-faculty for platform admins; related event images are removed in the same transaction.',
+        operationId: 'deleteAdminDraftEvent', 'x-required-roles': ['PLATFORM_ADMIN', 'FACULTY_OFFICER'],
         parameters: [{ $ref: '#/components/parameters/Id' }],
         responses: {
           '204': { description: 'Draft event deleted' },
@@ -123,8 +123,8 @@ export const openApiSpec = {
     '/api/admin/events/{id}/submit': {
       post: {
         tags: ['Admin events'], summary: 'Submit a draft event for review',
-        description: 'Documented only; Try it out is disabled. Requires an active FACULTY_OFFICER with a valid faculty. The server accepts no body and conditionally changes only a current-faculty DRAFT to PENDING.',
-        operationId: 'submitAdminDraftEvent', 'x-required-roles': ['FACULTY_OFFICER'],
+        description: 'Documented only; Try it out is disabled. Requires an active PLATFORM_ADMIN or FACULTY_OFFICER. The server accepts no body and conditionally changes a DRAFT to PENDING, scoped to the officer\'s faculty for faculty officers and cross-faculty for platform admins.',
+        operationId: 'submitAdminDraftEvent', 'x-required-roles': ['PLATFORM_ADMIN', 'FACULTY_OFFICER'],
         parameters: [{ $ref: '#/components/parameters/Id' }],
         responses: {
           '200': { description: 'Draft submitted for review', content: { 'application/json': { schema: { type: 'object', properties: { success: { type: 'boolean', example: true } } } } } },
@@ -161,8 +161,8 @@ export const openApiSpec = {
     '/api/admin/uploads/cover': {
       post: {
         tags: ['Admin uploads'], summary: 'Upload an event cover',
-        description: 'Documented only; Try it out is disabled. Requires FACULTY_OFFICER with a valid faculty. Accepts one JPEG, PNG, or WebP file up to 5 MiB and returns a short-lived signed receipt.',
-        operationId: 'uploadAdminCover', 'x-required-roles': ['FACULTY_OFFICER'],
+        description: 'Documented only; Try it out is disabled. Requires PLATFORM_ADMIN or FACULTY_OFFICER; a platform admin names the target faculty in the facultyId form field. Accepts one JPEG, PNG, or WebP file up to 5 MiB and returns a short-lived signed receipt.',
+        operationId: 'uploadAdminCover', 'x-required-roles': ['PLATFORM_ADMIN', 'FACULTY_OFFICER'],
         requestBody: { required: true, content: { 'multipart/form-data': { schema: { type: 'object', required: ['file'], properties: { file: { type: 'string', format: 'binary' } } } } } },
         responses: {
           '200': { description: 'Signed cover receipt', content: { 'application/json': { schema: { $ref: '#/components/schemas/CoverReceiptResponse' } } } },
