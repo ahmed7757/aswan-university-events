@@ -58,7 +58,7 @@ export default async function UsersPage() {
         description="دليل حسابات فريق العمل"
       />
 
-      <section className="overflow-hidden rounded-2xl border border-border-default bg-surface-card">
+      <section className="rounded-2xl border border-border-default bg-surface-card">
         {users.length === 0 ? (
 <EmptyState icon={UserCog} message="لا يوجد مستخدمون لعرضهم" />
         ) : (
