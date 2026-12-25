@@ -258,7 +258,7 @@ export function UsersCardList({
             .join(" · ");
           const menuOpen = openMenuId === user.id;
           return (
-            <li key={user.id} className="relative flex min-h-[76px] items-center gap-3 px-3 py-2">
+            <li key={user.id} className="relative flex min-h-[76px] items-center gap-3 px-3 py-1.5">
               <span
                 aria-hidden="true"
                 className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[15px] font-semibold ${
@@ -276,7 +276,7 @@ export function UsersCardList({
                 className="min-w-0 flex-1 text-start"
               >
                 <span className="flex flex-wrap items-center gap-2">
-                  <span className="truncate text-[15px] font-semibold text-on-surface">
+                  <span className="truncate text-[15px] font-semibold leading-5 text-on-surface">
                     {user.name}
                   </span>
                   <span className="rounded-full bg-surface-subtle px-2 py-0.5 text-[11px] font-medium text-text-secondary">
@@ -288,11 +288,11 @@ export function UsersCardList({
                     </span>
                   )}
                 </span>
-                <span dir="ltr" className="mt-0.5 block truncate text-start text-[13px] text-text-secondary">
-                  {user.email}
+                <span className="block truncate text-[13px] leading-4 text-text-secondary">
+                  <bdi dir="ltr">{user.email}</bdi>
                 </span>
                 {meta && (
-                  <span className="mt-0.5 block truncate text-xs text-text-secondary">
+                  <span className="block truncate text-xs leading-4 text-text-secondary">
                     {meta}
                   </span>
                 )}
