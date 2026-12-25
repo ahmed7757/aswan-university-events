@@ -53,6 +53,51 @@ async function patchUser(id: string, body: Record<string, unknown>) {
   }
 }
 
+
+export function UserIdentity({ user }: { user: StaffUser }) {
+  return (
+    <span className="flex min-w-0 items-center gap-3">
+      <span
+        aria-hidden="true"
+        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[15px] font-semibold ${
+          user.role === "PLATFORM_ADMIN"
+            ? "bg-primary-container text-on-primary"
+            : "bg-surface-subtle text-on-surface-variant"
+        }`}
+      >
+        {user.name.trim().charAt(0)}
+      </span>
+      <span className="min-w-0">
+        <span className="block truncate text-[15px] font-semibold leading-5 text-on-surface">{user.name}</span>
+        <span className="block truncate text-[13px] leading-4 text-text-secondary">
+          <bdi dir="ltr">{user.email}</bdi>
+        </span>
+      </span>
+    </span>
+  );
+}
+
+export function RoleChip({ role }: { role: string }) {
+  return (
+    <span className="rounded-full bg-surface-subtle px-2 py-0.5 text-[11px] font-medium text-text-secondary">
+      {ROLE_LABELS[role] || role}
+    </span>
+  );
+}
+
+export function StatusChip({ isActive }: { isActive: boolean }) {
+  if (isActive) return null;
+  return (
+    <span className="rounded-full bg-error-container px-2 py-0.5 text-[11px] font-medium text-error">
+      موقوف
+    </span>
+  );
+}
+
+export function LastSeen({ lastLoginAt }: { lastLoginAt: Date | string | null }) {
+  return <span className="text-xs text-text-secondary">{relativeLastLogin(lastLoginAt)}</span>;
+}
+
 function EditUserDialog({
   user,
   faculties,
@@ -379,6 +424,67 @@ export function UsersCardList({
           );
         })}
       </ul>
+      <div className="hidden overflow-x-auto md:block">
+        <table className="w-full table-fixed text-start">
+          <caption className="sr-only">دليل حسابات فريق العمل</caption>
+          <thead>
+            <tr className="border-b border-border-subtle text-xs font-semibold uppercase tracking-wide text-text-secondary">
+              <th scope="col" className="w-[34%] px-3 py-2 text-start">المستخدم</th>
+              <th scope="col" className="w-[14%] px-3 py-2 text-start">الدور</th>
+              <th scope="col" className="w-[18%] px-3 py-2 text-start">الكلية</th>
+              <th scope="col" className="w-[18%] px-3 py-2 text-start">آخر دخول</th>
+              <th scope="col" className="w-[10%] px-3 py-2 text-start">الحالة</th>
+              <th scope="col" className="w-[6%] px-3 py-2"><span className="sr-only">إجراءات</span></th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-border-subtle">
+            {users.map((user, index) => {
+              const menuOpen = openMenuId === `table-${user.id}`;
+              return (
+                <tr key={user.id} className={`relative h-16 ${menuOpen ? "z-30" : ""}`}>
+                  <td className="px-3 py-2">
+                    <button type="button" onClick={() => setEditing(user)} aria-label={`تعديل حساب ${user.name}`} className="block w-full min-w-0 text-start">
+                      <UserIdentity user={user} />
+                    </button>
+                  </td>
+                  <td className="px-3 py-2"><RoleChip role={user.role} /></td>
+                  <td className="truncate px-3 py-2 text-sm text-text-secondary">{user.faculty?.name || "—"}</td>
+                  <td className="px-3 py-2"><LastSeen lastLoginAt={user.lastLoginAt} /></td>
+                  <td className="px-3 py-2"><StatusChip isActive={user.isActive} /></td>
+                  <td className="relative px-3 py-2">
+                    <button
+                      type="button"
+                      ref={(el) => { menuButtonRefs.current[`table-${user.id}`] = el; }}
+                      onClick={() => setOpenMenuId(menuOpen ? null : `table-${user.id}`)}
+                      aria-label={`إجراءات حساب ${user.name}`}
+                      aria-haspopup="menu"
+                      aria-expanded={menuOpen}
+                      className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-text-secondary transition-colors hover:bg-surface-subtle"
+                    >
+                      <MoreVertical aria-hidden="true" className="h-5 w-5" />
+                    </button>
+                    {menuOpen && (
+                      <div
+                        role="menu"
+                        aria-label={`إجراءات حساب ${user.name}`}
+                        onKeyDown={(event) => { if (event.key === "Escape") closeMenu(`table-${user.id}`); }}
+                        className={`absolute end-3 z-30 w-40 rounded-xl border border-border-default bg-surface-card p-1 shadow-lg ${index === users.length - 1 && users.length > 1 ? "bottom-full mb-1" : "top-full mt-1"}`}
+                      >
+                        <button type="button" role="menuitem" autoFocus onClick={() => { setOpenMenuId(null); setEditing(user); }} className="flex min-h-11 w-full items-center rounded-lg px-3 text-start text-sm font-medium text-on-surface hover:bg-surface-subtle">تعديل</button>
+                        {user.isActive ? (
+                          <button type="button" role="menuitem" onClick={() => { setOpenMenuId(null); setDeactivating(user); }} className="flex min-h-11 w-full items-center rounded-lg px-3 text-start text-sm font-medium text-error hover:bg-error-container">تعطيل</button>
+                        ) : (
+                          <button type="button" role="menuitem" disabled={pending} onClick={() => { setOpenMenuId(null); setActive(user, true); }} className="flex min-h-11 w-full items-center rounded-lg px-3 text-start text-sm font-medium text-primary hover:bg-surface-subtle">تفعيل</button>
+                        )}
+                      </div>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
       {editing && (
         <EditUserDialog
           user={editing}

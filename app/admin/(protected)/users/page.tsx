@@ -104,48 +104,6 @@ export default async function UsersPage({
         ) : (
           <>
           <UsersCardList users={filteredUsers} faculties={faculties} />
-          <div className="hidden overflow-x-auto md:block">
-            <table className="admin-table table-fixed">
-              <caption className="sr-only">دليل حسابات فريق العمل</caption>
-              <thead>
-                <tr className="text-start">
-                  <th scope="col" className="w-[15%] text-start">الاسم</th>
-                  <th scope="col" className="w-[25%] text-start">البريد الإلكتروني</th>
-                  <th scope="col" className="w-[15%] text-start">الدور</th>
-                  <th scope="col" className="hidden w-[15%] text-start lg:table-cell">الكلية</th>
-                  <th scope="col" className="w-[10%] text-start">الحالة</th>
-                  <th scope="col" className="hidden w-[20%] text-start lg:table-cell">آخر تسجيل دخول</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredUsers.map((user) => (
-                  <tr
-                    key={user.email}
-                    className="border-b border-border-default last:border-0"
-                  >
-                    <td className="p-4 text-start font-medium"><span className="break-words">{user.name}</span></td>
-                    <td className="p-4 text-start"><span className="break-words [overflow-wrap:anywhere]">{user.email}</span></td>
-                    <td className="p-4 text-start">
-                      {ROLE_LABELS[user.role] || user.role}
-                    </td>
-                    <td className="hidden text-start lg:table-cell">
-                      {user.faculty?.name || "—"}
-                    </td>
-                    <td className="p-4 text-start">
-                      <span className={`status-badge ${user.isActive ? "status-badge--approved" : "status-badge--draft"}`}>
-                        {user.isActive ? "نشط" : "غير نشط"}
-                      </span>
-                    </td>
-                    <td className="hidden text-start text-sm text-text-secondary lg:table-cell">
-                      {user.lastLoginAt
-                        ? new Date(user.lastLoginAt).toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" })
-                        : "لم يسجل الدخول"}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
           </>
         )}
       </section>
