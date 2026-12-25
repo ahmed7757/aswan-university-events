@@ -104,10 +104,10 @@
 
   /* Admin data tables: one shared treatment (dashboard/events/review/users). */
   .admin-table { @apply min-w-full text-start text-body-sm; }
-  .admin-table thead { @apply border-b border-border-default bg-surface-subtle/60 text-label-sm text-text-secondary; }
+  .admin-table thead { @apply border-b border-border-default bg-surface-subtle text-label-sm text-text-secondary; }
   .admin-table th { @apply px-4 py-3 text-start font-semibold; }
   .admin-table td { @apply px-4 py-3 align-middle; }
-  .admin-table tbody tr { @apply border-b border-border-subtle transition-colors last:border-0 hover:bg-surface-page/70; }
+  .admin-table tbody tr { @apply border-b border-border-subtle transition-colors last:border-0 hover:bg-surface-subtle; }
 
   /* Status badges */
   .status-badge {

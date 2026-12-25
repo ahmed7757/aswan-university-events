@@ -22,7 +22,7 @@ export function AdminCardRow({
   actions?: ReactNode;
 }) {
   return (
-    <li className="flex gap-3 p-3 transition-colors hover:bg-surface-page/70">
+    <li className="flex gap-3 p-3 transition-colors hover:bg-surface-subtle">
       {thumbnail}
       <div className="min-w-0 flex-1">
         <p className="break-words font-medium">{title}</p>
