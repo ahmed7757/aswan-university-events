@@ -73,7 +73,7 @@ export async function POST(request: Request) {
       url: uploaded.secure_url,
       publicId: uploaded.public_id,
       userId: actor.id,
-      facultyId: actor.role === 'FACULTY_OFFICER' ? actor.facultyId : String(formData.get('facultyId') || ''),
+      facultyId: (actor.role === 'FACULTY_OFFICER' ? actor.facultyId : String(formData.get('facultyId') || '')) ?? '',
     })
 
     if (!receipt) {
