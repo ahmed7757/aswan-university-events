@@ -17,6 +17,7 @@ jest.mock('@/lib/prisma', () => ({
     user: { findUnique: jest.fn() },
     faculty: { findUnique: jest.fn() },
     category: { findMany: jest.fn(), findUnique: jest.fn() },
+    communityField: { findMany: jest.fn(), findUnique: jest.fn() },
     event: {
       count: jest.fn(),
       findFirst: jest.fn(),
@@ -238,6 +239,7 @@ describe('admin handlers keep identical responses and permission decisions', () 
     useAccount(accounts.facultyA)
     mockedPrisma.faculty.findUnique.mockResolvedValue(null)
     mockedPrisma.category.findMany.mockResolvedValue([])
+    mockedPrisma.communityField.findMany.mockResolvedValue([])
     const response = await eventOptions()
     expect(response.status).toBe(403)
     expect(response.headers.get('cache-control')).toBe('private, no-store')
@@ -310,6 +312,7 @@ describe('remaining admin handler error paths', () => {
       id: 'event-a',
       facultyId: 'faculty-a',
       categoryId: 'category-a',
+      fieldId: 'field-a',
       status: 'DRAFT',
     })
 

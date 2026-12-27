@@ -25,14 +25,14 @@ export async function loadPublishedEvent(prisma: PrismaClient, slug: string) {
   return event
 }
 
-export function loadRelatedPublishedEvents(prisma: PrismaClient, categorySlug: string, excludeId: string) {
+export function loadRelatedPublishedEvents(prisma: PrismaClient, fieldSlug: string, excludeId: string) {
   return prisma.event.findMany({
     where: {
       ...publishedOnlyWhere,
       id: { not: excludeId },
-      category: { slug: categorySlug },
+      field: { slug: fieldSlug },
     },
-    orderBy: buildPublicEventOrderBy({ q: '', faculty: '', domain: '', scope: 'all', page: 1, sort: 'startAt_ASC' }),
+    orderBy: buildPublicEventOrderBy({ q: '', faculty: '', field: '', scope: 'all', page: 1, sort: 'startAt_ASC' }),
     take: 3,
     select: publicEventSelect,
   })
@@ -50,9 +50,9 @@ export async function loadCachedPublishedEvent(slug: string) {
   return loadPublishedEvent(prisma, slug)
 }
 
-export async function loadCachedRelatedPublishedEvents(categorySlug: string, excludeId: string) {
+export async function loadCachedRelatedPublishedEvents(fieldSlug: string, excludeId: string) {
   'use cache'
   cacheLife('hours')
   cacheTag('events')
-  return loadRelatedPublishedEvents(prisma, categorySlug, excludeId)
+  return loadRelatedPublishedEvents(prisma, fieldSlug, excludeId)
 }

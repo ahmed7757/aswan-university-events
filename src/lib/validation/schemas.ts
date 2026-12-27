@@ -11,7 +11,8 @@ const eventCreateFields = z.object({
   description: z.string().min(1, 'الوصف الكامل مطلوب'),
   summary: optionalText,
   facultyId: z.string().min(1, 'كلية مطلوبة'),
-  categoryId: z.string().min(1, 'فئة مطلوبة'),
+  categoryId: z.string().min(1, 'نوع الفعالية مطلوب'),
+  fieldId: z.string({ required_error: 'المجال مطلوب' }).min(1, 'المجال مطلوب'),
   organizer: optionalText,
   format: z.enum(['IN_PERSON', 'ONLINE'], {
     required_error: 'يجب تحديد نوع الحدث',
@@ -54,7 +55,7 @@ export const eventCreateSchema = eventCreateFields.superRefine(validateEventDate
 // create schema's '' -> undefined transforms. Everything else is derived
 // from the create fields so messages and rules cannot drift apart.
 export const eventEditSchema = eventCreateFields
-  .pick({ title: true, description: true, categoryId: true, format: true, startAt: true, endAt: true })
+  .pick({ title: true, description: true, categoryId: true, fieldId: true, format: true, startAt: true, endAt: true })
   .partial()
   .extend({
     summary: z.string().optional(),

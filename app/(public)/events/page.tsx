@@ -36,7 +36,7 @@ function pageHref(filters: ReturnType<typeof parsePublicEventFilters>, page: num
   const params = new URLSearchParams()
   if (filters.q) params.set('q', filters.q)
   if (filters.faculty) params.set('faculty', filters.faculty)
-  if (filters.domain) params.set('domain', filters.domain)
+  if (filters.field) params.set('field', filters.field)
   if (filters.scope !== 'upcoming') params.set('scope', filters.scope)
   if (filters.sort !== 'startAt_ASC') params.set('sort', filters.sort)
   params.set('page', String(page))
@@ -74,7 +74,7 @@ async function EventsResults({ searchParams }: { searchParams: Promise<SearchPar
     return <main dir="rtl" className="mx-auto max-w-container-page page-gutter py-section"><Card><ErrorState message="تعذر تحميل الفعاليات. يرجى المحاولة مرة أخرى." action={<ButtonLink href="/events" variant="secondary">المحاولة مرة أخرى</ButtonLink>} /></Card></main>
   }
 
-  const { events, totalCount, faculties, categories, filters } = result.data
+  const { events, totalCount, faculties, fields, filters } = result.data
   const resolved = { fellBackToAll: result.data.fellBackToAll }
   const totalPages = Math.ceil(totalCount / PUBLIC_PAGE_SIZE)
 
@@ -95,7 +95,7 @@ async function EventsResults({ searchParams }: { searchParams: Promise<SearchPar
               <Button type="submit" className="absolute inset-y-0 end-0 rounded-e-lg rounded-s-none px-5">بحث</Button>
             </div>
           </div>
-          <PublicEventFilterControls filters={filters} appliedFilters={requestedFilters} faculties={faculties} categories={categories} />
+          <PublicEventFilterControls filters={filters} appliedFilters={requestedFilters} faculties={faculties} fields={fields} />
         </form>
         {resolved.fellBackToAll && totalCount > 0 && <p className="mb-4 rounded-xl border border-border-default bg-surface-card px-4 py-3 text-sm text-text-secondary" role="status">لا توجد فعاليات قادمة مطابقة حاليًا، لذلك نعرض أحدث الفعاليات المنشورة.</p>}
         <p className="mb-4 text-body-sm text-text-secondary" role="status" aria-live="polite">{`${totalCount} فعالية مطابقة`}</p>

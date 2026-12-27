@@ -35,7 +35,8 @@ const event = {
   beneficiaries: 120,
   registrationUrl: "https://example.com/register/a/very/long/path",
   faculty: { name: "كلية العلوم", slug: "science" },
-  category: { name: "تعليمي" },
+  category: { name: "ندوة" },
+  field: { name: "ثقافي" },
 };
 
 describe("Phase 15H design-system unification", () => {
@@ -129,10 +130,11 @@ describe("Phase 15H design-system unification", () => {
   });
 
   it("event form config: create uploads cover, edit is read-only with its labels", () => {
-    const categories = [{ id: "c1", name: "تعليمي", slug: "edu" }];
+    const categories = [{ id: "c1", name: "ندوة", slug: "seminar" }];
+    const fields = [{ id: "field-a", name: "ثقافي", slug: "cultural" }];
     const faculty = { id: "f1", name: "كلية العلوم", slug: "science" };
     const create = renderToStaticMarkup(
-      <EventForm mode="create" faculty={faculty} categories={categories} />,
+      <EventForm mode="create" faculty={faculty} categories={categories} fields={fields} />,
     );
     expect(create).toContain("إنشاء فعالية جديدة");
     expect(create).toContain("حفظ الفعالية");
@@ -144,6 +146,7 @@ describe("Phase 15H design-system unification", () => {
         mode="edit"
         faculty={faculty}
         categories={categories}
+        fields={fields}
         event={{
           id: "e1",
           title: event.title,
@@ -151,6 +154,7 @@ describe("Phase 15H design-system unification", () => {
           summary: event.summary,
           facultyId: "f1",
           categoryId: "c1",
+          fieldId: "field-a",
           organizer: event.organizer,
           format: "IN_PERSON",
           startAt: event.startAt,

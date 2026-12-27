@@ -7,6 +7,7 @@ const validCreate = {
   summary: '',
   facultyId: 'faculty-a',
   categoryId: 'category-a',
+  fieldId: 'field-a',
   organizer: '',
   format: 'IN_PERSON',
   startAt: '2030-01-01T10:00:00.000Z',
@@ -41,6 +42,21 @@ describe('event validation schemas', () => {
         expect.objectContaining({ path: ['endAt'], message: 'يجب أن يكون تاريخ الانتهاء بعد تاريخ البدء' }),
       )
     }
+  })
+
+  it('requires fieldId (المجال) on create but not on update', () => {
+    const withoutField: Record<string, unknown> = { ...validCreate }
+    delete withoutField.fieldId
+    const missing = eventCreateSchema.safeParse(withoutField)
+    expect(missing.success).toBe(false)
+    if (!missing.success) {
+      expect(missing.error.issues).toContainEqual(
+        expect.objectContaining({ path: ['fieldId'], message: 'المجال مطلوب' }),
+      )
+    }
+    expect(eventCreateSchema.safeParse({ ...validCreate, fieldId: '' }).success).toBe(false)
+    expect(eventEditSchema.parse({ fieldId: 'field-b' })).toEqual({ fieldId: 'field-b' })
+    expect(eventUpdateSchema.parse({})).toEqual({})
   })
 
   it('accepts partial edits and keeps empty strings for clearable fields', () => {

@@ -1,3 +1,5 @@
+import { legacyDomainFieldSlugs } from '@/lib/community-fields'
+
 export const PUBLIC_PAGE_SIZE = 12
 export const publicSortValues = ['startAt_ASC', 'startAt_DESC', 'title_ASC', 'title_DESC'] as const
 export const publicScopeValues = ['upcoming', 'past', 'all'] as const
@@ -8,7 +10,7 @@ export type PublicSort = (typeof publicSortValues)[number]
 export interface PublicEventFilters {
   q: string
   faculty: string
-  domain: string
+  field: string
   scope: PublicScope
   page: number
   sort: PublicSort
@@ -23,10 +25,14 @@ export function parsePublicEventFilters(params: URLSearchParams): PublicEventFil
   const rawScope = firstValue(params, 'scope')
   const rawSort = firstValue(params, 'sort')
 
+  // `field` is the المجال filter. The old `domain` param stays as an alias
+  // (old links carry the 5 demo domain slugs, translated to their fields).
+  const rawField = (firstValue(params, 'field') || firstValue(params, 'domain')).slice(0, 100)
+
   return {
     q: firstValue(params, 'q').slice(0, 100),
     faculty: firstValue(params, 'faculty').slice(0, 100),
-    domain: firstValue(params, 'domain').slice(0, 100),
+    field: legacyDomainFieldSlugs[rawField] ?? rawField,
     scope: (publicScopeValues as readonly string[]).includes(rawScope) ? rawScope as PublicScope : 'upcoming',
     page: Number.isSafeInteger(rawPage) && rawPage > 0 ? rawPage : 1,
     sort: (publicSortValues as readonly string[]).includes(rawSort) ? rawSort as PublicSort : 'startAt_ASC',

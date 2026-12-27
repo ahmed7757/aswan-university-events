@@ -8,17 +8,23 @@ export async function loadEventOptions(actor: Actor) {
     throw new AuthError(403, 'غير مسموح')
   }
 
-  const categories = await prisma.category.findMany({
-    orderBy: { name: 'asc' },
-    select: { id: true, name: true, slug: true },
-  })
+  const [categories, fields] = await Promise.all([
+    prisma.category.findMany({
+      orderBy: { name: 'asc' },
+      select: { id: true, name: true, slug: true },
+    }),
+    prisma.communityField.findMany({
+      orderBy: { sortOrder: 'asc' },
+      select: { id: true, name: true, slug: true },
+    }),
+  ])
 
   if (actor.role === 'PLATFORM_ADMIN') {
     const faculties = await prisma.faculty.findMany({
       orderBy: { name: 'asc' },
       select: { id: true, name: true, slug: true },
     })
-    return { faculty: faculties[0] ?? null, faculties, categories }
+    return { faculty: faculties[0] ?? null, faculties, categories, fields }
   }
 
   if (!actor.facultyId) {
@@ -34,5 +40,5 @@ export async function loadEventOptions(actor: Actor) {
     throw new AuthError(403, 'غير مسموح')
   }
 
-  return { faculty, faculties: [faculty], categories }
+  return { faculty, faculties: [faculty], categories, fields }
 }

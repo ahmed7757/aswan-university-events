@@ -76,6 +76,7 @@ export async function PATCH(
         coverImagePublicId: true,
         facultyId: true,
         categoryId: true,
+        fieldId: true,
         status: true,
       },
     })
@@ -125,7 +126,23 @@ export async function PATCH(
           error: {
             code: 'VALIDATION_ERROR',
             message: 'Invalid event data',
-            fields: { categoryId: 'فئة غير صالحة' },
+            fields: { categoryId: 'نوع فعالية غير صالح' },
+          },
+        },
+        { status: 400, headers: privateHeaders },
+      )
+    }
+
+    const fieldId = parsed.fieldId ?? existingEvent.fieldId
+    const field = await prisma.communityField.findUnique({ where: { id: fieldId }, select: { id: true } })
+
+    if (!field) {
+      return NextResponse.json(
+        {
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: 'Invalid event data',
+            fields: { fieldId: 'مجال غير صالح' },
           },
         },
         { status: 400, headers: privateHeaders },
@@ -138,6 +155,7 @@ export async function PATCH(
       summary: parsed.summary === '' ? undefined : (parsed.summary ?? existingEvent.summary ?? undefined),
       facultyId: existingEvent.facultyId,
       categoryId,
+      fieldId,
       organizer: parsed.organizer === '' ? undefined : (parsed.organizer ?? existingEvent.organizer ?? undefined),
       format: parsed.format ?? existingEvent.format,
       startAt: parsed.startAt ?? existingEvent.startAt.toISOString(),
@@ -158,6 +176,7 @@ export async function PATCH(
         description: validated.description,
         summary: validated.summary,
         categoryId: validated.categoryId,
+        fieldId: validated.fieldId,
         organizer: validated.organizer,
         format: validated.format,
         startAt: parseCairoDateTimeLocal(validated.startAt),
@@ -188,7 +207,7 @@ export async function PATCH(
 
     const updatedEvent = await prisma.event.findFirst({
       where: { AND: [{ id }, facultyScope(actor)] },
-      include: { faculty: true, category: true, images: true },
+      include: { faculty: true, category: true, field: true, images: true },
     })
 
     return NextResponse.json(updatedEvent, { headers: privateHeaders })

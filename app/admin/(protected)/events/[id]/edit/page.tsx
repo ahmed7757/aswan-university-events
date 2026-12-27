@@ -50,6 +50,7 @@ export default async function EditEventPage({
       event={event}
       faculty={options.faculty}
       categories={options.categories}
+      fields={options.fields}
     />
   )
 }

@@ -19,6 +19,7 @@ jest.mock('@/lib/prisma', () => ({
     },
     eventImage: { deleteMany: jest.fn() },
     category: { findUnique: jest.fn() },
+    communityField: { findUnique: jest.fn() },
     $transaction: jest.fn(),
   },
 }))
@@ -38,6 +39,7 @@ const mockedAuth = auth as jest.Mock
 const mockedUser = prisma.user.findUnique as jest.Mock
 const mockedEvent = prisma.event as unknown as Record<string, jest.Mock>
 const mockedCategory = prisma.category.findUnique as jest.Mock
+const mockedField = (prisma as unknown as { communityField: { findUnique: jest.Mock } }).communityField.findUnique
 const mockedTransaction = prisma.$transaction as jest.Mock
 const mockedRevalidateTag = revalidateTag as jest.Mock
 
@@ -52,7 +54,7 @@ const draft = {
   startAt: new Date('2030-01-01T10:00:00Z'), endAt: new Date('2030-01-01T12:00:00Z'),
   format: 'IN_PERSON', venue: null, onlineUrl: null, organizer: null, registrationUrl: null,
   coverImageUrl: 'https://example.test/cover.jpg', coverImagePublicId: 'demo/cover',
-  facultyId: 'faculty-a', categoryId: 'category-a', status: 'DRAFT',
+  facultyId: 'faculty-a', categoryId: 'category-a', fieldId: 'field-a', status: 'DRAFT',
 }
 
 function useAccount(account: typeof accounts[keyof typeof accounts]) {
@@ -79,6 +81,7 @@ describe('admin event route handlers', () => {
       .mockResolvedValueOnce(draft)
       .mockResolvedValueOnce({ status: 'DRAFT' })
     mockedCategory.mockResolvedValue({ id: 'category-a' })
+    mockedField.mockResolvedValue({ id: 'field-a' })
     mockedEvent.updateMany.mockResolvedValue({ count: 1 })
     const response = await PATCH(jsonRequest({ title: 'Updated draft' }), params('event-a'))
     expect(response.status).toBe(200)
@@ -92,6 +95,7 @@ describe('admin event route handlers', () => {
     useAccount(accounts.facultyA)
     mockedEvent.findFirst.mockResolvedValueOnce(draft).mockResolvedValueOnce({ status: 'DRAFT' })
     mockedCategory.mockResolvedValue({ id: 'category-a' })
+    mockedField.mockResolvedValue({ id: 'field-a' })
     mockedEvent.updateMany.mockResolvedValue({ count: 0 })
     const noMatch = await PATCH(jsonRequest({ title: 'Updated draft' }), params('event-a'))
     expect([404, 409]).toContain(noMatch.status)
@@ -104,6 +108,7 @@ describe('admin event route handlers', () => {
     useAccount(accounts.facultyA)
     mockedEvent.findFirst.mockResolvedValueOnce(rejected).mockResolvedValueOnce(corrected)
     mockedCategory.mockResolvedValue({ id: 'category-a' })
+    mockedField.mockResolvedValue({ id: 'field-a' })
     mockedEvent.updateMany.mockResolvedValue({ count: 1 })
 
     const response = await PATCH(jsonRequest({ title: 'Corrected event' }), params('event-a'))
