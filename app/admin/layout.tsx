@@ -139,20 +139,18 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
               <Link
                 href="/"
                 className="flex items-center gap-2 text-primary font-bold text-lg"
-                aria-label="جامعة أسوان | بوابة خدمة المجتمع"
+                aria-label="جامعة أسوان"
               >
                 <Image
                   src="/aswan%20header%20logo.png"
                   alt=""
-                  width={274}
-                  height={342}
-                  className="h-16 w-auto shrink-0 object-contain"
+                  width={1536}
+                  height={1024}
+                  sizes="108px"
+                  className="h-16 w-auto shrink-0 object-contain sm:h-[4.5rem]"
                 />
                 <span className="navbar-brand-title hidden sm:inline">
-                  جامعة أسوان{" "}
-                  <span className="navbar-brand-title__secondary">
-                    | بوابة خدمة المجتمع
-                  </span>
+                  جامعة أسوان
                 </span>
               </Link>
             </div>

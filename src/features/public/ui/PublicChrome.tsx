@@ -89,20 +89,15 @@ export default function PublicChrome({
       <SkipLink />
       <header className="sticky top-0 z-50 border-b border-border-default bg-surface-card">
         <div className="mx-auto flex h-20 w-full max-w-container-page items-center justify-between page-gutter">
-          <Link href="/" className="flex min-w-0 items-center gap-2 sm:gap-3.5">
+          <Link href="/" aria-label="ملتقى وأثر" className="flex min-w-0 items-center">
             <Image
               src="/aswan%20header%20logo.png"
               alt=""
-              width={274}
-              height={342}
-              className="h-16 w-auto shrink-0 object-contain"
+              width={1536}
+              height={1024}
+              sizes="108px"
+              className="h-16 w-auto shrink-0 object-contain sm:h-[4.5rem]"
             />
-            <span className="navbar-brand-title min-w-0">
-              جامعة أسوان{" "}
-              <span className="navbar-brand-title__secondary hidden sm:inline">
-                | بوابة خدمة المجتمع
-              </span>
-            </span>
           </Link>
           <button
             type="button"
@@ -147,22 +142,23 @@ export default function PublicChrome({
         )}
       </div>
       <footer data-surface="dark" className="mt-auto bg-brand-deep-teal py-section-half text-on-primary">
-        <div className="mx-auto flex w-full max-w-container-page flex-wrap items-center justify-between gap-5 page-gutter">
+        <div className="mx-auto flex w-full max-w-container-page flex-col items-center justify-between gap-4 page-gutter sm:flex-row sm:gap-5">
           <Link
             href="/"
-            aria-label="جامعة أسوان"
-            className="flex min-h-11 shrink-0 items-center gap-3"
+            aria-label="ملتقى وأثر - جامعة أسوان"
+            className="flex shrink-0 items-center justify-center rounded-2xl bg-surface-page px-4 py-2"
           >
             <Image
               src="/footer-logo.png"
               alt=""
-              width={132}
-              height={45}
-              className="h-14 w-auto shrink-0 object-contain drop-shadow-md sm:h-16"
+              width={1536}
+              height={1024}
+              sizes="(min-width: 640px) 144px, 120px"
+              className="h-14 w-auto shrink-0 object-contain sm:h-16"
             />
           </Link>
           <nav
-            className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-on-primary/85"
+            className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-sm text-on-primary/85"
             aria-label="روابط التذييل"
           >
             <Link

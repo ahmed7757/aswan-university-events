@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { redirect } from "next/navigation";
 import { getActor } from "@/server/auth/actor";
 import LoginForm from "@/features/auth/ui/LoginForm";
@@ -13,8 +14,16 @@ export default async function AdminLoginPage() {
       <SkipLink href="#login-form" />
       <div className="max-w-md w-full space-y-8">
         <div className="text-center">
+          <Image
+            src="/aswan%20header%20logo.png"
+            alt=""
+            width={1536}
+            height={1024}
+            sizes="144px"
+            className="mx-auto h-24 w-auto object-contain"
+          />
           <h1 className="text-headline-lg font-bold text-on-surface mb-2 text-balance">
-            جامعة أسوان | بوابة خدمة المجتمع
+            جامعة أسوان
           </h1>
           <p className="text-text-secondary mt-2">تسجيل الدخول للوحة التحكم</p>
         </div>

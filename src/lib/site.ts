@@ -15,4 +15,4 @@ function resolveSiteUrl(): string {
 
 export const siteUrl = resolveSiteUrl();
 
-export const siteName = "Community Connect";
+export const siteName = "ملتقى وأثر";
