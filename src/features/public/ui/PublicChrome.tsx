@@ -145,23 +145,23 @@ export default function PublicChrome({
         )}
       </div>
       <footer data-surface="dark" className="mt-auto bg-brand-deep-teal py-section-half text-on-primary">
-        <div className="mx-auto flex w-full max-w-container-page flex-wrap items-center justify-between gap-5 page-gutter">
+        <div className="mx-auto flex w-full max-w-container-page flex-col items-center justify-between gap-4 page-gutter sm:flex-row sm:gap-5">
           <Link
             href="/"
             aria-label="ملتقى وأثر - جامعة أسوان"
-            className="flex min-h-11 shrink-0 items-center gap-3 rounded-2xl bg-surface-page px-3 py-1"
+            className="flex h-16 w-36 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-surface-page sm:h-20 sm:w-44"
           >
             <Image
               src="/footer-logo.png"
               alt=""
               width={1536}
               height={1024}
-              sizes="(min-width: 640px) 144px, 120px"
-              className="h-20 w-auto shrink-0 object-contain drop-shadow-md sm:h-24"
+              sizes="(min-width: 640px) 176px, 144px"
+              className="h-full w-full shrink-0 scale-125 object-cover object-center"
             />
           </Link>
           <nav
-            className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-on-primary/85"
+            className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-sm text-on-primary/85"
             aria-label="روابط التذييل"
           >
             <Link
