@@ -149,7 +149,7 @@ export default function PublicChrome({
           <Link
             href="/"
             aria-label="ملتقى وأثر - جامعة أسوان"
-            className="flex min-h-11 shrink-0 items-center gap-3"
+            className="flex min-h-11 shrink-0 items-center gap-3 rounded-2xl bg-surface-page px-3 py-1"
           >
             <Image
               src="/footer-logo.png"
