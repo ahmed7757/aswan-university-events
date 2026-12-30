@@ -89,7 +89,7 @@ export default function PublicChrome({
       <SkipLink />
       <header className="sticky top-0 z-50 border-b border-border-default bg-surface-card">
         <div className="mx-auto flex h-20 w-full max-w-container-page items-center justify-between page-gutter">
-          <Link href="/" className="flex min-w-0 items-center gap-2 sm:gap-3.5">
+          <Link href="/" aria-label="ملتقى وأثر" className="flex min-w-0 items-center">
             <Image
               src="/aswan%20header%20logo.png"
               alt=""
@@ -98,9 +98,6 @@ export default function PublicChrome({
               sizes="108px"
               className="h-16 w-auto shrink-0 object-contain sm:h-[4.5rem]"
             />
-            <span className="navbar-brand-title min-w-0">
-              جامعة أسوان
-            </span>
           </Link>
           <button
             type="button"
