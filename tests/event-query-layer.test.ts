@@ -28,8 +28,10 @@ interface FixtureEvent {
   endAt: Date
   facultyId?: string
   categoryId?: string
+  fieldId?: string
   faculty?: { id?: string; name?: string; slug: string }
   category?: { id?: string; name?: string; slug: string }
+  field?: { id?: string; name?: string; slug: string }
   coverImageUrl?: string
   publishedAt?: Date | null
   submittedAt?: Date | null
@@ -45,6 +47,7 @@ interface WhereClause {
   facultyId?: string
   faculty?: { slug?: string }
   category?: { slug?: string }
+  field?: { slug?: string }
   title?: { contains?: string }
   summary?: { contains?: string }
   endAt?: { gte?: Date; lt?: Date }
@@ -62,6 +65,7 @@ interface CreateData {
   endAt: Date
   faculty: { connect: { id: string } }
   category: { connect: { id: string } }
+  field: { connect: { id: string } }
   coverImageUrl: string
 }
 const store: { events: FixtureEvent[] } = { events: [] }
@@ -76,6 +80,7 @@ function matchesWhere(event: FixtureEvent, where?: WhereClause): boolean {
   if (where.facultyId && event.facultyId !== where.facultyId) return false
   if (where.faculty?.slug && event.faculty?.slug !== where.faculty.slug) return false
   if (where.category?.slug && event.category?.slug !== where.category.slug) return false
+  if (where.field?.slug && event.field?.slug !== where.field.slug) return false
   if (where.title?.contains && !event.title.toLowerCase().includes(where.title.contains.toLowerCase())) return false
   if (where.summary?.contains && !(event.summary || '').toLowerCase().includes(where.summary.contains.toLowerCase())) return false
   if (where.endAt?.gte && !(event.endAt >= where.endAt.gte)) return false
@@ -103,6 +108,7 @@ function applyOrder(events: FixtureEvent[], orderBy: OrderBy | OrderBy[]) {
 interface FixturePrisma {
   user: Record<string, jest.Mock>
   category: Record<string, jest.Mock>
+  communityField: Record<string, jest.Mock>
   faculty: Record<string, jest.Mock>
   event: Record<string, jest.Mock>
   $transaction: jest.Mock
@@ -112,7 +118,11 @@ const fixturePrisma: FixturePrisma = {
   user: { findUnique: jest.fn() },
   category: {
     findUnique: jest.fn(async ({ where }: { where: { id: string } }) => (where.id === 'category-a' ? { id: 'category-a' } : null)),
-    findMany: jest.fn(async () => [{ name: 'Health', slug: 'health' }]),
+    findMany: jest.fn(async () => [{ name: 'ندوة', slug: 'seminar' }]),
+  },
+  communityField: {
+    findUnique: jest.fn(async ({ where }: { where: { id: string } }) => (where.id === 'field-a' ? { id: 'field-a' } : null)),
+    findMany: jest.fn(async () => [{ id: 'field-a', name: 'ثقافي', slug: 'cultural' }]),
   },
   faculty: {
     findMany: jest.fn(async () => [{ id: 'faculty-a', name: 'Education', slug: 'education' }]),
@@ -129,8 +139,10 @@ const fixturePrisma: FixturePrisma = {
         endAt: data.endAt,
         facultyId: data.faculty.connect.id,
         categoryId: data.category.connect.id,
+        fieldId: data.field.connect.id,
         faculty: { id: 'faculty-a', name: 'Education', slug: 'education' },
-        category: { id: 'category-a', name: 'Health', slug: 'health' },
+        category: { id: 'category-a', name: 'ندوة', slug: 'seminar' },
+        field: { id: 'field-a', name: 'ثقافي', slug: 'cultural' },
         coverImageUrl: data.coverImageUrl,
         publishedAt: null,
         submittedAt: null,
@@ -211,23 +223,60 @@ beforeEach(() => {
   fixturePrisma.category.findUnique.mockImplementation(async ({ where }: { where: { id: string } }) =>
     where.id === 'category-a' ? { id: 'category-a' } : null,
   )
-  fixturePrisma.category.findMany.mockResolvedValue([{ name: 'Health', slug: 'health' }])
+  fixturePrisma.category.findMany.mockResolvedValue([{ name: 'ندوة', slug: 'seminar' }])
+  fixturePrisma.communityField.findUnique.mockImplementation(async ({ where }: { where: { id: string } }) =>
+    where.id === 'field-a' ? { id: 'field-a' } : null,
+  )
+  fixturePrisma.communityField.findMany.mockResolvedValue([{ id: 'field-a', name: 'ثقافي', slug: 'cultural' }])
   fixturePrisma.faculty.findMany.mockResolvedValue([{ id: 'faculty-a', name: 'Education', slug: 'education' }])
 })
 
 describe('event filter and order parity', () => {
-  it('shares faculty/category slug conditions between generic and public filters', () => {
-    const generic = buildEventWhere({ faculty: 'education', category: 'health' }) as unknown as { AND: unknown[] }
+  it('keeps generic category (type) and public field (المجال) slug conditions apart', () => {
+    const generic = buildEventWhere({ faculty: 'education', category: 'seminar' }) as unknown as { AND: unknown[] }
     const now = new Date('2030-01-01T00:00:00Z')
     const publicWhere = buildPublicEventWhere(
-      parsePublicEventFilters(new URLSearchParams('faculty=education&domain=health&scope=all')),
+      parsePublicEventFilters(new URLSearchParams('faculty=education&field=cultural&scope=all')),
       now,
     ) as unknown as { AND: unknown[] }
 
     expect(generic.AND).toContainEqual({ faculty: { slug: 'education' } })
-    expect(generic.AND).toContainEqual({ category: { slug: 'health' } })
+    expect(generic.AND).toContainEqual({ category: { slug: 'seminar' } })
     expect(publicWhere.AND).toContainEqual({ faculty: { slug: 'education' } })
-    expect(publicWhere.AND).toContainEqual({ category: { slug: 'health' } })
+    expect(publicWhere.AND).toContainEqual({ field: { slug: 'cultural' } })
+    expect(publicWhere.AND).not.toContainEqual({ category: { slug: 'cultural' } })
+  })
+
+  it('filters the public listing by field slug; an unknown slug matches nothing', async () => {
+    const now = new Date('2030-01-10T00:00:00Z')
+    const base = {
+      id: 'seed-field', title: 'Cultural event', slug: 'cultural-event', summary: 'Summary',
+      status: 'PUBLISHED', startAt: new Date('2030-01-20T10:00:00Z'), endAt: new Date('2030-01-20T12:00:00Z'),
+      facultyId: 'faculty-a', categoryId: 'category-a', fieldId: 'field-a',
+      faculty: { id: 'faculty-a', name: 'Education', slug: 'education' },
+      category: { id: 'category-a', name: 'ندوة', slug: 'seminar' },
+      field: { id: 'field-a', name: 'ثقافي', slug: 'cultural' },
+      coverImageUrl: 'https://example.test/cover.jpg', publishedAt: new Date('2030-01-01T00:00:00Z'),
+    }
+    store.events.push(base)
+
+    const matching = await loadPublicEventsListing(
+      fixturePrisma as never,
+      parsePublicEventFilters(new URLSearchParams('field=cultural&scope=all')),
+      true,
+      now,
+    )
+    expect(matching.totalCount).toBe(1)
+    expect(matching.fields).toEqual([{ id: 'field-a', name: 'ثقافي', slug: 'cultural' }])
+
+    const unknown = await loadPublicEventsListing(
+      fixturePrisma as never,
+      parsePublicEventFilters(new URLSearchParams('field=no-such-field&scope=all')),
+      true,
+      now,
+    )
+    expect(unknown.totalCount).toBe(0)
+    expect(unknown.events).toHaveLength(0)
   })
 
   it('keeps the public result set published-only with title-or-summary search and scope', () => {
@@ -295,7 +344,9 @@ describe('page data loaders on local fixtures', () => {
       facultyId: 'faculty-a',
       categoryId: 'category-a',
       faculty: { id: 'faculty-a', name: 'Education', slug: 'education' },
-      category: { id: 'category-a', name: 'Health', slug: 'health' },
+      category: { id: 'category-a', name: 'ندوة', slug: 'seminar' },
+      fieldId: 'field-a',
+      field: { id: 'field-a', name: 'ثقافي', slug: 'cultural' },
       coverImageUrl: 'https://example.test/cover.jpg',
       publishedAt: new Date('2030-01-01T00:00:00Z'),
       submittedAt: new Date('2030-01-02T00:00:00Z'),
@@ -371,6 +422,7 @@ describe('create, submit, approve, publish flow on local fixtures', () => {
         summary: 'Fixture summary',
         facultyId: 'faculty-a',
         categoryId: 'category-a',
+        fieldId: 'field-a',
         organizer: 'Education Faculty',
         format: 'IN_PERSON',
         startAt: '2030-02-01T10:00:00.000Z',

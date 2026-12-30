@@ -55,6 +55,8 @@ model Faculty {
   users     User[]
 }
 
+// Category is نوع الفعالية (event type) only: مؤتمر، ورشة عمل، ندوة، ...
+// The community field (المجال) lives in CommunityField below.
 model Category {
   id        String   @id @default(cuid())
   name      String
@@ -62,6 +64,21 @@ model Category {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   events    Event[]
+}
+
+// المجال: the community field an event belongs to (ثقافي، ديني ووطني، ...).
+// Seeded with the 8 fields in src/lib/community-fields.ts; sortOrder keeps
+// the display order Ahmed listed them in.
+model CommunityField {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  events    Event[]
+
+  @@map("community_fields")
 }
 
 model Event {
@@ -94,6 +111,9 @@ model Event {
   category   Category @relation(fields: [categoryId], references: [id])
   categoryId String
 
+  field   CommunityField @relation(fields: [fieldId], references: [id])
+  fieldId String
+
   createdBy   User?   @relation("CreatedEvents", fields: [createdById], references: [id])
   createdById String?
 
@@ -109,6 +129,7 @@ model Event {
   @@index([status, submittedAt])
   @@index([facultyId, startAt])
   @@index([categoryId, startAt])
+  @@index([fieldId, startAt])
   @@index([updatedAt])
   @@index([status, publishedAt])
   @@index([status, endAt])

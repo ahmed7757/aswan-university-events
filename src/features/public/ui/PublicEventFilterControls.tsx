@@ -35,16 +35,16 @@ export default function PublicEventFilterControls({
   filters: _resolvedFilters,
   appliedFilters = _resolvedFilters,
   faculties,
-  categories,
+  fields,
 }: {
   filters: PublicEventFilters
   appliedFilters?: PublicEventFilters
   faculties: FilterOption[]
-  categories: FilterOption[]
+  fields: FilterOption[]
 }) {
   const activeCount =
     (appliedFilters.faculty ? 1 : 0) +
-    (appliedFilters.domain ? 1 : 0) +
+    (appliedFilters.field ? 1 : 0) +
     (appliedFilters.scope !== 'upcoming' ? 1 : 0) +
     (appliedFilters.sort !== 'startAt_ASC' ? 1 : 0)
 
@@ -72,10 +72,10 @@ export default function PublicEventFilterControls({
           </Select>
         </div>
         <div>
-          <label htmlFor="events-filter-domain" className="mb-2 block text-sm font-medium text-on-surface-variant">المجال</label>
-          <Select id="events-filter-domain" name="domain" defaultValue={appliedFilters.domain} onChange={(event) => event.currentTarget.form?.requestSubmit()}>
+          <label htmlFor="events-filter-field" className="mb-2 block text-sm font-medium text-on-surface-variant">المجال</label>
+          <Select id="events-filter-field" name="field" defaultValue={appliedFilters.field} onChange={(event) => event.currentTarget.form?.requestSubmit()}>
             <option value="">كل المجالات</option>
-            {categories.map((category) => <option key={category.slug} value={category.slug}>{category.name}</option>)}
+            {fields.map((field) => <option key={field.slug} value={field.slug}>{field.name}</option>)}
           </Select>
         </div>
         <div>

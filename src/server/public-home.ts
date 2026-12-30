@@ -1,19 +1,16 @@
-export const publicHomeDomains = [
-  { slug: 'health', name: 'صحي' },
-  { slug: 'education', name: 'تعليمي' },
-  { slug: 'environment', name: 'بيئي' },
-  { slug: 'awareness', name: 'توعوي' },
-  { slug: 'volunteering', name: 'تطوعي' },
-] as const
+type FieldGroup = { fieldId: string; _count: { _all?: number; fieldId?: number } }
 
-type DomainGroup = { categoryId: string; _count: { _all?: number; categoryId?: number } }
-
-export function buildPublicDomainBreakdown(
-  domains: readonly { slug: string; name: string; id?: string }[],
-  groups: readonly DomainGroup[],
+/**
+ * الفعاليات حسب المجال: one row per community field read from the database
+ * (loadPublicHomeData), zero-count fields included, percentages rounded so
+ * they always sum to 100 when anything is published.
+ */
+export function buildPublicFieldBreakdown(
+  fields: readonly { slug: string; name: string; id?: string }[],
+  groups: readonly FieldGroup[],
 ) {
-  const counts = new Map(groups.map((group) => [group.categoryId, group._count._all ?? group._count.categoryId ?? 0]))
-  const rows = domains.map((domain) => ({ ...domain, count: counts.get(domain.id || '') || 0 }))
+  const counts = new Map(groups.map((group) => [group.fieldId, group._count._all ?? group._count.fieldId ?? 0]))
+  const rows = fields.map((field) => ({ ...field, count: counts.get(field.id || '') || 0 }))
   const total = rows.reduce((sum, row) => sum + row.count, 0)
   if (!total) return rows.map((row) => ({ ...row, percentage: 0 }))
 

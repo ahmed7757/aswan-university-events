@@ -43,7 +43,25 @@ export async function POST(request: NextRequest) {
           error: {
             code: 'VALIDATION_ERROR',
             message: 'Invalid event data',
-            fields: { categoryId: 'فئة غير صالحة' },
+            fields: { categoryId: 'نوع فعالية غير صالح' },
+          },
+        },
+        { status: 400 },
+      )
+    }
+
+    const field = await prisma.communityField.findUnique({
+      where: { id: validatedData.fieldId },
+      select: { id: true },
+    })
+
+    if (!field) {
+      return NextResponse.json(
+        {
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: 'Invalid event data',
+            fields: { fieldId: 'مجال غير صالح' },
           },
         },
         { status: 400 },
@@ -75,6 +93,7 @@ export async function POST(request: NextRequest) {
         summary: validatedData.summary,
         faculty: { connect: { id: targetFacultyId } },
         category: { connect: { id: validatedData.categoryId } },
+        field: { connect: { id: validatedData.fieldId } },
         organizer: validatedData.organizer,
         format: validatedData.format,
         startAt: parseCairoDateTimeLocal(validatedData.startAt),
@@ -91,6 +110,7 @@ export async function POST(request: NextRequest) {
       include: {
         faculty: true,
         category: true,
+        field: true,
         images: true,
         createdBy: true,
         updatedBy: true,
@@ -148,6 +168,7 @@ export async function GET(request: NextRequest) {
         include: {
           faculty: true,
           category: true,
+          field: true,
           images: true,
           createdBy: {
             select: {

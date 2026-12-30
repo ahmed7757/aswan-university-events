@@ -25,6 +25,7 @@ export async function loadAdminEventForActor(actor: Actor, id: string) {
       summary: true,
       facultyId: true,
       categoryId: true,
+      fieldId: true,
       coverImageUrl: true,
       coverImagePublicId: true,
       registrationUrl: true,
@@ -35,6 +36,7 @@ export async function loadAdminEventForActor(actor: Actor, id: string) {
       publishedAt: true,
       faculty: true,
       category: true,
+      field: true,
       images: true,
     },
   })

@@ -5,6 +5,8 @@
 import { PrismaClient } from '@prisma/client'
 import { hash } from 'bcrypt'
 
+import { communityFields } from '../src/lib/community-fields'
+
 const prisma = new PrismaClient()
 
 async function main() {
@@ -62,6 +64,15 @@ async function main() {
     })
   }
 
+  // Create community fields (المجالات)
+  for (const field of communityFields) {
+    await prisma.communityField.upsert({
+      where: { slug: field.slug },
+      update: { name: field.name, sortOrder: field.sortOrder },
+      create: field,
+    })
+  }
+
   // Create initial admin user
   const hashedPassword = await hash('admin123', 10)
   const adminEmail = 'admin@aswan-university.edu'
@@ -80,6 +91,7 @@ async function main() {
   console.log('Seed completed successfully')
   console.log(`Created ${faculties.length} faculties`)
   console.log(`Created ${categories.length} categories`)
+  console.log(`Created ${communityFields.length} community fields`)
   console.log(`Created admin: ${admin.email}`)
 }
 

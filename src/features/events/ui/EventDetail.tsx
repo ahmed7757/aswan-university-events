@@ -19,6 +19,7 @@ export interface EventDetailEvent {
   registrationUrl?: string | null;
   faculty: { name: string; slug: string };
   category: { name: string };
+  field: { name: string };
 }
 
 /**
@@ -69,6 +70,9 @@ export function EventDetail({
           )}
           <span className="inline-flex min-h-11 items-center rounded-lg border border-border-default bg-surface-card px-3 py-1.5 text-text-secondary">
             {event.category.name}
+          </span>
+          <span className="inline-flex min-h-11 items-center rounded-lg border border-border-default bg-surface-card px-3 py-1.5 text-text-secondary">
+            {event.field.name}
           </span>
         </div>
         <h1 className="mb-4 text-headline-lg font-bold text-on-surface text-balance">

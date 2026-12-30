@@ -13,6 +13,7 @@ jest.mock('@/lib/prisma', () => ({
       deleteMany: jest.fn(), delete: jest.fn(),
     },
     category: { findUnique: jest.fn() },
+    communityField: { findUnique: jest.fn() },
     $transaction: jest.fn(),
   },
 }))
@@ -57,7 +58,7 @@ it('allows platform admin and faculty officer to create, and rejects a different
 
   setActor('FACULTY_OFFICER', 'faculty-a')
   response = await createEvent(request({
-    title: 'Event', description: 'Description', facultyId: 'faculty-b', categoryId: 'category-a',
+    title: 'Event', description: 'Description', facultyId: 'faculty-b', categoryId: 'category-a', fieldId: 'field-a',
     format: 'ONLINE', startAt: '2030-01-01T10:00:00.000Z', endAt: '2030-01-01T11:00:00.000Z',
     status: 'DRAFT', coverReceipt: 'unused',
   }))

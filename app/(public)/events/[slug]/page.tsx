@@ -58,7 +58,7 @@ async function EventDetailContent({ params }: { params: Promise<{ slug: string }
   const event = resolvedSlug ? await loadCachedPublishedEvent(resolvedSlug) : null
   if (!event) notFound()
 
-  const related = await loadCachedRelatedPublishedEvents(event.category.slug, event.id)
+  const related = await loadCachedRelatedPublishedEvents(event.field.slug, event.id)
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Event',

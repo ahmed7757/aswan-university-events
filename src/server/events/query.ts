@@ -8,10 +8,7 @@ import {
   PUBLIC_PAGE_SIZE,
   type PublicEventFilters,
 } from '@/server/public-events/filters'
-import {
-  buildPublicDomainBreakdown,
-  publicHomeDomains,
-} from '@/server/public-home'
+import { buildPublicFieldBreakdown } from '@/server/public-home'
 import { endOfCairoDate, getCairoDayRange, startOfCairoDate } from '@/lib/dates'
 import { cacheLife, cacheTag } from 'next/cache'
 import { prisma } from '@/lib/prisma'
@@ -63,6 +60,13 @@ export const publicEventSelect = {
       slug: true,
     },
   },
+  field: {
+    select: {
+      id: true,
+      name: true,
+      slug: true,
+    },
+  },
   images: {
     select: {
       id: true,
@@ -103,6 +107,10 @@ function categorySlugCondition(slug: string): Prisma.EventWhereInput {
   return { category: { slug } }
 }
 
+function fieldSlugCondition(slug: string): Prisma.EventWhereInput {
+  return { field: { slug } }
+}
+
 /**
  * Generic event filter shared by the admin API and the public API.
  * Callers add their own constraints (faculty scope, published-only).
@@ -129,7 +137,7 @@ export function buildPublicEventWhere(
 
   if (filters.q) conditions.push(textSearchCondition(filters.q))
   if (filters.faculty) conditions.push(facultySlugCondition(filters.faculty))
-  if (filters.domain) conditions.push(categorySlugCondition(filters.domain))
+  if (filters.field) conditions.push(fieldSlugCondition(filters.field))
   if (filters.scope === 'upcoming') conditions.push({ endAt: { gte: now } })
   if (filters.scope === 'past') conditions.push({ endAt: { lt: now } })
 
@@ -178,12 +186,12 @@ export function buildPublicEventOrderBy(
 
 export async function loadPublicHomeData(prisma: PrismaClient) {
   const { gte: startOfTodayInCairo } = getCairoDayRange()
-  const [events, faculties, facultyGroups, categories, categoryGroups, publishedCount, upcomingCount] = await Promise.all([
+  const [events, faculties, facultyGroups, fields, fieldGroups, publishedCount, upcomingCount] = await Promise.all([
     prisma.event.findMany({ where: publicHomeEventWhere, orderBy: publicHomeEventOrderBy, take: 6, select: publicEventSelect }),
     prisma.faculty.findMany({ orderBy: { name: 'asc' }, select: { id: true, name: true, slug: true } }),
     prisma.event.groupBy({ by: ['facultyId'], where: publicHomeEventWhere }),
-    prisma.category.findMany({ where: { slug: { in: publicHomeDomains.map((domain) => domain.slug) } }, select: { id: true, slug: true, name: true } }),
-    prisma.event.groupBy({ by: ['categoryId'], where: publicHomeEventWhere, _count: { _all: true } }),
+    prisma.communityField.findMany({ orderBy: { sortOrder: 'asc' }, select: { id: true, slug: true, name: true } }),
+    prisma.event.groupBy({ by: ['fieldId'], where: publicHomeEventWhere, _count: { _all: true } }),
     prisma.event.count({ where: publicHomeEventWhere }),
     prisma.event.count({ where: { ...publicHomeEventWhere, startAt: { gte: startOfTodayInCairo } } }),
   ])
@@ -193,14 +201,7 @@ export async function loadPublicHomeData(prisma: PrismaClient) {
     publishedFacultyCount: facultyGroups.length,
     publishedCount,
     upcomingCount,
-    domainBreakdown: buildPublicDomainBreakdown(
-      publicHomeDomains.map((domain) => ({
-        ...domain,
-        id: categories.find((category) => category.slug === domain.slug)?.id,
-        name: categories.find((category) => category.slug === domain.slug)?.name || domain.name,
-      })),
-      categoryGroups,
-    ),
+    fieldBreakdown: buildPublicFieldBreakdown(fields, fieldGroups),
   }
 }
 
@@ -211,11 +212,11 @@ export async function loadPublicEventsListing(
   now: Date = new Date(),
 ) {
   const where = buildPublicEventWhere(requestedFilters, now)
-  const [initialEvents, initialCount, faculties, categories] = await prisma.$transaction([
+  const [initialEvents, initialCount, faculties, fields] = await prisma.$transaction([
     prisma.event.findMany({ where, skip: (requestedFilters.page - 1) * PUBLIC_PAGE_SIZE, take: PUBLIC_PAGE_SIZE, orderBy: buildPublicEventOrderBy(requestedFilters), select: publicEventSelect }),
     prisma.event.count({ where }),
     prisma.faculty.findMany({ orderBy: { name: 'asc' }, select: { name: true, slug: true } }),
-    prisma.category.findMany({ orderBy: { name: 'asc' }, select: { name: true, slug: true } }),
+    prisma.communityField.findMany({ orderBy: { sortOrder: 'asc' }, select: { name: true, slug: true } }),
   ])
 
   let events = initialEvents
@@ -234,7 +235,7 @@ export async function loadPublicEventsListing(
     }
   }
 
-  return { events, totalCount, faculties, categories, filters, fellBackToAll: resolved.fellBackToAll }
+  return { events, totalCount, faculties, fields, filters, fellBackToAll: resolved.fellBackToAll }
 }
 
 export async function loadFacultyDirectory(prisma: PrismaClient) {

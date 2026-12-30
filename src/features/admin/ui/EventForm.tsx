@@ -19,6 +19,7 @@ import { toCairoDateTimeLocal } from "@/lib/dates"
 
 type FacultyOption = { id: string; name: string; slug: string }
 type CategoryOption = { id: string; name: string; slug: string }
+type FieldOption = { id: string; name: string; slug: string }
 
 export interface EventFormEvent {
   id: string
@@ -27,6 +28,7 @@ export interface EventFormEvent {
   summary?: string | null
   facultyId: string
   categoryId: string
+  fieldId: string
   organizer?: string | null
   format: string
   startAt: Date
@@ -50,6 +52,7 @@ export type EventFormProps =
       faculty: FacultyOption | null
       faculties?: FacultyOption[]
       categories: CategoryOption[]
+      fields: FieldOption[]
       optionsError?: string | null
     }
   | {
@@ -57,12 +60,13 @@ export type EventFormProps =
       event: EventFormEvent
       faculty: FacultyOption
       categories: CategoryOption[]
+      fields: FieldOption[]
     }
 
 export function EventForm(props: EventFormProps) {
   const isEdit = props.mode === "edit"
   const event = props.mode === "edit" ? props.event : null
-  const { faculty, categories } = props
+  const { faculty, categories, fields } = props
   const faculties = props.mode === "create" ? props.faculties ?? [] : []
   const optionsError = props.mode === "create" ? props.optionsError ?? null : null
   const router = useRouter()
@@ -91,6 +95,7 @@ export function EventForm(props: EventFormProps) {
           summary: event.summary || "",
           facultyId: event.facultyId,
           categoryId: event.categoryId,
+          fieldId: event.fieldId,
           organizer: event.organizer || "",
           format: event.format as EventFormData["format"],
           startAt: toCairoDateTimeLocal(event.startAt),
@@ -181,6 +186,7 @@ export function EventForm(props: EventFormProps) {
             description: data.description,
             summary: data.summary || "",
             categoryId: data.categoryId,
+            fieldId: data.fieldId,
             organizer: data.organizer || "",
             format: data.format,
             startAt: data.startAt,
@@ -204,8 +210,8 @@ export function EventForm(props: EventFormProps) {
       return
     }
 
-    if (categories.length === 0) {
-      addToast("لا توجد فئات متاحة لإنشاء الفعالية", "error")
+    if (categories.length === 0 || fields.length === 0) {
+      addToast("لا توجد أنواع فعاليات أو مجالات متاحة لإنشاء الفعالية", "error")
       return
     }
 
@@ -279,8 +285,8 @@ export function EventForm(props: EventFormProps) {
     ? null
     : optionsError
       ? "تعذر تحميل خيارات النموذج، فلا يمكن الحفظ حالياً."
-      : categories.length === 0
-        ? "لا توجد فئات متاحة، فلا يمكن الحفظ حالياً."
+      : categories.length === 0 || fields.length === 0
+        ? "لا توجد أنواع فعاليات أو مجالات متاحة، فلا يمكن الحفظ حالياً."
         : !coverImage
           ? "أضف الصورة الرئيسية لتتمكن من حفظ الفعالية."
           : null
@@ -343,7 +349,7 @@ export function EventForm(props: EventFormProps) {
               <FieldError id="description-error" message={errors.description?.message} />
             </div>
 
-            {/* Faculty & Category */}
+            {/* Faculty, event type & community field */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label htmlFor="facultyId" className="block text-sm font-medium text-on-surface-variant mb-2">
@@ -370,22 +376,37 @@ export function EventForm(props: EventFormProps) {
 
               <div>
                 <label htmlFor="categoryId" className="block text-sm font-medium text-on-surface-variant mb-2">
-                  الفئة <RequiredMark />
+                  نوع الفعالية <RequiredMark />
                 </label>
                 <Select
                   id="categoryId" aria-required="true" aria-invalid={errors.categoryId ? true : undefined} aria-describedby={errors.categoryId ? "categoryId-error" : undefined}
                   {...register("categoryId")}
                   invalid={Boolean(errors.categoryId)}
                 >
-                  <option value="">اختر الفئة</option>
+                  <option value="">اختر نوع الفعالية</option>
                   {categories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}
                 </Select>
                 <FieldError id="categoryId-error" message={errors.categoryId?.message} />
               </div>
+
+              <div>
+                <label htmlFor="fieldId" className="block text-sm font-medium text-on-surface-variant mb-2">
+                  المجال <RequiredMark />
+                </label>
+                <Select
+                  id="fieldId" aria-required="true" aria-invalid={errors.fieldId ? true : undefined} aria-describedby={errors.fieldId ? "fieldId-error" : undefined}
+                  {...register("fieldId")}
+                  invalid={Boolean(errors.fieldId)}
+                >
+                  <option value="">اختر المجال</option>
+                  {fields.map(field => <option key={field.id} value={field.id}>{field.name}</option>)}
+                </Select>
+                <FieldError id="fieldId-error" message={errors.fieldId?.message} />
+              </div>
             </div>
             {optionsError && <p className="text-sm text-error">{optionsError}</p>}
-            {categories.length === 0 && !optionsError && (
-              <p className="text-sm text-error">لا توجد فئات متاحة. لا يمكن حفظ الفعالية حالياً.</p>
+            {(categories.length === 0 || fields.length === 0) && !optionsError && (
+              <p className="text-sm text-error">لا توجد أنواع فعاليات أو مجالات متاحة. لا يمكن حفظ الفعالية حالياً.</p>
             )}
 
             {/* Organizer */}
@@ -407,7 +428,7 @@ export function EventForm(props: EventFormProps) {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label htmlFor="format" className="block text-sm font-medium text-on-surface-variant mb-2">
-                  نوع الفعالية <RequiredMark />
+                  طريقة الحضور <RequiredMark />
                 </label>
                 <Select
                   id="format" aria-required="true" aria-invalid={errors.format ? true : undefined} aria-describedby={errors.format ? "format-error" : undefined} invalid={Boolean(errors.format)}

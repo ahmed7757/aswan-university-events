@@ -9,12 +9,12 @@ describe('public event filter accessibility', () => {
     const markup = renderToStaticMarkup(createElement(PublicEventFilterControls, {
       filters: parsePublicEventFilters(new URLSearchParams()),
       faculties: [],
-      categories: [],
+      fields: [],
     }))
 
     for (const [id, label] of [
       ['events-filter-faculty', 'الكلية'],
-      ['events-filter-domain', 'المجال'],
+      ['events-filter-field', 'المجال'],
       ['events-filter-scope', 'الفترة'],
       ['events-filter-sort', 'الترتيب'],
     ]) {
@@ -27,7 +27,7 @@ describe('public event filter accessibility', () => {
     const markup = renderToStaticMarkup(createElement(PublicEventFilterControls, {
       filters: parsePublicEventFilters(new URLSearchParams()),
       faculties: [],
-      categories: [],
+      fields: [],
     }))
 
     // A closed <details> never paints its content, so the panel must not
@@ -36,7 +36,7 @@ describe('public event filter accessibility', () => {
     expect(markup).toContain('id="events-filters-toggle"')
     expect(markup).toContain('peer-checked:grid')
     expect(markup).toContain('md:grid')
-    for (const name of ['faculty', 'domain', 'scope', 'sort']) {
+    for (const name of ['faculty', 'field', 'scope', 'sort']) {
       expect(markup.match(new RegExp(`name="${name}"`, 'g'))).toHaveLength(1)
     }
     expect(markup).toContain('مسح الكل')
@@ -50,7 +50,7 @@ describe('public event filter accessibility', () => {
       filters: resolvedFallback,
       appliedFilters: untouched,
       faculties: [],
-      categories: [],
+      fields: [],
     }))
     expect(firstLoad).not.toMatch(/<span data-filter-badge/)
 
@@ -58,7 +58,7 @@ describe('public event filter accessibility', () => {
       filters: { ...resolvedFallback, faculty: 'education' },
       appliedFilters: parsePublicEventFilters(new URLSearchParams('faculty=education')),
       faculties: [],
-      categories: [],
+      fields: [],
     }))
     expect(oneFilter).toMatch(/data-filter-badge[^>]*>1<\/span>/)
   })
@@ -70,7 +70,7 @@ describe('public event filter accessibility', () => {
       filters: resolvedFallback,
       appliedFilters: untouched,
       faculties: [],
-      categories: [],
+      fields: [],
     }))
     // Selects reflect the URL (form defaults), not the resolved fallback,
     // so changing one filter submits scope=upcoming/sort=startAt_ASC and
@@ -79,16 +79,33 @@ describe('public event filter accessibility', () => {
     expect(markup).toMatch(/<option value="startAt_ASC" selected/)
   })
 
-  it('fallback respects an explicitly chosen faculty/domain/search', () => {
+  it('fallback respects an explicitly chosen faculty/field/search, with domain as a legacy alias', () => {
     const chosen = parsePublicEventFilters(new URLSearchParams('faculty=education&domain=awareness&q=workshop'))
     const resolved = resolvePublicEventFilters(chosen, 0, false)
     expect(resolved.fellBackToAll).toBe(true)
     expect(resolved.filters).toMatchObject({
       faculty: 'education',
-      domain: 'awareness',
+      field: 'media',
       q: 'workshop',
       scope: 'all',
     })
+  })
+
+  it('parses the field param and translates every legacy domain slug', () => {
+    expect(parsePublicEventFilters(new URLSearchParams('field=cultural')).field).toBe('cultural')
+    expect(parsePublicEventFilters(new URLSearchParams('field=unknown-slug')).field).toBe('unknown-slug')
+    const legacy: Record<string, string> = {
+      health: 'psychological-human-development',
+      education: 'training-professional',
+      environment: 'cultural',
+      awareness: 'media',
+      volunteering: 'religious-national',
+    }
+    for (const [domain, field] of Object.entries(legacy)) {
+      expect(parsePublicEventFilters(new URLSearchParams(`domain=${domain}`)).field).toBe(field)
+    }
+    // An explicit field wins over the alias.
+    expect(parsePublicEventFilters(new URLSearchParams('field=media&domain=health')).field).toBe('media')
   })
 
   it('search with explicit upcoming scope falls back to all periods on no match', () => {

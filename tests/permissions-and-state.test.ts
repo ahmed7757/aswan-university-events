@@ -20,7 +20,7 @@ import {
 } from '@/server/events/review-decision'
 import { getStaffDirectory, staffDirectorySelect } from '@/server/users/staff-directory'
 import { parsePublicEventFilters, resolvePublicEventFilters } from '@/server/public-events/filters'
-import { buildPublicDomainBreakdown, formatBeneficiaryTotal } from '@/server/public-home'
+import { buildPublicFieldBreakdown, formatBeneficiaryTotal } from '@/server/public-home'
 import { formatCairoDateRange, loadPublishedEvent, loadRelatedPublishedEvents, resolvePublicEventSlug } from '@/server/public-events/detail'
 import { facultyEventsHref, matchesFacultySearch, orderFaculties, publishedCountForFaculty } from '@/features/faculties/presentation'
 import { isNavigationActive, isNavigationVisible, publicActiveKey, publicNavigation } from '@/features/public/navigation'
@@ -89,31 +89,31 @@ describe('public event filter parsing and scope', () => {
     expect(formatBeneficiaryTotal(null)).toBe('لا توجد بيانات مسجلة')
     expect(formatBeneficiaryTotal(0)).toBe('0 مستفيد')
   })
-  it('keeps zero domains visible and rounds non-zero percentages to 100', () => {
-    const domains = [{ id: 'health', slug: 'health', name: 'صحي' }, { id: 'education', slug: 'education', name: 'تعليمي' }, { id: 'empty', slug: 'empty', name: 'فارغ' }]
-    expect(buildPublicDomainBreakdown(domains, [{ categoryId: 'health', _count: { _all: 2 } }])).toEqual([
-      { id: 'health', slug: 'health', name: 'صحي', count: 2, percentage: 100 },
-      { id: 'education', slug: 'education', name: 'تعليمي', count: 0, percentage: 0 },
+  it('keeps zero fields visible and rounds non-zero percentages to 100', () => {
+    const fields = [{ id: 'field-cultural', slug: 'cultural', name: 'ثقافي' }, { id: 'field-media', slug: 'media', name: 'إعلامي' }, { id: 'empty', slug: 'empty', name: 'فارغ' }]
+    expect(buildPublicFieldBreakdown(fields, [{ fieldId: 'field-cultural', _count: { _all: 2 } }])).toEqual([
+      { id: 'field-cultural', slug: 'cultural', name: 'ثقافي', count: 2, percentage: 100 },
+      { id: 'field-media', slug: 'media', name: 'إعلامي', count: 0, percentage: 0 },
       { id: 'empty', slug: 'empty', name: 'فارغ', count: 0, percentage: 0 },
     ])
-    const allZero = buildPublicDomainBreakdown(domains, [])
-    expect(allZero.every((domain) => domain.count === 0 && domain.percentage === 0)).toBe(true)
-    const rounded = buildPublicDomainBreakdown(domains, [{ categoryId: 'health', _count: { _all: 1 } }, { categoryId: 'education', _count: { _all: 1 } }])
+    const allZero = buildPublicFieldBreakdown(fields, [])
+    expect(allZero.every((field) => field.count === 0 && field.percentage === 0)).toBe(true)
+    const rounded = buildPublicFieldBreakdown(fields, [{ fieldId: 'field-cultural', _count: { _all: 1 } }, { fieldId: 'field-media', _count: { _all: 1 } }])
     expect(rounded.reduce((sum, domain) => sum + domain.percentage, 0)).toBe(100)
   })
   it('defaults malformed, repeated, and unsupported URL values safely', () => {
     const filters = parsePublicEventFilters(new URLSearchParams('q=  seminar  &q=ignored&page=nope&scope=unknown&sort=bad'))
-    expect(filters).toEqual({ q: 'seminar', faculty: '', domain: '', scope: 'upcoming', page: 1, sort: 'startAt_ASC' })
+    expect(filters).toEqual({ q: 'seminar', faculty: '', field: '', scope: 'upcoming', page: 1, sort: 'startAt_ASC' })
   })
 
   it('builds combined filters with date scope and mandatory PUBLISHED', () => {
-    const filters = parsePublicEventFilters(new URLSearchParams('q=research&faculty=education&domain=health&scope=past'))
+    const filters = parsePublicEventFilters(new URLSearchParams('q=research&faculty=education&field=cultural&scope=past'))
     expect(buildPublicEventWhere(filters, new Date('2030-01-02T00:00:00Z'))).toEqual({
       AND: [
         { status: 'PUBLISHED' },
         { OR: [{ title: { contains: 'research', mode: 'insensitive' } }, { summary: { contains: 'research', mode: 'insensitive' } }] },
         { faculty: { slug: 'education' } },
-        { category: { slug: 'health' } },
+        { field: { slug: 'cultural' } },
         { endAt: { lt: new Date('2030-01-02T00:00:00Z') } },
       ],
     })
@@ -122,7 +122,7 @@ describe('public event filter parsing and scope', () => {
   it('falls back to latest published events when the default upcoming scope is empty', () => {
     const filters = parsePublicEventFilters(new URLSearchParams('q=workshop&page=3'))
     expect(resolvePublicEventFilters(filters, 0, false)).toEqual({
-      filters: { q: 'workshop', faculty: '', domain: '', scope: 'all', page: 1, sort: 'startAt_DESC' },
+      filters: { q: 'workshop', faculty: '', field: '', scope: 'all', page: 1, sort: 'startAt_DESC' },
       fellBackToAll: true,
     })
   })
@@ -150,9 +150,9 @@ describe('public event detail loader', () => {
   it('requires PUBLISHED for detail and related-event queries', () => {
     const fakePrisma = { event: { findFirst: jest.fn(), findMany: jest.fn() } }
     void loadPublishedEvent(fakePrisma as never, 'published-slug')
-    void loadRelatedPublishedEvents(fakePrisma as never, 'health', 'current-event')
+    void loadRelatedPublishedEvents(fakePrisma as never, 'cultural', 'current-event')
     expect(fakePrisma.event.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: { slug: 'published-slug', status: 'PUBLISHED' } }))
-    expect(fakePrisma.event.findMany).toHaveBeenCalledWith(expect.objectContaining({ where: { status: 'PUBLISHED', id: { not: 'current-event' }, category: { slug: 'health' } }, take: 3 }))
+    expect(fakePrisma.event.findMany).toHaveBeenCalledWith(expect.objectContaining({ where: { status: 'PUBLISHED', id: { not: 'current-event' }, field: { slug: 'cultural' } }, take: 3 }))
   })
 
   it('keeps Arabic and ASCII slugs exact between the card target and detail lookup', () => {

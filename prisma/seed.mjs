@@ -54,12 +54,20 @@ async function main() {
     throw new Error('Failed to resolve education faculty ID')
   }
 
+  // Category is نوع الفعالية (event type) only; المجال lives in
+  // community_fields. Keep in sync with prisma/seed.ts and
+  // src/lib/community-fields.ts.
   const categories = [
-    { name: 'صحي', slug: 'health' },
-    { name: 'تعليمي', slug: 'education' },
-    { name: 'بيئي', slug: 'environment' },
-    { name: 'توعوي', slug: 'awareness' },
-    { name: 'تطوعي', slug: 'volunteering' },
+    { name: 'مؤتمر', slug: 'conference' },
+    { name: 'ورشة عمل', slug: 'workshop' },
+    { name: 'ندوة', slug: 'seminar' },
+    { name: 'هاكاثون', slug: 'hackathon' },
+    { name: 'فعالية اجتماعية', slug: 'social-event' },
+    { name: 'فعالية ثقافية', slug: 'cultural-event' },
+    { name: 'فعالية أكاديمية', slug: 'academic-event' },
+    { name: 'فعالية رياضية', slug: 'sports-event' },
+    { name: 'فعالية عبر الإنترنت', slug: 'online-event' },
+    { name: 'فعالية حضورية', slug: 'offline-event' },
   ]
 
   for (const category of categories) {
@@ -67,6 +75,25 @@ async function main() {
       where: { slug: category.slug },
       update: { name: category.name },
       create: category,
+    })
+  }
+
+  const communityFields = [
+    { name: 'ثقافي', slug: 'cultural', sortOrder: 1 },
+    { name: 'ديني ووطني', slug: 'religious-national', sortOrder: 2 },
+    { name: 'تدريبي ومهني', slug: 'training-professional', sortOrder: 3 },
+    { name: 'رياضي وترفيهية', slug: 'sports-recreational', sortOrder: 4 },
+    { name: 'فني', slug: 'artistic', sortOrder: 5 },
+    { name: 'إعلامي', slug: 'media', sortOrder: 6 },
+    { name: 'سياحي', slug: 'tourism', sortOrder: 7 },
+    { name: 'نفسي وتنمية بشرية', slug: 'psychological-human-development', sortOrder: 8 },
+  ]
+
+  for (const field of communityFields) {
+    await prisma.communityField.upsert({
+      where: { slug: field.slug },
+      update: { name: field.name, sortOrder: field.sortOrder },
+      create: field,
     })
   }
 
@@ -109,6 +136,7 @@ async function main() {
   console.log('Seed completed successfully')
   console.log(`Upserted ${faculties.length} faculties`)
   console.log(`Upserted ${categories.length} categories`)
+  console.log(`Upserted ${communityFields.length} community fields`)
   console.log(`Upserted ${staffAccounts.length} staff accounts`)
 }
 
