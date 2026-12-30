@@ -15,7 +15,7 @@ async function main() {
   const platformAdminPassword = getRequiredEnv('DEMO_PLATFORM_ADMIN_PASSWORD')
   const facultyOfficerPassword = getRequiredEnv('DEMO_FACULTY_OFFICER_PASSWORD')
 
-  console.log('Starting Community Connect demo seed...')
+  console.log('Starting ملتقى وأثر demo seed...')
 
   const faculties = [
     { name: 'كلية الطب', slug: 'medicine' },

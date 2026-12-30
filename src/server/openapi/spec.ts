@@ -1,7 +1,7 @@
 export const openApiSpec = {
   openapi: '3.1.0',
   info: {
-    title: 'Community Connect API',
+    title: 'ملتقى وأثر API',
     version: '0.1.0',
     description: 'Local development documentation for implemented application APIs. Admin endpoints use the existing browser sign-in session; Auth.js callback and session internals are intentionally omitted.',
   },

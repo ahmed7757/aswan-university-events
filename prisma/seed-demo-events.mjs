@@ -52,7 +52,7 @@ const event = (slug, title, faculty, field, category, status, day, extra = {}) =
   status,
   startAt: `2026-01-${String(day).padStart(2, '0')}T10:00:00+02:00`,
   endAt: `2026-01-${String(day).padStart(2, '0')}T13:00:00+02:00`,
-  description: 'فعالية تجريبية لعرض مسار Community Connect.',
+  description: 'فعالية تجريبية لعرض مسار ملتقى وأثر.',
   summary: 'فعالية تجريبية ضمن بيانات العرض فقط.',
   format: 'IN_PERSON',
   venue: 'الحرم الجامعي بأسوان',
@@ -84,7 +84,7 @@ const statusFields = (item) => ({
 })
 
 function printDryRun() {
-  console.log('Community Connect demo event fixtures (offline dry-run)')
+  console.log('ملتقى وأثر demo event fixtures (offline dry-run)')
   console.log(`Base date: ${DEMO_BASE_DATE} (Africa/Cairo)`) 
   console.log('Required faculty slugs:', faculties.map((faculty) => faculty.slug).join(', '))
   console.log('Required field slugs:', fields.map((field) => field.slug).join(', '))

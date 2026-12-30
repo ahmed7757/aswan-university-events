@@ -8,7 +8,7 @@ datasource db {
   directUrl = env("DIRECT_URL")
 }
 
-// Staff roles for the Community Connect demo:
+// Staff roles for the ملتقى وأثر demo:
 // - PLATFORM_ADMIN = مدير المنصة
 // - FACULTY_OFFICER = مسؤول كلية
 // There is no student role and no public signup: a visitor reads the public site without an account.

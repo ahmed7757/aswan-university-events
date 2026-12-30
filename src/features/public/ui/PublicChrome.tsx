@@ -93,15 +93,13 @@ export default function PublicChrome({
             <Image
               src="/aswan%20header%20logo.png"
               alt=""
-              width={274}
-              height={342}
-              className="h-16 w-auto shrink-0 object-contain"
+              width={1536}
+              height={1024}
+              sizes="108px"
+              className="h-16 w-auto shrink-0 object-contain sm:h-[4.5rem]"
             />
             <span className="navbar-brand-title min-w-0">
-              جامعة أسوان{" "}
-              <span className="navbar-brand-title__secondary hidden sm:inline">
-                | بوابة خدمة المجتمع
-              </span>
+              جامعة أسوان
             </span>
           </Link>
           <button
@@ -150,15 +148,16 @@ export default function PublicChrome({
         <div className="mx-auto flex w-full max-w-container-page flex-wrap items-center justify-between gap-5 page-gutter">
           <Link
             href="/"
-            aria-label="جامعة أسوان"
+            aria-label="ملتقى وأثر - جامعة أسوان"
             className="flex min-h-11 shrink-0 items-center gap-3"
           >
             <Image
               src="/footer-logo.png"
               alt=""
-              width={132}
-              height={45}
-              className="h-14 w-auto shrink-0 object-contain drop-shadow-md sm:h-16"
+              width={1536}
+              height={1024}
+              sizes="(min-width: 640px) 144px, 120px"
+              className="h-20 w-auto shrink-0 object-contain drop-shadow-md sm:h-24"
             />
           </Link>
           <nav
