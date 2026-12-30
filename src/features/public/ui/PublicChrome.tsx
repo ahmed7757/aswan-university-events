@@ -146,15 +146,15 @@ export default function PublicChrome({
           <Link
             href="/"
             aria-label="ملتقى وأثر - جامعة أسوان"
-            className="flex h-16 w-36 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-surface-page sm:h-20 sm:w-44"
+            className="flex shrink-0 items-center justify-center rounded-2xl bg-surface-page px-4 py-2"
           >
             <Image
               src="/footer-logo.png"
               alt=""
               width={1536}
               height={1024}
-              sizes="(min-width: 640px) 176px, 144px"
-              className="h-full w-full shrink-0 scale-125 object-cover object-center"
+              sizes="(min-width: 640px) 144px, 120px"
+              className="h-14 w-auto shrink-0 object-contain sm:h-16"
             />
           </Link>
           <nav
